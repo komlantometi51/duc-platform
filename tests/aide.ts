@@ -16,9 +16,11 @@ export const service = () => createClient(local().API_URL, local().SECRET_KEY, o
 export const visiteur = () => createClient(local().API_URL, local().PUBLISHABLE_KEY, options);
 
 export const MOT_DE_PASSE = "Essai-local-2026";
-export type Compte = { id: string; email: string; c: SupabaseClient };
+export type Role = "ADMIN" | "CHEF_DEPARTEMENT" | "CHEF_CHANTIER" | "EMPLOYE" | "CLIENT";
+/** `fiche` : fiche du registre des clients créée avec le compte. */
+export type Compte = { id: string; email: string; fiche: string; c: SupabaseClient };
 
-export async function compte(etiquette: string, role: "ADMIN" | "CONDUCTEUR" | "CLIENT"): Promise<Compte> {
+export async function compte(etiquette: string, role: Role, departement: "BTP" | "IMMOBILIER" | null = null): Promise<Compte> {
   const email = `${etiquette}-${crypto.randomUUID().slice(0, 8)}@test.local`;
   const s = service();
   const { data, error } = await s.auth.admin.createUser({
@@ -27,11 +29,13 @@ export async function compte(etiquette: string, role: "ADMIN" | "CONDUCTEUR" | "
   if (error) throw error;
   const id = data.user.id;
   if (role !== "CLIENT") {
-    const r = await s.from("profils").update({ role }).eq("id", id);
+    const r = await s.from("profils").update({ role, departement }).eq("id", id);
     if (r.error) throw r.error;
   }
   const c = visiteur();
   const connexion = await c.auth.signInWithPassword({ email, password: MOT_DE_PASSE });
   if (connexion.error) throw connexion.error;
-  return { id, email, c };
+  const f = await s.from("clients").select("id").eq("profil_id", id).single();
+  if (f.error) throw f.error;
+  return { id, email, fiche: f.data.id, c };
 }

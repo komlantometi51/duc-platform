@@ -8,7 +8,10 @@
 - Demander son accord avant de supprimer des données existantes, de dépenser de l'argent ou d'acheter un domaine.
 - Ne jamais dire qu'un test a réussi sans l'avoir lancé.
 - S'arrêter seulement pour un accès manquant, une information indispensable ou une action qui demande son accord.
-- Prix en FCFA. Rôles : administrateur, conducteur de travaux, client. Personne ne change son propre rôle.
+- Prix en FCFA. Rôles : administrateur, chef de département (BTP ou immobilier), chef de chantier, employé, client (maître d'ouvrage, propriétaire, locataire, acheteur). Personne ne change son propre rôle.
+- Le cahier des charges PDF est prioritaire pour les fonctionnalités, sauf sa partie III (non réalisée). Voir `PLAN.md`.
+- Une transaction ne se supprime jamais : elle se corrige ou s'annule avec un motif, et reste dans l'historique.
+- Les annonces d'affectation sont visibles par le personnel seulement.
 - Couleurs : #536574, #D6B36A, #F2E5C2, #3D3024, #0F172A.
 
 ## Repères techniques

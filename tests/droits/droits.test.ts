@@ -21,11 +21,11 @@ async function emettre(type: "DEVIS" | "FACTURE") {
 
 beforeAll(async () => {
   [admin, admin2, chefA, chefB, clientA, clientB] = await Promise.all([
-    compte("admin", "ADMIN"), compte("admin2", "ADMIN"), compte("chefa", "CONDUCTEUR"), compte("chefb", "CONDUCTEUR"),
+    compte("admin", "ADMIN"), compte("admin2", "ADMIN"), compte("chefa", "CHEF_CHANTIER"), compte("chefb", "CHEF_CHANTIER"),
     compte("clienta", "CLIENT"), compte("clientb", "CLIENT"),
   ]);
-  projetA = await creer(admin, "projets", { nom: "Chantier A", client_id: clientA.id, conducteur_id: chefA.id, statut: "EN_COURS", budget_total: 1000000 });
-  projetB = await creer(admin, "projets", { nom: "Chantier B", client_id: clientB.id, conducteur_id: chefB.id, statut: "EN_COURS", budget_total: 2000000 });
+  projetA = await creer(admin, "projets", { nom: "Chantier A", client_id: clientA.fiche, conducteur_id: chefA.id, statut: "EN_COURS", budget_total: 1000000 });
+  projetB = await creer(admin, "projets", { nom: "Chantier B", client_id: clientB.fiche, conducteur_id: chefB.id, statut: "EN_COURS", budget_total: 2000000 });
   for (const p of [projetA, projetB]) {
     await creer(admin, "jalons", { projet_id: p, nom: "Fondations" });
     await creer(admin, "depenses", { projet_id: p, libelle: "Ciment", montant: 5000 });
@@ -37,26 +37,26 @@ beforeAll(async () => {
   factureA = await emettre("FACTURE");
   devisA = await emettre("DEVIS");
   brouillonA = await creer(admin, "factures", { type: "FACTURE", projet_id: projetA, objet: "Brouillon" });
-  bien = await creer(admin, "biens", { titre: "Bien test", type: "MAISON", mode: "VENTE", ville: "Lomé", prix: 1, publie: true });
+  bien = await creer(admin, "biens", { titre: "Bien test", type: "MAISON", mode: "VENTE", ville: "Lomé", prix_vente: 1, publie: true });
 });
 
 const liees = ["jalons", "depenses", "materiaux", "rapports", "messages", "documents", "factures"];
 
 describe("visiteur non connecté", () => {
-  it.each(["profils", "projets", "invitations", "contacts", "demandes_immo", "proprietaires", "contrats_gestion", "stock", "machines", "personnel",
+  it.each(["profils", "projets", "invitations", "contacts", "demandes_immo", "clients", "solvabilites", "ventes", "taches", "paiements", "paies", "historique_transactions", "contrats_gestion", "stock", "machines", "employes",
     "affectations", "lignes_facture", "reponses_devis", "lectures", "annonces", "notifications", "journal", ...liees])("ne lit rien dans %s", async (t) => {
     const { data } = await visiteur().from(t).select("*");
     expect(data ?? []).toEqual([]);
   });
   it("ne voit aucun bail", async () => { expect((await visiteur().from("baux").select("*")).data ?? []).toEqual([]); });
   it("voit seulement les biens publiés", async () => {
-    await creer(admin, "biens", { titre: "Caché", type: "MAISON", mode: "VENTE", ville: "Lomé", prix: 1 });
+    await creer(admin, "biens", { titre: "Caché", type: "MAISON", mode: "VENTE", ville: "Lomé", prix_vente: 1 });
     const { data } = await visiteur().from("biens").select("publie");
     expect(data!.length).toBeGreaterThan(0);
     expect(data!.every((b) => b.publie)).toBe(true);
   });
   it("ne modifie ni les biens ni les paramètres", async () => {
-    expect((await visiteur().from("biens").update({ prix: 0 }).eq("id", bien)).error).toBeTruthy();
+    expect((await visiteur().from("biens").update({ prix_vente: 0 }).eq("id", bien)).error).toBeTruthy();
     expect((await visiteur().from("parametres").update({ email: "x" }).eq("id", true)).error).toBeTruthy();
   });
   it("est limité à 5 messages de contact par heure", async () => {
@@ -82,7 +82,7 @@ describe("cloisonnement des clients", () => {
     const { data } = await clientA.c.from("profils").select("id");
     expect(data!.map((p) => p.id).sort()).toEqual([clientA.id, chefA.id].sort());
   });
-  it.each(["proprietaires", "contrats_gestion", "stock", "machines", "personnel", "affectations", "journal", "invitations", "contacts"])(
+  it.each(["solvabilites", "contrats_gestion", "paies", "taches", "historique_transactions", "stock", "machines", "employes", "affectations", "journal", "invitations", "contacts"])(
     "le client ne lit rien dans %s", async (t) => { expect((await clientA.c.from(t).select("*")).data ?? []).toEqual([]); });
   it("le client ne voit pas un brouillon de facture", async () => {
     const { data } = await clientA.c.from("factures").select("id");
@@ -103,9 +103,9 @@ describe("cloisonnement des clients", () => {
     }
   });
   it("le client crée une demande, jamais un chantier déjà validé ni au nom d'un autre", async () => {
-    expect((await clientB.c.from("projets").insert({ nom: "Ma villa", client_id: clientB.id })).error).toBeNull();
-    expect((await clientB.c.from("projets").insert({ nom: "Triche", client_id: clientB.id, statut: "EN_COURS" })).error).toBeTruthy();
-    expect((await clientB.c.from("projets").insert({ nom: "Triche", client_id: clientA.id })).error).toBeTruthy();
+    expect((await clientB.c.from("projets").insert({ nom: "Ma villa", client_id: clientB.fiche })).error).toBeNull();
+    expect((await clientB.c.from("projets").insert({ nom: "Triche", client_id: clientB.fiche, statut: "EN_COURS" })).error).toBeTruthy();
+    expect((await clientB.c.from("projets").insert({ nom: "Triche", client_id: clientA.fiche })).error).toBeTruthy();
   });
   it("les notifications sont personnelles et les expéditeurs impossibles à usurper", async () => {
     const { data } = await clientA.c.from("notifications").select("utilisateur_id");
@@ -115,7 +115,7 @@ describe("cloisonnement des clients", () => {
     expect(m).toMatchObject({ auteur_id: clientA.id, auteur_nom: "clienta Test" });
   });
   it("un bail n'est visible que par son locataire", async () => {
-    await creer(admin, "baux", { bien_id: bien, locataire_id: clientA.id, loyer_mensuel: 1, date_debut: "2026-01-01" });
+    await creer(admin, "baux", { bien_id: bien, locataire_id: clientA.fiche, loyer_mensuel: 1, date_debut: "2026-01-01" });
     expect((await clientA.c.from("baux").select("id")).data).toHaveLength(1);
     expect((await clientB.c.from("baux").select("id")).data).toHaveLength(0);
     expect((await chefA.c.from("baux").select("id")).data).toHaveLength(0);
@@ -125,8 +125,8 @@ describe("cloisonnement des clients", () => {
 describe("rôles", () => {
   it.each([["client", () => clientA], ["conducteur", () => chefA], ["administrateur", () => admin]] as const)("un %s ne change pas son propre rôle", async (_n, qui) => {
     const c = qui();
-    for (const role of ["ADMIN", "CONDUCTEUR", "CLIENT"]) await c.c.from("profils").update({ role }).eq("id", c.id);
-    const attendu = c === admin ? "ADMIN" : c === chefA ? "CONDUCTEUR" : "CLIENT";
+    for (const role of ["ADMIN", "CHEF_CHANTIER", "CLIENT"]) await c.c.from("profils").update({ role }).eq("id", c.id);
+    const attendu = c === admin ? "ADMIN" : c === chefA ? "CHEF_CHANTIER" : "CLIENT";
     expect((await s.from("profils").select("role").eq("id", c.id).single()).data!.role).toBe(attendu);
   });
   it("un conducteur ne change le rôle de personne", async () => {
@@ -139,19 +139,19 @@ describe("rôles", () => {
   });
   it("une invitation ne s'applique qu'après confirmation de l'adresse", async () => {
     const email = `invite-${Date.now()}@test.local`;
-    expect((await admin.c.from("invitations").insert({ email: email.toUpperCase(), role: "CONDUCTEUR" })).error).toBeNull();
+    expect((await admin.c.from("invitations").insert({ email: email.toUpperCase(), role: "CHEF_CHANTIER" })).error).toBeNull();
     const { data } = await s.auth.admin.createUser({ email, password: "Essai-local-2026", email_confirm: false });
     const role = async () => (await s.from("profils").select("role").eq("id", data.user!.id).single()).data!.role;
     expect(await role()).toBe("CLIENT");
     await s.auth.admin.updateUserById(data.user!.id, { email_confirm: true });
-    expect(await role()).toBe("CONDUCTEUR");
+    expect(await role()).toBe("CHEF_CHANTIER");
   });
   it("un client ne crée pas d'invitation", async () => {
     expect((await clientA.c.from("invitations").insert({ email: "a@test.local", role: "ADMIN" })).error).toBeTruthy();
   });
   it("un administrateur change le rôle d'un autre ; un compte désactivé perd tout accès", async () => {
     const x = await compte("temp", "CLIENT");
-    expect((await admin.c.from("profils").update({ role: "CONDUCTEUR" }).eq("id", x.id)).error).toBeNull();
+    expect((await admin.c.from("profils").update({ role: "CHEF_CHANTIER" }).eq("id", x.id)).error).toBeNull();
     expect((await x.c.from("machines").select("id")).error).toBeNull();
     await creer(admin, "stock", { nom: "Sable", prix_unitaire: 1 });
     expect((await x.c.from("stock").select("id")).data!.length).toBeGreaterThan(0);
@@ -172,7 +172,7 @@ describe("conducteur de travaux", () => {
     expect((await chefA.c.from("jalons").insert({ projet_id: projetB, nom: "Intrusion" })).error).toBeTruthy();
   });
   it("ne change ni le budget, ni le client, ni le conducteur", async () => {
-    for (const v of [{ budget_total: 1 }, { client_id: clientB.id }, { conducteur_id: chefB.id }])
+    for (const v of [{ budget_total: 1 }, { client_id: clientB.fiche }, { conducteur_id: chefB.id }])
       expect((await chefA.c.from("projets").update(v).eq("id", projetA)).error).toBeTruthy();
   });
   it("ne déplace pas une ligne vers un autre chantier", async () => {
