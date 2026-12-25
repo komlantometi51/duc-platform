@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  --color-nuit: #0f172a;
+  --color-ardoise: #536574;
+  --color-ardoise-fonce: #3f4e5a;
+  --color-or: #d6b36a;
+  --color-ivoire: #f2e5c2;
+  --color-brun: #3d3024;
+  --color-fond: #f4f6f7;
+  --color-trait: #cbd3d9;
+  --color-danger: #9b2c1f;
+  --color-succes: #2f6b4f;
+  --font-sans: var(--police-archivo), system-ui, sans-serif;
+  --radius-champ: 3px;
+  --breakpoint-xs: 26rem;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { background: var(--color-fond); color: var(--color-nuit); font-family: var(--font-sans); line-height: 1.55; }
+  h1, h2, h3 { font-stretch: 118%; font-weight: 680; line-height: 1.12; letter-spacing: -0.012em; text-wrap: balance; }
+  h3 { line-height: 1.25; }
+  p { text-wrap: pretty; }
+  button, summary, [role="button"], select { cursor: pointer; }
+  :disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-or); outline-offset: 2px; box-shadow: 0 0 0 2px var(--color-nuit); }
+  ::selection { background: var(--color-ivoire); color: var(--color-nuit); }
+  dialog::backdrop { background: rgb(15 23 42 / 0.6); }
+  body:has(dialog[open]) { overflow: hidden; }
+  .leaflet-container { font-family: inherit; }
+  .leaflet-control-attribution a { text-decoration: underline !important; }
+}
+
+/* Toit à double pente : la forme de la marque, réservée à l'accueil et aux pages de connexion. */
+@utility toit { clip-path: polygon(0 24%, 50% 0, 100% 24%, 100% 100%, 0 100%); }
+@utility cadre { width: 100%; max-width: 76rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2.5rem); }
+@utility champ {
+  width: 100%; min-height: 2.75rem; padding: 0.55rem 0.75rem; background: white; color: var(--color-nuit);
+  border: 1px solid #7b8a96; border-radius: var(--radius-champ); font-size: 1rem;
+  &:hover { border-color: var(--color-ardoise-fonce); }
+  &[aria-invalid="true"] { border-color: var(--color-danger); border-width: 2px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .poser { animation: poser 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  @keyframes poser { from { transform: translateY(2rem); opacity: 0.001; } }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+@media print { header, nav, footer, button { display: none !important; } }
