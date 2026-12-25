@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { compte, service, visiteur, type Compte } from "../aide";
+import { compte, fil, service, visiteur, type Compte } from "../aide";
 
 let admin: Compte, admin2: Compte, chefA: Compte, chefB: Compte, clientA: Compte, clientB: Compte;
 let projetA: string, projetB: string, factureA: string, devisA: string, brouillonA: string, bien: string;
@@ -31,8 +31,8 @@ beforeAll(async () => {
     await creer(admin, "depenses", { projet_id: p, libelle: "Ciment", montant: 5000 });
     await creer(admin, "materiaux", { projet_id: p, nom: "Ciment", quantite: 5, unite: "sacs" });
     await creer(admin, "rapports", { projet_id: p, date_visite: "2026-01-01", contenu: "Visite de contrôle effectuée." });
-    await creer(admin, "messages", { projet_id: p, contenu: "Bonjour" });
-    await creer(admin, "documents", { projet_id: p, nom: "plan.pdf", chemin: `${p}/${crypto.randomUUID()}.pdf`, mime: "application/pdf" });
+    await creer(admin, "messages", { conversation_id: await fil(p), contenu: "Bonjour" });
+    await creer(admin, "documents", { projet_id: p, nom: "plan.pdf", lecteurs: ["CLIENT"], chemin: `${p}/${crypto.randomUUID()}.pdf`, mime: "application/pdf" });
   }
   factureA = await emettre("FACTURE");
   devisA = await emettre("DEVIS");
@@ -40,11 +40,11 @@ beforeAll(async () => {
   bien = await creer(admin, "biens", { titre: "Bien test", type: "MAISON", mode: "VENTE", ville: "Lomé", prix_vente: 1, publie: true });
 });
 
-const liees = ["jalons", "depenses", "materiaux", "rapports", "messages", "documents", "factures"];
+const liees = ["jalons", "depenses", "materiaux", "rapports", "conversations", "documents", "factures"];
 
 describe("visiteur non connecté", () => {
   it.each(["profils", "projets", "invitations", "contacts", "demandes_immo", "clients", "solvabilites", "ventes", "taches", "paiements", "paies", "historique_transactions", "contrats_gestion", "stock", "machines", "employes",
-    "affectations", "lignes_facture", "reponses_devis", "lectures", "annonces", "notifications", "journal", ...liees])("ne lit rien dans %s", async (t) => {
+    "affectations", "lignes_facture", "reponses_devis", "lectures", "annonces", "notifications", "journal", "messages", "pieces_jointes", "lectures_annonces", "mouvements_stock", "interventions_machine", ...liees])("ne lit rien dans %s", async (t) => {
     const { data } = await visiteur().from(t).select("*");
     expect(data ?? []).toEqual([]);
   });
@@ -93,7 +93,7 @@ describe("cloisonnement des clients", () => {
     expect((await clientB.c.from("lignes_facture").select("*").eq("facture_id", factureA)).data).toEqual([]);
   });
   it("le client n'écrit pas dans le chantier d'un autre", async () => {
-    expect((await clientA.c.from("messages").insert({ projet_id: projetB, contenu: "Intrusion" })).error).toBeTruthy();
+    expect((await clientA.c.from("messages").insert({ conversation_id: await fil(projetB), contenu: "Intrusion" })).error).toBeTruthy();
     expect((await clientA.c.from("documents").insert({ projet_id: projetB, nom: "x", chemin: `${projetB}/x.pdf` })).error).toBeTruthy();
   });
   it("le client ne modifie ni avancement, ni jalon, ni dépense, ni facture", async () => {
@@ -111,7 +111,7 @@ describe("cloisonnement des clients", () => {
     const { data } = await clientA.c.from("notifications").select("utilisateur_id");
     expect(data!.length).toBeGreaterThan(0);
     expect(data!.every((n) => n.utilisateur_id === clientA.id)).toBe(true);
-    const { data: m } = await clientA.c.from("messages").insert({ projet_id: projetA, contenu: "Test", auteur_id: admin.id, auteur_nom: "Directeur" }).select().single();
+    const { data: m } = await clientA.c.from("messages").insert({ conversation_id: await fil(projetA), contenu: "Test", auteur_id: admin.id, auteur_nom: "Directeur" }).select().single();
     expect(m).toMatchObject({ auteur_id: clientA.id, auteur_nom: "clienta Test" });
   });
   it("un bail n'est visible que par son locataire", async () => {
@@ -223,7 +223,7 @@ describe("fichiers", () => {
     const chemin = `${projet}/${crypto.randomUUID()}.pdf`;
     const envoi = await c.c.storage.from("documents").upload(chemin, contenu, { contentType: mime });
     if (envoi.error) return { erreur: envoi.error, chemin };
-    const { data, error } = await c.c.from("documents").insert({ projet_id: projet, nom: "essai.pdf", chemin, mime, verifie: true }).select().single();
+    const { data, error } = await c.c.from("documents").insert({ projet_id: projet, nom: "essai.pdf", chemin, mime, verifie: true, lecteurs: ["CLIENT"] }).select().single();
     return { erreur: error, chemin, doc: data };
   };
   it("le client dépose un PDF, contrôlé puis téléchargeable par son conducteur, jamais par un autre client", async () => {
@@ -250,7 +250,7 @@ describe("fichiers", () => {
   it("un document interne reste invisible pour le client", async () => {
     const { chemin, doc } = await deposer(chefA, projetA, PDF);
     await chefA.c.functions.invoke("verifier-fichier", { body: { id: doc.id } });
-    await chefA.c.from("documents").update({ visible_client: false }).eq("id", doc.id);
+    await chefA.c.from("documents").update({ lecteurs: [] }).eq("id", doc.id);
     expect((await clientA.c.from("documents").select("id").eq("id", doc.id)).data).toEqual([]);
     expect((await clientA.c.storage.from("documents").download(chemin)).error).toBeTruthy();
     expect(((await clientA.c.storage.from("documents").list(projetA)).data ?? []).map((f) => `${projetA}/${f.name}`)).not.toContain(chemin);
@@ -264,7 +264,7 @@ describe("fichiers", () => {
 
 describe("temps réel", () => {
   it("un message arrive chez le client du chantier et pas chez un autre", async () => {
-    const recus = { a: 0, b: 0 };
+    const recus = { a: 0, b: 0 }, canal = await fil(projetA);
     const ecouter = (c: Compte, cle: "a" | "b") => new Promise<void>((ok, ko) => {
       c.c.channel(`t-${cle}`).on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, () => { recus[cle]++; })
         .subscribe((etat) => { if (etat === "SUBSCRIBED") ok(); if (etat === "CHANNEL_ERROR") ko(new Error("canal")); });
@@ -272,7 +272,7 @@ describe("temps réel", () => {
     await Promise.all([clientA, clientB].map(async (c) => c.c.realtime.setAuth((await c.c.auth.getSession()).data.session!.access_token)));
     await Promise.all([ecouter(clientA, "a"), ecouter(clientB, "b")]);
     for (let i = 0; i < 20 && recus.a === 0; i++) {
-      await chefA.c.from("messages").insert({ projet_id: projetA, contenu: "Temps réel" });
+      await chefA.c.from("messages").insert({ conversation_id: canal, contenu: "Temps réel" });
       await new Promise((r) => setTimeout(r, 700));
     }
     await Promise.all([clientA.c.removeAllChannels(), clientB.c.removeAllChannels()]);

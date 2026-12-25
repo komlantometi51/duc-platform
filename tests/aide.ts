@@ -16,7 +16,7 @@ export const service = () => createClient(local().API_URL, local().SECRET_KEY, o
 export const visiteur = () => createClient(local().API_URL, local().PUBLISHABLE_KEY, options);
 
 export const MOT_DE_PASSE = "Essai-local-2026";
-export type Role = "ADMIN" | "CHEF_DEPARTEMENT" | "CHEF_CHANTIER" | "EMPLOYE" | "CLIENT";
+export type Role = "ADMIN" | "CHEF_DEPARTEMENT" | "CHEF_CHANTIER" | "SECRETAIRE" | "EMPLOYE" | "CLIENT";
 /** `fiche` : fiche du registre des clients créée avec le compte. */
 export type Compte = { id: string; email: string; fiche: string; c: SupabaseClient };
 
@@ -38,4 +38,16 @@ export async function compte(etiquette: string, role: Role, departement: "BTP" |
   const f = await s.from("clients").select("id").eq("profil_id", id).single();
   if (f.error) throw f.error;
   return { id, email, fiche: f.data.id, c };
+}
+
+/** Conversation d'un chantier : SUIVI avec le client, EQUIPE pour le personnel. */
+export async function fil(projet: string, genre: "SUIVI" | "EQUIPE" = "SUIVI") {
+  const { data, error } = await service().from("conversations").select("id").eq("projet_id", projet).eq("genre", genre).single();
+  if (error) throw error;
+  return data.id as string;
+}
+export async function filPrive(de: Compte, avec: Compte) {
+  const { data, error } = await de.c.rpc("ouvrir_conversation", { autre: avec.id });
+  if (error) throw error;
+  return data as string;
 }

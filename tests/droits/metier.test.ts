@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { compte, service, visiteur, type Compte } from "../aide";
+import { compte, filPrive, service, visiteur, type Compte } from "../aide";
 
 /** Agence immobilière, transactions, tâches, messagerie privée et annonces d'affectation. */
 let admin: Compte, btp: Compte, immo: Compte, chef: Compte, ouvrier: Compte, proprio: Compte, locataire: Compte, acheteur: Compte, autre: Compte;
@@ -151,20 +151,24 @@ describe("affectations, tâches et messagerie", () => {
     expect((await lire(btp, "taches")).every((x) => x.departement === "BTP")).toBe(true);
     expect((await lire(immo, "taches")).every((x) => x.departement === "IMMOBILIER")).toBe(true);
   });
-  it("un fil privé n'est lu que par la direction et la personne", async () => {
-    const m = (c: Compte, a: Compte) => c.c.from("messages").insert({ interlocuteur_id: a.id, contenu: "Message privé" });
-    expect((await m(admin, chef)).error).toBeNull();
-    expect((await m(locataire, locataire)).error).toBeNull();
-    expect((await m(locataire, chef)).error).toBeTruthy();
-    expect((await m(chef, locataire)).error).toBeTruthy();
-    expect((await m(ouvrier, ouvrier)).error).toBeTruthy();
-    const prives = async (c: Compte) => (await lire(c, "messages")).filter((x) => x.interlocuteur_id).map((x) => x.interlocuteur_id);
-    expect(await prives(chef)).toEqual([chef.id]);
-    expect(await prives(locataire)).toEqual([locataire.id]);
-    for (const c of [btp, immo, autre]) expect(await prives(c)).toEqual([]);
+  it("une conversation privée n'est lue que par ses deux participants, même un autre administrateur ne la voit pas", async () => {
+    const autreAdmin = await compte("admin2", "ADMIN");
+    const f = await filPrive(admin, chef), g = await filPrive(locataire, admin);
+    expect((await admin.c.from("messages").insert({ conversation_id: f, contenu: "Message privé" })).error).toBeNull();
+    expect((await locataire.c.from("messages").insert({ conversation_id: g, contenu: "Message privé" })).error).toBeNull();
+    expect((await locataire.c.rpc("ouvrir_conversation", { autre: ouvrier.id })).error).toBeTruthy();
+    expect((await locataire.c.rpc("ouvrir_conversation", { autre: autre.id })).error).toBeTruthy();
+    expect((await ouvrier.c.rpc("ouvrir_conversation", { autre: locataire.id })).error).toBeTruthy();
+    const voit = async (c: Compte, x: string) => ((await c.c.from("messages").select("id").eq("conversation_id", x)).data ?? []).length;
+    expect([await voit(admin, f), await voit(chef, f), await voit(admin, g), await voit(locataire, g)]).toEqual([1, 1, 1, 1]);
+    for (const c of [autreAdmin, btp, immo, ouvrier, autre]) {
+      expect(await voit(c, f)).toBe(0); expect(await voit(c, g)).toBe(0);
+      expect((await c.c.from("messages").insert({ conversation_id: g, contenu: "Intrusion" })).error).toBeTruthy();
+    }
+    expect((await autreAdmin.c.from("messages").delete().eq("conversation_id", g).select("id")).data).toEqual([]);
   });
   it("un document de bail n'est vu que par l'agence et son client", async () => {
-    await creer(immo, "documents", { client_id: locataire.fiche, nom: "bail.pdf", type: "BAIL", chemin: `${locataire.fiche}/${crypto.randomUUID()}.pdf` });
+    await creer(immo, "documents", { client_id: locataire.fiche, nom: "bail.pdf", type: "BAIL", lecteurs: ["CLIENT"], chemin: `${locataire.fiche}/${crypto.randomUUID()}.pdf` });
     expect(await lire(locataire, "documents")).toHaveLength(1);
     for (const c of [autre, proprio, btp, chef, ouvrier]) expect((await lire(c, "documents")).filter((d) => d.client_id)).toEqual([]);
     expect((await autre.c.from("documents").insert({ client_id: locataire.fiche, nom: "x", chemin: `${locataire.fiche}/x.pdf` })).error).toBeTruthy();
