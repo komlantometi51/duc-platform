@@ -1,6 +1,8 @@
 const nombre = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
-export const formaterNombre = (n: number | string | null | undefined) => nombre.format(Number(n ?? 0));
-export const fcfa = (n: number | string | null | undefined) => `${nombre.format(Math.round(Number(n ?? 0)))}\u00a0FCFA`;
+// L'espace fine de séparation des milliers est trop serrée à l'écran : on la remplace par une espace insécable.
+const espaces = (s: string) => s.replace(/\u202f/g, "\u00a0");
+export const formaterNombre = (n: number | string | null | undefined) => espaces(nombre.format(Number(n ?? 0)));
+export const fcfa = (n: number | string | null | undefined) => `${formaterNombre(Math.round(Number(n ?? 0)))}\u00a0FCFA`;
 
 /** Les dates « AAAA-MM-JJ » sont lues sans fuseau horaire pour ne jamais glisser d'un jour. */
 export function formaterDate(d: string | null | undefined, vide = "Non définie") {
