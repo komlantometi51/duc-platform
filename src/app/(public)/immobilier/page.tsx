@@ -37,6 +37,7 @@ export default async function Immobilier({ searchParams }: { searchParams: Promi
         {carte && <input type="hidden" name="vue" value="carte" />}
         <Bouton type="submit">Rechercher</Bouton>
       </form>
+      <h2 className="sr-only">Résultats</h2>
       <div className="mt-8 mb-5 flex flex-wrap items-center justify-between gap-3">
         <p role="status">{count ? `${count} bien${count > 1 ? "s" : ""}` : "Aucun bien"}{carte && count ? " sur la carte" : ""}</p>
         <LienBouton petit variante="secondaire" href={adresse({ vue: carte ? undefined : "carte", page: undefined })}>{carte ? "Voir la liste" : "Voir la carte"}</LienBouton>

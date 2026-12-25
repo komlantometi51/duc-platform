@@ -13,7 +13,7 @@ const ROLES: Record<string, { oui: string[]; non: string[] }> = {
   proprio: { oui: [...TOUTES, "/mon-immobilier", "/paiements"], non: ["/finances", "/contrats"] },
 };
 for (const [role, { oui, non }] of Object.entries(ROLES)) test(`${role} : pages autorisées accessibles, pages interdites fermées`, async ({ page }) => {
-  test.setTimeout(150000);
+  test.setTimeout(100000);
   const erreurs = surveiller(page), problemes: string[] = [];
   await connecter(page, role);
   for (const p of oui) {
@@ -25,14 +25,16 @@ for (const [role, { oui, non }] of Object.entries(ROLES)) test(`${role} : pages 
     const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     problemes.push(...r.violations.map((v) => `${url} ${v.id} : ${v.nodes.slice(0, 2).map((n) => n.target).join(" | ")}`));
   }
-  for (const p of non) { await page.goto(`/espace${p}`); expect.soft(new URL(page.url()).pathname, p).toBe("/espace"); }
+  for (const p of non) { await page.goto(`/espace${p}`); await expect.soft(page, p).toHaveURL(/\/espace$/); }
   expect(problemes).toEqual([]);
   expect(erreurs).toEqual([]);
 });
 test("un client ne voit jamais le dossier d'un autre, même avec l'adresse exacte", async ({ page }) => {
   await connecter(page, "autre");
   const id = donnees().chantier;
-  expect((await page.goto(`/espace/chantiers/${id}`))?.status()).toBe(404);
+  await page.goto(`/espace/chantiers/${id}`);
+  await expect(page.getByRole("heading", { name: "Cette page n'existe pas" })).toBeVisible();
+  expect(await page.content()).not.toContain("Villa d'essai");
   expect((await page.request.get(`/api/chantiers/${id}/zip`)).status()).toBe(404);
   await page.goto(`/espace/messages?fil=${id}`);
   await expect(page.getByText("Les fondations sont terminées.")).toHaveCount(0);

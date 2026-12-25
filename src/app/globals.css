@@ -29,6 +29,7 @@
   dialog::backdrop { background: rgb(15 23 42 / 0.6); }
   body:has(dialog[open]) { overflow: hidden; }
   .leaflet-container { font-family: inherit; }
+  .leaflet-control-attribution a { text-decoration: underline !important; }
 }
 
 /* Toit à double pente : la forme de la marque, réservée à l'accueil et aux pages de connexion. */
