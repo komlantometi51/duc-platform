@@ -87,3 +87,12 @@ test("mauvais mot de passe et redirection piégée refusés", async ({ page }) =
   await page.getByLabel("Mot de passe", { exact: true }).fill("Essai-local-2026"); await page.getByRole("button", { name: "Se connecter" }).click();
   await expect(page).toHaveURL(/localhost:3100\/espace$/);
 });
+test("quitter la page pendant le chargement de la carte ne provoque pas d'erreur", async ({ page }) => {
+  const erreurs = surveiller(page);
+  await page.goto("/immobilier?vue=carte");
+  await page.locator(".leaflet-container").waitFor();
+  await page.getByRole("link", { name: "Voir la liste" }).click();
+  await expect(page.getByRole("link", { name: "Voir la carte" })).toBeVisible();
+  await page.waitForTimeout(400);
+  expect(erreurs).toEqual([]);
+});
