@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { LienBouton, Vide } from "@/components/ui/base";
+import { LienBouton } from "@/components/ui/base";
+import { GENRES, ILLUSTRATIONS } from "@/lib/illustrations";
 import { photoPublique, supabasePublic } from "@/lib/supabase/public";
 
 export const metadata: Metadata = { title: "Réalisations", description: "Les ouvrages construits et étudiés par DUC Ingénierie.", alternates: { canonical: "/realisations" } };
@@ -20,7 +21,16 @@ export default async function Realisations() {
             </article>
           ))}
         </div>
-      ) : <div className="mt-8 border border-trait bg-white"><Vide action={<LienBouton href="/contact" variante="secondaire">Nous écrire</LienBouton>}>Les réalisations seront publiées ici prochainement. En attendant, écrivez-nous pour parler de votre projet.</Vide></div>}
+      ) : <p className="mt-4 max-w-prose text-lg text-ardoise-fonce">Les photos de nos propres chantiers arrivent bientôt. En attendant, voici des images d&apos;illustration des ouvrages que nous étudions et construisons.</p>}
+      {(["chantier", "ouvrage", "maquette"] as const).map((g) => (
+        <section key={g} id={g} className="mt-14 scroll-mt-24">
+          <h2 className="text-3xl">{GENRES[g].titre}</h2><p className="mt-1 text-ardoise-fonce">{GENRES[g].texte} Images d&apos;illustration.</p>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            {ILLUSTRATIONS.filter((i) => i.genre === g).map((i, n, l) => <div key={i.src} className={`relative aspect-[8/5] overflow-hidden bg-[#dfe5e9] ${l.length % 2 && !n ? "sm:col-span-2 sm:aspect-[2/1]" : ""}`}><Image src={i.src} alt={i.alt} fill sizes={l.length % 2 && !n ? "(min-width: 640px) 76rem, 100vw" : "(min-width: 640px) 38rem, 100vw"} className="object-cover" /></div>)}
+          </div>
+        </section>
+      ))}
+      <LienBouton href="/contact" className="mt-12">Parler de mon projet</LienBouton>
     </div>
   );
 }

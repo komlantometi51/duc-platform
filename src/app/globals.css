@@ -44,6 +44,8 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .poser { animation: poser 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .avancer { animation: avancer 9s linear both; }
+  @keyframes avancer { from { transform: scale(1); } to { transform: scale(1.07); } }
   @keyframes poser { from { transform: translateY(2rem); opacity: 0.001; } }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }

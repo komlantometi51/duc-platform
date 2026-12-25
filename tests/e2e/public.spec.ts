@@ -96,3 +96,16 @@ test("quitter la page pendant le chargement de la carte ne provoque pas d'erreur
   await page.waitForTimeout(400);
   expect(erreurs).toEqual([]);
 });
+test("accueil : le fond défile, s'arrête et change à la demande", async ({ page }) => {
+  await page.goto("/");
+  const image = (n: number) => page.getByRole("button", { name: `Image ${n} sur 8`, exact: true });
+  await expect(image(1)).toHaveAttribute("aria-current", "true");
+  await expect(image(2)).toHaveAttribute("aria-current", "true", { timeout: 9000 });
+  await page.getByRole("button", { name: "Arrêter le défilement" }).click();
+  await page.waitForTimeout(6500);
+  await expect(image(2)).toHaveAttribute("aria-current", "true");
+  await image(6).click();
+  await expect(page.getByAltText(/Chantier virtuel en 3D/)).toBeVisible();
+  await page.goto("/realisations");
+  await expect(page.getByRole("heading", { name: "Maquettes et chantiers virtuels" })).toBeVisible();
+});

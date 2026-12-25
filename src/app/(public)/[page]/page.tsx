@@ -13,7 +13,7 @@ const PAGES: Record<string, { titre: string; sections: (p: Partial<Parametres>) 
       ["Éditeur du site", <ul key="e"><li>Raison sociale : {c(p.raison_sociale)}</li><li>Forme juridique : {c(p.forme_juridique)}</li><li>Capital : {c(p.capital)}</li><li>RCCM : {c(p.rccm)}</li><li>NIF : {c(p.nif)}</li><li>Siège : {c(p.adresse)}</li><li>Téléphone : {c(p.telephone)}</li><li>E-mail : {c(p.email)}</li></ul>],
       ["Directeur de la publication", c(p.directeur_publication)],
       ["Hébergement", <><p>Site : Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis (vercel.com).</p><p>Base de données et fichiers : Supabase (supabase.com), serveurs situés à Paris, en France.</p></>],
-      ["Images", "Les photos signalées « Image d'illustration » ne montrent pas des ouvrages réalisés par l'entreprise. Fonds de carte : contributeurs OpenStreetMap."],
+      ["Images", "Les photos signalées « Image d'illustration » ne montrent pas des ouvrages réalisés par l'entreprise. Elles viennent de la banque d'images libre Unsplash (unsplash.com) ou ont été créées en 3D pour ce site. Fonds de carte : contributeurs OpenStreetMap."],
       ["Propriété", "Les textes, les photos et le logo ne peuvent pas être réutilisés sans l'accord écrit de l'éditeur."],
     ]; } },
   confidentialite: { titre: "Confidentialité", sections: (p) => [
