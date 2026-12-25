@@ -647,7 +647,7 @@ begin
     perform private.notifier(private.profil_client(r.client_id), 'Facture ' || r.numero || ' échue', r.objet, '/espace/factures/' || r.id);
   end loop;
   for r in select type from public.machines where prochaine_maintenance = current_date + 7 loop
-    perform private.notifier_departement('BTP', 'Entretien dans 7 jours', r.type, '/espace/machines');
+    perform private.notifier_departement('BTP', 'Entretien dans 7 jours', r.type, '/espace/moyens');
   end loop;
   for r in select distinct b.id, b.titre, x.quoi from public.biens b join (
       select bien_id, 'Contrat de gestion' as quoi from public.contrats_gestion where statut = 'ACTIF' and date_fin = current_date + 30

@@ -1,0 +1,90 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { CarteBien } from "@/components/public/carte-bien";
+import { LienBouton } from "@/components/ui/base";
+import { SITE_URL } from "@/lib/config";
+import { COLONNES_BIEN, lireParametres, photoPublique, supabasePublic } from "@/lib/supabase/public";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+const METIERS = [
+  ["Génie civil", "Construction de villas, d'immeubles et d'ouvrages. Un chef de chantier suit les travaux, les matériaux et les délais.", "genie-civil"],
+  ["Bureau d'études", "Plans, calculs de structure et estimation des coûts, avant le premier coup de pelle.", "bureau-etudes"],
+  ["Immobilier", "Vente, location et gestion de maisons, d'appartements, de terrains et de locaux commerciaux.", "immobilier"],
+];
+const ETAPES = [
+  ["Vous décrivez votre projet", "Le lieu, le budget prévu, vos besoins. La demande part directement à l'équipe."],
+  ["Nous étudions et chiffrons", "Vous recevez un devis dans votre espace. Vous l'acceptez ou le refusez en ligne."],
+  ["Vous suivez le chantier", "Étapes, photos, dépenses et rapports de visite, consultables à tout moment."],
+  ["Vous gardez tout", "Plans, factures et reçus restent classés dans votre espace après la livraison."],
+];
+
+export default async function Accueil() {
+  const s = supabasePublic();
+  const [p, { data: biens }, { data: realisations }] = await Promise.all([
+    lireParametres(),
+    s.from("biens").select(COLONNES_BIEN).eq("publie", true).in("statut", ["DISPONIBLE", "RESERVE"]).order("created_at", { ascending: false }).limit(3),
+    s.from("realisations").select("id, titre, lieu, categorie, photos").eq("publie", true).order("created_at", { ascending: false }).limit(2),
+  ]);
+  const entreprise = { "@context": "https://schema.org", "@type": "GeneralContractor", name: p.raison_sociale || "DUC Ingénierie", url: SITE_URL, logo: `${SITE_URL}/icone-512.png`,
+    areaServed: "Togo", address: { "@type": "PostalAddress", addressLocality: "Lomé", addressCountry: "TG", ...(p.adresse && { streetAddress: p.adresse }) }, ...(p.telephone && { telephone: p.telephone }), ...(p.email && { email: p.email }) };
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(entreprise).replace(/</g, "\\u003c") }} />
+      <section className="overflow-hidden bg-nuit text-white">
+        <div className="cadre grid items-end gap-8 pt-12 lg:grid-cols-[1fr_1.15fr] lg:gap-12 lg:pt-16">
+          <div className="lg:pb-24">
+            <h1 className="text-[clamp(2.1rem,5vw,3.6rem)]">Construire, étudier, gérer votre bien à Lomé</h1>
+            <p className="mt-5 max-w-lg text-lg text-[#d5dce3]">DUC Ingénierie réunit le génie civil, le bureau d&apos;études et l&apos;immobilier. Vous suivez chaque étape depuis votre téléphone.</p>
+            <div className="mt-8 flex flex-wrap gap-3"><LienBouton variante="or" href="/contact">Parler de mon projet</LienBouton><LienBouton variante="surSombre" href="/immobilier">Voir les biens</LienBouton></div>
+          </div>
+          <figure className="relative">
+            <svg viewBox="0 0 100 28" preserveAspectRatio="none" className="poser absolute inset-x-[-3%] -top-4 z-10 h-[27%] w-[106%] sm:-top-6" aria-hidden="true"><path d="M0 23.5 50 0 100 23.5V26.5L50 3 0 26.5Z" fill="#D6B36A" /></svg>
+            <div className="toit poser relative aspect-[5/4] w-full"><Image src="/images/villa.webp" alt="Villa contemporaine de deux niveaux, éclairée à la tombée du jour" fill preload sizes="(min-width: 1024px) 42rem, 100vw" className="object-cover object-[58%_50%]" /></div>
+            <figcaption className="absolute right-0 bottom-0 bg-nuit px-3 py-1.5 text-sm text-[#d5dce3]">Image d&apos;illustration</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section className="cadre grid gap-10 py-16 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:py-24">
+        <figure className="order-last lg:order-first">
+          <div className="relative aspect-[4/3] lg:h-full lg:aspect-auto"><Image src="/images/chantier.webp" alt="Chantier d'un immeuble en béton armé, avec une grue" fill sizes="(min-width: 1024px) 34rem, 100vw" className="object-cover" /></div>
+          <figcaption className="mt-2 text-sm text-ardoise-fonce">Image d&apos;illustration</figcaption>
+        </figure>
+        <div>
+          <h2 className="text-3xl sm:text-4xl">Trois métiers, une seule équipe</h2>
+          <ul className="mt-8 space-y-9">
+            {METIERS.map(([t, d, a]) => (
+              <li key={t} className="border-l-4 border-or pl-5"><h3 className="text-2xl"><Link href={`/services#${a}`} className="underline decoration-trait decoration-2 underline-offset-6 hover:decoration-or">{t}</Link></h3><p className="mt-2 max-w-prose text-ardoise-fonce">{d}</p></li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {!!biens?.length && (
+        <section className="cadre pb-16 lg:pb-24">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4"><h2 className="text-3xl sm:text-4xl">Derniers biens publiés</h2><Link href="/immobilier" className="font-semibold underline underline-offset-4">Tous les biens</Link></div>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{biens.map((b) => <CarteBien key={b.id} b={b} />)}</div>
+        </section>
+      )}
+      {!!realisations?.length && (
+        <section className="cadre pb-16 lg:pb-24">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4"><h2 className="text-3xl sm:text-4xl">Ce que nous avons construit</h2><Link href="/realisations" className="font-semibold underline underline-offset-4">Toutes les réalisations</Link></div>
+          <div className="grid gap-6 md:grid-cols-2">{realisations.map((r) => (
+            <article key={r.id} className="relative">{r.photos[0] && <div className="relative aspect-[3/2]"><Image src={photoPublique(r.photos[0])} alt="" fill sizes="(min-width: 768px) 38rem, 100vw" className="object-cover" /></div>}
+              <h3 className="mt-3 text-xl"><Link href={`/realisations/${r.id}`} className="after:absolute after:inset-0 hover:underline">{r.titre}</Link></h3><p className="text-ardoise-fonce">{[r.categorie, r.lieu].filter(Boolean).join(", ")}</p></article>))}</div>
+        </section>
+      )}
+
+      <section className="bg-white">
+        <div className="cadre py-16 lg:py-24">
+          <h2 className="max-w-2xl text-3xl sm:text-4xl">De votre première demande à la remise des clés</h2>
+          <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {ETAPES.map(([t, d], i) => <li key={t} className="border-t-4 border-nuit pt-4"><p className="text-3xl font-semibold text-ardoise tabular-nums" aria-hidden="true">{i + 1}</p><h3 className="mt-2 text-xl">{t}</h3><p className="mt-2 text-ardoise-fonce">{d}</p></li>)}
+          </ol>
+          <LienBouton href="/inscription" className="mt-10">Créer mon espace</LienBouton>
+        </div>
+      </section>
+    </>
+  );
+}
