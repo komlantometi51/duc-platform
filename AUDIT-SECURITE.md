@@ -207,7 +207,18 @@ locale, 40 mauvais mots de passe d'affilée ont tous reçu une réponse, sans bl
 Les trois problèmes critiques et élevés sont corrigés. Les autres attendent votre décision (deux d'entre
 eux se règlent par un interrupteur dans Supabase, voir plus bas).
 
-**Ce qui a changé** (fichiers `supabase/migrations/20261226194500_corrections_audit.sql` et
+**Appliqué en ligne le 26 décembre 2026 à 20 h 03 (UTC)**, avec votre accord : la base en ligne porte la
+douzième mise à jour (`20261226200336 corrections_audit`) et la fonction de contrôle des fichiers est en
+version 3. Vérifié directement sur la base en ligne : la fonction `chemin_valide` y refuse un chemin piégé
+et un nom `.bat`, accepte un chemin normal ; les cinq règles (dépôt de documents, dépôt de pièces jointes,
+dépôt et suppression dans le stockage, dépôt de la messagerie) sont bien les nouvelles ; et les
+affectations ne donnent plus de droits hors du personnel. Les six pages publiques répondent toujours
+(code 200, moins d'une seconde).
+
+**Aucune trace d'utilisation de la faille** : la base en ligne contient 0 document, 0 pièce jointe et
+2 comptes. Le site n'avait donc pas encore servi quand la faille a été fermée.
+
+**Ce qui a changé** (fichiers `supabase/migrations/20261226200336_corrections_audit.sql` et
 `supabase/functions/verifier-fichier/index.ts`) :
 1. **Le chemin d'un fichier est contrôlé** par la base *et* par la fonction Edge : un seul dossier (un
    identifiant), un nom simple, une extension connue (`pdf jpg jpeg png webp docx xlsx`), jamais de `..`.
