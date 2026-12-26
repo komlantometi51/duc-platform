@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { SUPABASE_CLE, SUPABASE_URL } from "@/lib/config";
+import { OPTIONS_COOKIE, SUPABASE_CLE, SUPABASE_URL } from "@/lib/config";
 
 function politique(nonce: string) {
   const dev = process.env.NODE_ENV === "development";
@@ -40,7 +40,7 @@ export async function proxy(requete: NextRequest) {
       setAll: (liste) => {
         liste.forEach(({ name, value }) => requete.cookies.set(name, value));
         reponse = suite();
-        liste.forEach(({ name, value, options }) => reponse.cookies.set(name, value, options));
+        liste.forEach(({ name, value, options }) => reponse.cookies.set(name, value, { ...options, ...OPTIONS_COOKIE }));
       },
     },
   });

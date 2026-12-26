@@ -4,13 +4,20 @@
 // - reinitialiser : nouveau mot de passe temporaire pour un membre du personnel ;
 // - transfert : lien d'activation du futur propriétaire ; - effacer : données et fichiers de test, avant la remise.
 // Le rôle, la double authentification et les droits de la personne qui appelle sont vérifiés ici, puis une deuxième fois par la base.
-const entetes = {
-  "Access-Control-Allow-Origin": "*",
+// Seules les adresses du site peuvent appeler cette fonction depuis un navigateur.
+// SITE_URL (réglage de la fonction) complète la liste ; en local, n'importe quel port de la machine.
+const SITES = [Deno.env.get("SITE_URL"), "https://duc-platform.vercel.app", "https://duc-platform-komlantometi51s-projects.vercel.app"]
+  .filter((v): v is string => !!v).map((v) => v.replace(/\/$/, ""));
+const permis = (o: string | null) =>
+  o && (SITES.includes(o) || /^https:\/\/duc-platform-[a-z0-9-]+\.vercel\.app$/.test(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)) ? o : SITES[0] ?? "";
+const entetesDe = (req: Request) => ({
+  "Access-Control-Allow-Origin": permis(req.headers.get("origin")),
+  "Vary": "Origin",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json",
-};
-const repondre = (corps: unknown, status = 200) => new Response(JSON.stringify(corps), { status, headers: entetes });
+});
+
 const url = Deno.env.get("SUPABASE_URL")!;
 const cleService = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const service = { apikey: cleService, Authorization: `Bearer ${cleService}`, "Content-Type": "application/json" };
@@ -62,6 +69,9 @@ async function fichiers(seau: string, prefixe = ""): Promise<string[]> {
 }
 
 Deno.serve(async (req: Request) => {
+  // Les en-têtes dépendent de l'appelant : ils sont calculés pour chaque demande.
+  const entetes = entetesDe(req);
+  const repondre = (corps: unknown, status = 200) => new Response(JSON.stringify(corps), { status, headers: entetes });
   if (req.method === "OPTIONS") return new Response("ok", { headers: entetes });
   if (req.method !== "POST") return repondre({ erreur: "Méthode non autorisée." }, 405);
   try {

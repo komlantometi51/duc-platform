@@ -226,6 +226,10 @@
     //   "rp_origins": ["http://127.0.0.1:3000"]
     // },
 
+    // ATTENTION : les limites ci-dessous sont celles de la BASE LOCALE, relevées exprès pour que les
+    // tests automatiques passent. Ne jamais les envoyer en ligne (pas de « supabase config push »).
+    // En ligne, garder les valeurs d'origine de Supabase : 30 connexions / inscriptions par
+    // 5 minutes et par adresse, et 30 courriers par heure.
     "rate_limit": {
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
       "email_sent": 1000,

@@ -1236,6 +1236,11 @@ isOneToOne: false
 "relire_rapport":
 { Args: { "motif"?: string,"rapport": string,"valide": boolean }; Returns: undefined
                            },
+"surveillance":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "dernier": string,"nombre": number,"source": string,"sujet": string
+            }[]
+                           },
 "transferer_ouvrier":
 { Args: { "affectation": string,"fin"?: string,"fonction_": string,"le": string,"vers": string }; Returns: string
                            }
