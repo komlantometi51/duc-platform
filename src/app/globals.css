@@ -17,7 +17,10 @@
 }
 
 @layer base {
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: rgb(214 179 106 / 0.28); }
+  /* Défilement doux sur le site public seulement, sauf devant la visite 3D. Les espaces de travail restent immédiats. */
+  html:has([data-public]) { scroll-behavior: smooth; }
+  html:has([data-scene]) { scroll-behavior: auto; }
   body { background: var(--color-fond); color: var(--color-nuit); font-family: var(--font-sans); line-height: 1.55; }
   h1, h2, h3 { font-stretch: 118%; font-weight: 680; line-height: 1.12; letter-spacing: -0.012em; text-wrap: balance; }
   h3 { line-height: 1.25; }
@@ -42,11 +45,63 @@
   &[aria-invalid="true"] { border-color: var(--color-danger); border-width: 2px; }
 }
 
+/* Réactions des boutons. Dans les espaces de travail, il ne reste que ce court enfoncement. */
+.bouton { transition: background-color 0.15s, color 0.15s, border-color 0.15s, scale 0.12s, translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.25s; }
+.bouton:active:not(:disabled) { scale: 0.97; }
+[data-public] .bouton-principal[data-suivi] { translate: var(--mx, 0) var(--my, 0); transition-duration: 0.15s, 0.15s, 0.15s, 0.12s, 0.12s, 0.25s; }
+@media (hover: hover) {
+  [data-public] .bouton-principal:hover:not(:disabled) { box-shadow: 0 6px 18px -8px rgb(15 23 42 / 0.55); }
+  .survol-image img { transition: scale 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .survol-image:hover img { scale: 1.035; }
+}
+.survol-image:active { opacity: 0.92; }
+
+/* Cartes qui s'inclinent vers la souris. */
+[data-incliner] { transform: perspective(60rem) rotateX(var(--ix, 0deg)) rotateY(var(--iy, 0deg)); transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.4s; }
+[data-incliner]:not([data-suivi]) { transform: none; }
+[data-incliner][data-suivi] { transition-duration: 0.14s, 0.4s; z-index: 1; }
+article[data-incliner][data-suivi] { box-shadow: 0 1.4rem 2.6rem -1.6rem rgb(15 23 42 / 0.5); }
+
+/* Halo doré sous la souris, dans les sections sombres. */
+[data-halo] { position: relative; isolation: isolate; overflow: clip; }
+[data-halo]::before { content: ""; position: absolute; z-index: -1; top: -18rem; left: -18rem; width: 36rem; height: 36rem; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgb(214 179 106 / 0.28), rgb(214 179 106 / 0.1) 45%, transparent); transform: translate3d(var(--hx, 50vw), var(--hy, 0), 0); opacity: 0; transition: opacity 0.5s; }
+[data-halo][data-suivi]::before { opacity: 1; }
+
+/* Anneau discret autour du curseur, qui reste celui de l'ordinateur. */
+.curseur { position: fixed; top: 0; left: 0; z-index: 1500; pointer-events: none; }
+.curseur::before { content: ""; position: absolute; width: 1.75rem; height: 1.75rem; margin: -0.875rem; border: 1.5px solid var(--color-or); border-radius: 50%; box-shadow: 0 0 0 1px rgb(15 23 42 / 0.12); opacity: 0; transition: opacity 0.2s, scale 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.25s; }
+.curseur[data-etat="visible"]::before { opacity: 0.75; }
+.curseur[data-etat="lien"]::before { opacity: 1; scale: 1.45; background: rgb(214 179 106 / 0.14); }
+
+/* En-tête qui se resserre. */
+.en-tete-barre { height: 4.5rem; transition: height 0.25s ease; }
+.en-tete-logo { transition: scale 0.25s ease; transform-origin: left center; }
+/* Le liseré blanc du haut couvre l'arrondi de pixels de certains téléphones. */
+.en-tete-fond { box-shadow: 0 -2px 0 #fff; transition: box-shadow 0.25s; }
+.en-tete[data-compact="true"] .en-tete-barre { height: 3.25rem; }
+.en-tete[data-compact="true"] .en-tete-logo { scale: 0.76; }
+.en-tete[data-compact="true"] .en-tete-fond { box-shadow: 0 -2px 0 #fff, 0 8px 24px -16px rgb(15 23 42 / 0.45); }
+
+/* Menus déroulants : fermés, ils sortent aussi du parcours au clavier et des lecteurs d'écran. */
+.deroulant { visibility: hidden; opacity: 0; translate: 0 -0.4rem; transition: opacity 0.18s, translate 0.18s, visibility 0s 0.18s; }
+.deroulant[data-ouvert="true"] { visibility: visible; opacity: 1; translate: 0 0; transition-delay: 0s; }
+.deroulant-mobile { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.22s ease, visibility 0s 0.22s; }
+.deroulant-mobile[data-ouvert="true"] { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+
+.retour-haut { visibility: hidden; opacity: 0; transition: opacity 0.2s, visibility 0s 0.2s, scale 0.12s, background-color 0.15s; }
+.retour-haut[data-visible="true"] { visibility: visible; opacity: 1; transition-delay: 0s; }
+
 @media (prefers-reduced-motion: no-preference) {
+  .reveler { --retard: calc(var(--rang, 0) * 70ms); transition: opacity 0.6s ease var(--retard), translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) var(--retard); }
+  .reveler[data-incliner] { transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.4s, opacity 0.6s ease var(--retard), translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) var(--retard); }
+  .reveler[data-incliner][data-suivi] { transition-duration: 0.14s, 0.4s, 0.6s, 0.6s; }
+  .reveler[data-attente] { opacity: 0; translate: 0 1.5rem; }
+  .menu-mobile { animation: derouler 0.2s ease both; }
+  @keyframes derouler { from { opacity: 0; transform: translateY(-0.5rem); } }
   .poser { animation: poser 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   .avancer { animation: avancer 9s linear both; }
   @keyframes avancer { from { transform: scale(1); } to { transform: scale(1.07); } }
   @keyframes poser { from { transform: translateY(2rem); opacity: 0.001; } }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
-@media print { header, nav, footer, button { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { html:has([data-public]) { scroll-behavior: auto; } *, ::before, ::after { transition-duration: 0.01ms !important; transition-delay: 0s !important; animation-duration: 0.01ms !important; } }
+@media print { header, nav, footer, button, .curseur { display: none !important; } }

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { local } from "../aide";
-import { donnees, sansDebordement, surveiller, unique } from "./outils";
+import { donnees, sansDebordement, surveiller, toutMontrer, unique } from "./outils";
 
 const PAGES = ["/", "/services", "/realisations", "/immobilier", "/immobilier?vue=carte", "/contact", "/mentions-legales", "/confidentialite", "/conditions", "/cookies", "/remboursement", "/connexion", "/inscription", "/mot-de-passe-oublie"];
 for (const p of PAGES) test(`page publique ${p} : lisible, accessible, sans erreur`, async ({ page }) => {
@@ -9,6 +9,7 @@ for (const p of PAGES) test(`page publique ${p} : lisible, accessible, sans erre
   expect((await page.goto(p))?.status()).toBe(200);
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await sansDebordement(page);
+  await toutMontrer(page);
   const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   expect(r.violations.map((v) => `${v.id} : ${v.nodes.map((n) => n.target).join(" | ")}`)).toEqual([]);
   expect(erreurs).toEqual([]);

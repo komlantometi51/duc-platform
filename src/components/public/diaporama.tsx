@@ -21,7 +21,7 @@ export function Diaporama({ vues, children }: { vues: Vue[]; children: React.Rea
   }, [actif, lecture, vues.length]);
   const choisir = (n: number) => { setChargees((c) => Math.max(c, n + 1)); setActif(n); setLecture(false); };
   return (
-    <section className="relative isolate overflow-hidden bg-nuit text-white" aria-label="Présentation">
+    <section data-halo className="relative isolate overflow-hidden bg-nuit text-white" aria-label="Présentation">
       <div className="absolute inset-0 -z-10">
         {vues.slice(0, chargees).map((v, n) => (
           <div key={v.src} aria-hidden={n !== actif} className={`absolute inset-0 transition-opacity duration-1000 ${n === actif ? "opacity-100" : "opacity-0"}`}>

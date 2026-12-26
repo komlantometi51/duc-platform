@@ -27,6 +27,14 @@ async function chacunSonTour(faire: () => Promise<void>) {
 export async function sansDebordement(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 }
+/** Parcourt la page jusqu'en bas et attend la fin des apparitions : les contrôles portent sur la page telle qu'on la lit. */
+export async function toutMontrer(page: Page) {
+  const h = await page.evaluate(() => document.documentElement.scrollHeight), pas = page.viewportSize()!.height * 0.7;
+  for (let y = 0; y < h; y += pas) { await page.evaluate((v) => scrollTo({ top: v, behavior: "instant" }), y); await page.waitForTimeout(50); }
+  await expect(page.locator("[data-attente]")).toHaveCount(0);
+  await page.evaluate(() => { scrollTo({ top: 0, behavior: "instant" }); });
+  await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => a instanceof CSSTransition && a.playState !== "finished").length)).toBe(0);
+}
 /** Relève les erreurs de la page, sauf les images de carte (réseau extérieur). */
 export function surveiller(page: Page) {
   const erreurs: string[] = [];
