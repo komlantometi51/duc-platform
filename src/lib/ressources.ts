@@ -10,6 +10,8 @@ const nombre = (v: unknown) => (typeof v === "string" ? v.replace(/[\s\u00a0\u20
 const montant = z.preprocess(nombre, z.coerce.number("Saisissez un nombre.").min(0, "Le montant ne peut pas être négatif.").max(1e13, "Montant trop élevé."));
 const montantPositif = z.preprocess(nombre, z.coerce.number("Saisissez un nombre.").positive("Le montant doit dépasser 0.").max(1e13, "Montant trop élevé."));
 const quantite = z.preprocess(nombre, z.coerce.number("Saisissez un nombre.").positive("La quantité doit dépasser 0.").max(1e9));
+/** Nombre obligatoire, par exemple le nombre d'étages de la tour. */
+const entreRequis = (min: number, max: number) => z.preprocess((v) => vide(nombre(v)), z.coerce.number("Saisissez un nombre.").min(min, `Entre ${min} et ${max}.`).max(max, `Entre ${min} et ${max}.`));
 const entre = (min: number, max: number) => z.preprocess((v) => vide(nombre(v)), z.coerce.number("Saisissez un nombre.").min(min, `Entre ${min} et ${max}.`).max(max, `Entre ${min} et ${max}.`).nullable());
 const nullable = (s: z.ZodType) => z.preprocess(vide, s.nullable());
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choisissez une date.");
@@ -47,6 +49,9 @@ export const RESSOURCES = {
   compte_equipe: avecDepartement(z.object({ role: cles(L.ROLES_EQUIPE), departement: nullable(cles(L.DEPARTEMENTS)), prenom: texte(1, 80), nom: texte(1, 80), telephone })),
   transfert_admin: z.object({ email, prenom: texteVide(80), nom: texteVide(80) }),
   clients: z.object({ types: liste(L.TYPES_CLIENT), prenom: texteVide(80), nom: texte(1, 120), telephone, email: emailFacultatif, adresse: facultatif(300) }),
+  tour: z.object({ tour_visible: oui, tour_reelle: oui, tour_etages: entreRequis(1, 150), tour_hauteur_etage: entreRequis(2, 10), tour_nom: facultatif(120), tour_intro: facultatif(2000) }),
+  tour_tranches: z.object({ du_etage: entreRequis(1, 150), au_etage: entreRequis(1, 150), titre: texte(2, 120), texte: facultatif(2000) })
+    .refine((v) => v.au_etage >= v.du_etage, { path: ["au_etage"], message: "Le dernier étage ne peut pas être avant le premier." }),
   solvabilites: z.object({ client_id: id, niveau: cles(L.SOLVABILITES), profession: facultatif(120), revenu_mensuel: nullable(montant), garant: facultatif(200), commentaire: facultatif(2000) }),
   parametres: z.object({
     raison_sociale: facultatif(), forme_juridique: facultatif(), capital: facultatif(), rccm: facultatif(), nif: facultatif(), adresse: facultatif(300),

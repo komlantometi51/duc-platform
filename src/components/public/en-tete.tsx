@@ -11,7 +11,7 @@ const ENTREES: Entree[] = [
   { href: "/services", label: "Services", sous: [["/services#genie-civil", "Génie civil"], ["/services#bureau-etudes", "Bureau d'études"], ["/services#immobilier", "Gestion immobilière"]] },
   { href: "/realisations", label: "Réalisations", sous: [["/realisations#chantier", "Chantiers"], ["/realisations#ouvrage", "Ouvrages"], ["/realisations#maquette", "Maquettes"]] },
   { href: "/immobilier", label: "Immobilier", sous: [["/immobilier?mode=LOCATION", "À louer"], ["/immobilier?mode=VENTE", "À vendre"], ["/immobilier?vue=carte", "Sur la carte"]] },
-  { href: "/visite-virtuelle", label: "Visite 3D" }, { href: "/contact", label: "Contact" },
+  { href: "/visite-virtuelle", label: "Visite 3D" }, { href: "/tour", label: "La tour" }, { href: "/contact", label: "Contact" },
 ];
 const souligne = (actif: boolean) => `border-b-4 py-2 font-medium transition-colors ${actif ? "border-or" : "border-transparent hover:border-trait"}`;
 
@@ -50,13 +50,13 @@ function Deroulant({ e, actif, mobile, choisi }: { e: Entree; actif: boolean; mo
   );
 }
 
-export function EnTete({ visite }: { visite: boolean }) {
+export function EnTete({ visite, tour }: { visite: boolean; tour: boolean }) {
   const chemin = usePathname();
   // Le menu se referme de lui-même quand on change de page.
   const [ouvertSur, setOuvertSur] = useState<string | null>(null), [compact, setCompact] = useState(false), repere = useRef<HTMLSpanElement>(null);
   const ouvert = ouvertSur === chemin, fermer = () => setOuvertSur(null);
   useEffect(() => { const v = new IntersectionObserver(([e]) => setCompact(!e.isIntersecting)); v.observe(repere.current!); return () => v.disconnect(); }, []);
-  const liens = (mobile: boolean) => ENTREES.filter((e) => visite || e.href !== "/visite-virtuelle").map((e) => {
+  const liens = (mobile: boolean) => ENTREES.filter((e) => (visite || e.href !== "/visite-virtuelle") && (tour || e.href !== "/tour")).map((e) => {
     const actif = chemin.startsWith(e.href);
     return e.sous ? <Deroulant key={`${e.href}${chemin}`} e={e} actif={actif} mobile={mobile} choisi={fermer} /> : <Link key={e.href} href={e.href} aria-current={actif ? "page" : undefined} onClick={fermer} className={souligne(actif)}>{e.label}</Link>;
   });

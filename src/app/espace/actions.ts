@@ -14,12 +14,12 @@ type Table = keyof Database["public"]["Tables"];
 const uuid = z.uuid();
 
 // Ressource du formulaire vers table de la base, avec la clé utilisée.
-const TABLES: Partial<Record<NomRessource, Table>> = { comptes: "profils", suivi: "projets", demande_projet: "projets",
+const TABLES: Partial<Record<NomRessource, Table>> = { comptes: "profils", suivi: "projets", demande_projet: "projets", tour: "parametres",
   correction_depense: "depenses", correction_paiement: "paiements", correction_paie: "paies", compte_employe: "employes",
   fiche_stock: "stock", fin_intervention: "interventions_machine", livraison: "releves_stock", comptage: "releves_stock", reponse_materiel: "demandes_materiaux" };
-const MODIFIABLES_SEULEMENT: NomRessource[] = ["profils", "comptes", "parametres", "suivi", "documents", "correction_depense", "correction_paiement", "correction_paie", "compte_employe", "fiche_stock", "fin_intervention", "reponse_materiel"];
+const MODIFIABLES_SEULEMENT: NomRessource[] = ["profils", "comptes", "parametres", "tour", "suivi", "documents", "correction_depense", "correction_paiement", "correction_paie", "compte_employe", "fiche_stock", "fin_intervention", "reponse_materiel"];
 // Ni paiement, ni paie, ni dépense : une transaction s'annule, elle ne s'efface pas.
-const SUPPRIMABLES: Table[] = ["realisations", "biens", "clients", "contrats_gestion", "baux", "ventes", "taches", "projets", "jalons", "materiaux", "stock", "interventions_machine",
+const SUPPRIMABLES: Table[] = ["tour_tranches", "realisations", "biens", "clients", "contrats_gestion", "baux", "ventes", "taches", "projets", "jalons", "materiaux", "stock", "interventions_machine",
   "rapports", "documents", "machines", "employes", "affectations", "factures", "lignes_facture", "messages", "annonces", "contacts", "demandes_immo", "invitations", "notifications", "visites", "stock_chantier", "demandes_materiaux"];
 
 /** Crée ou modifie une ligne. Les droits sont ceux de la personne connectée, contrôlés par la base. */

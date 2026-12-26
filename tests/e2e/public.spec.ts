@@ -117,3 +117,25 @@ test("accueil : le fond défile, s'arrête et change à la demande", async ({ pa
   await page.goto("/realisations");
   await expect(page.getByRole("heading", { name: "Maquettes et chantiers virtuels" })).toBeVisible();
 });
+test("la tour : étage, jour et nuit, version légère", async ({ page }) => {
+  const erreurs: string[] = [];
+  page.on("pageerror", (e) => erreurs.push(e.message));
+  await page.goto("/tour");
+  await expect(page.getByRole("heading", { level: 1, name: /Tour de \d+ étages/ })).toBeVisible();
+  await expect(page.getByText("Projet conceptuel", { exact: true })).toBeVisible();
+  // Le bouton « Passer » mène droit au choix de l'étage.
+  await page.getByRole("button", { name: "Passer au choix de l'étage" }).click();
+  await expect(page.getByRole("heading", { name: "Choisissez un étage" })).toBeInViewport();
+  const curseur = page.getByLabel(/Étage, de 1 à/);
+  await curseur.fill("20");
+  await expect(page.getByText("Étage 20", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Environ 70 m au-dessus du sol/)).toBeVisible();
+  // Le dernier étage ne se dépasse pas.
+  await page.getByRole("button", { name: "Étage du dessus" }).click();
+  await expect(page.getByText("Étage 21", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Nuit" }).click();
+  await expect(page.getByAltText(/salon de l'appartement, de nuit/)).toBeVisible();
+  await page.getByRole("button", { name: "Version légère" }).click();
+  await expect(page.getByRole("button", { name: "Version complète" })).toBeVisible();
+  expect(erreurs).toEqual([]);
+});

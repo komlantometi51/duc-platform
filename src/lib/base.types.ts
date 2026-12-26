@@ -3,7 +3,25 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
   
-  "public": {
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
           Tables: {
             "affectations": {
                   Row: {
@@ -721,14 +739,14 @@ isOneToOne: false
                   ]
                 },"parametres": {
                   Row: {
-                    "adresse": string | null,"capital": string | null,"coordonnees_bancaires": string | null,"delegue_donnees": string | null,"directeur_publication": string | null,"email": string | null,"forme_juridique": string | null,"horaires": string | null,"id": boolean,"latitude": number | null,"longitude": number | null,"maison_temoin": boolean,"mise_en_service": string | null,"nif": string | null,"raison_sociale": string | null,"rccm": string | null,"telephone": string | null,"tva_taux": number | null,"updated_at": string,"whatsapp": string | null
+                    "adresse": string | null,"capital": string | null,"coordonnees_bancaires": string | null,"delegue_donnees": string | null,"directeur_publication": string | null,"email": string | null,"forme_juridique": string | null,"horaires": string | null,"id": boolean,"latitude": number | null,"longitude": number | null,"maison_temoin": boolean,"mise_en_service": string | null,"nif": string | null,"raison_sociale": string | null,"rccm": string | null,"telephone": string | null,"tour_etages": number,"tour_hauteur_etage": number,"tour_intro": string | null,"tour_nom": string | null,"tour_reelle": boolean,"tour_visible": boolean,"tva_taux": number | null,"updated_at": string,"whatsapp": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "adresse"?: string | null,"capital"?: string | null,"coordonnees_bancaires"?: string | null,"delegue_donnees"?: string | null,"directeur_publication"?: string | null,"email"?: string | null,"forme_juridique"?: string | null,"horaires"?: string | null,"id"?: boolean,"latitude"?: number | null,"longitude"?: number | null,"maison_temoin"?: boolean,"mise_en_service"?: string | null,"nif"?: string | null,"raison_sociale"?: string | null,"rccm"?: string | null,"telephone"?: string | null,"tva_taux"?: number | null,"updated_at"?: string,"whatsapp"?: string | null
+                    "adresse"?: string | null,"capital"?: string | null,"coordonnees_bancaires"?: string | null,"delegue_donnees"?: string | null,"directeur_publication"?: string | null,"email"?: string | null,"forme_juridique"?: string | null,"horaires"?: string | null,"id"?: boolean,"latitude"?: number | null,"longitude"?: number | null,"maison_temoin"?: boolean,"mise_en_service"?: string | null,"nif"?: string | null,"raison_sociale"?: string | null,"rccm"?: string | null,"telephone"?: string | null,"tour_etages"?: number,"tour_hauteur_etage"?: number,"tour_intro"?: string | null,"tour_nom"?: string | null,"tour_reelle"?: boolean,"tour_visible"?: boolean,"tva_taux"?: number | null,"updated_at"?: string,"whatsapp"?: string | null
                   }
                   Update: {
-                    "adresse"?: string | null,"capital"?: string | null,"coordonnees_bancaires"?: string | null,"delegue_donnees"?: string | null,"directeur_publication"?: string | null,"email"?: string | null,"forme_juridique"?: string | null,"horaires"?: string | null,"id"?: boolean,"latitude"?: number | null,"longitude"?: number | null,"maison_temoin"?: boolean,"mise_en_service"?: string | null,"nif"?: string | null,"raison_sociale"?: string | null,"rccm"?: string | null,"telephone"?: string | null,"tva_taux"?: number | null,"updated_at"?: string,"whatsapp"?: string | null
+                    "adresse"?: string | null,"capital"?: string | null,"coordonnees_bancaires"?: string | null,"delegue_donnees"?: string | null,"directeur_publication"?: string | null,"email"?: string | null,"forme_juridique"?: string | null,"horaires"?: string | null,"id"?: boolean,"latitude"?: number | null,"longitude"?: number | null,"maison_temoin"?: boolean,"mise_en_service"?: string | null,"nif"?: string | null,"raison_sociale"?: string | null,"rccm"?: string | null,"telephone"?: string | null,"tour_etages"?: number,"tour_hauteur_etage"?: number,"tour_intro"?: string | null,"tour_nom"?: string | null,"tour_reelle"?: boolean,"tour_visible"?: boolean,"tva_taux"?: number | null,"updated_at"?: string,"whatsapp"?: string | null
                   }
                   Relationships: [
                     
@@ -761,14 +779,14 @@ isOneToOne: false
                   ]
                 },"profils": {
                   Row: {
-                    "actif": boolean,"created_at": string,"departement": Database["public"]['Enums']["departement"] | null,"email": string,"id": string,"espace_client": boolean,"espace_location": boolean,"identifiant": string | null,"mot_de_passe_temporaire": boolean,"nom": string,"prenom": string,"role": Database["public"]['Enums']["role_utilisateur"],"telephone": string | null
+                    "actif": boolean,"created_at": string,"departement": Database["public"]['Enums']["departement"] | null,"email": string,"espace_client": boolean,"espace_location": boolean,"id": string,"identifiant": string | null,"mot_de_passe_temporaire": boolean,"nom": string,"prenom": string,"role": Database["public"]['Enums']["role_utilisateur"],"telephone": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "actif"?: boolean,"created_at"?: string,"departement"?: Database["public"]['Enums']["departement"] | null,"email": string,"id": string,"espace_client"?: boolean,"espace_location"?: boolean,"identifiant"?: string | null,"mot_de_passe_temporaire"?: boolean,"nom"?: string,"prenom"?: string,"role"?: Database["public"]['Enums']["role_utilisateur"],"telephone"?: string | null
+                    "actif"?: boolean,"created_at"?: string,"departement"?: Database["public"]['Enums']["departement"] | null,"email": string,"espace_client"?: boolean,"espace_location"?: boolean,"id": string,"identifiant"?: string | null,"mot_de_passe_temporaire"?: boolean,"nom"?: string,"prenom"?: string,"role"?: Database["public"]['Enums']["role_utilisateur"],"telephone"?: string | null
                   }
                   Update: {
-                    "actif"?: boolean,"created_at"?: string,"departement"?: Database["public"]['Enums']["departement"] | null,"email"?: string,"id"?: string,"espace_client"?: boolean,"espace_location"?: boolean,"identifiant"?: string | null,"mot_de_passe_temporaire"?: boolean,"nom"?: string,"prenom"?: string,"role"?: Database["public"]['Enums']["role_utilisateur"],"telephone"?: string | null
+                    "actif"?: boolean,"created_at"?: string,"departement"?: Database["public"]['Enums']["departement"] | null,"email"?: string,"espace_client"?: boolean,"espace_location"?: boolean,"id"?: string,"identifiant"?: string | null,"mot_de_passe_temporaire"?: boolean,"nom"?: string,"prenom"?: string,"role"?: Database["public"]['Enums']["role_utilisateur"],"telephone"?: string | null
                   }
                   Relationships: [
                     
@@ -1040,6 +1058,20 @@ isOneToOne: false
       referencedRelation: "projets"
       referencedColumns: ["id"]
     }
+                  ]
+                },"tour_tranches": {
+                  Row: {
+                    "au_etage": number,"created_at": string,"du_etage": number,"id": string,"modele": string,"texte": string | null,"titre": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "au_etage": number,"created_at"?: string,"du_etage": number,"id"?: string,"modele"?: string,"texte"?: string | null,"titre": string
+                  }
+                  Update: {
+                    "au_etage"?: number,"created_at"?: string,"du_etage"?: number,"id"?: string,"modele"?: string,"texte"?: string | null,"titre"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"transferts_admin": {
                   Row: {
@@ -1323,7 +1355,11 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "public": {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
           Enums: {
             "audience": ["TOUS", "CLIENTS", "PERSONNEL"],"departement": ["BTP", "IMMOBILIER"],"disponibilite": ["DISPONIBLE", "EN_MISSION", "CONGE"],"etat_machine": ["FONCTIONNEL", "EN_PANNE", "MAINTENANCE"],"genre_conversation": ["EQUIPE", "SUIVI", "PRIVEE"],"genre_demande": ["MANQUE", "DEMANDE"],"genre_intervention": ["PANNE", "ENTRETIEN"],"genre_visite": ["MODELE_3D", "PHOTOS_360"],"lecteur_document": ["CLIENT", "EQUIPE", "PROPRIETAIRE", "LOCATAIRE"],"mode_paiement": ["VIREMENT", "ESPECES", "MOBILE_MONEY", "CHEQUE"],"mode_transaction": ["LOCATION", "VENTE"],"nature_paiement": ["LOYER", "ACHAT", "ACOMPTE_CHANTIER", "FACTURE", "COMMISSION", "AUTRE"],"priorite": ["BASSE", "NORMALE", "HAUTE"],"role_utilisateur": ["ADMIN", "CHEF_DEPARTEMENT", "CHEF_CHANTIER", "SECRETAIRE", "EMPLOYE", "CLIENT"],"sens_mouvement": ["ENTREE", "SORTIE", "INVENTAIRE"],"solvabilite": ["NON_EVALUEE", "BONNE", "MOYENNE", "FAIBLE"],"statut_bien": ["DISPONIBLE", "RESERVE", "LOUE", "VENDU"],"statut_contrat": ["ACTIF", "RESILIE"],"statut_demande": ["NOUVELLE", "TRAITEE"],"statut_document": ["EN_ATTENTE", "APPROUVE", "REJETE"],"statut_facture": ["BROUILLON", "EN_ATTENTE", "ACCEPTE", "REFUSE", "PAYE", "ANNULE"],"statut_jalon": ["A_VENIR", "EN_COURS", "TERMINE"],"statut_materiau": ["COMMANDE", "RECU", "MANQUANT"],"statut_materiel": ["NOUVELLE", "COMMANDEE", "LIVREE", "REFUSEE"],"statut_projet": ["NOUVELLE_DEMANDE", "EN_ETUDE", "EN_COURS", "EN_PAUSE", "TERMINE", "ANNULE"],"statut_rapport": ["A_RELIRE", "A_CORRIGER", "VALIDE", "ENVOYE"],"statut_tache": ["A_FAIRE", "EN_COURS", "TERMINEE", "ANNULEE"],"statut_transaction": ["VALIDE", "ANNULE"],"statut_transfert": ["EN_ATTENTE", "TERMINE", "ANNULE"],"statut_vente": ["EN_COURS", "CONCLUE", "ANNULEE"],"type_annonce": ["GENERALE", "AFFECTATION"],"type_bien": ["MAISON", "APPARTEMENT", "TERRAIN", "LOCAL_COMMERCIAL"],"type_client": ["MAITRE_OUVRAGE", "PROPRIETAIRE", "LOCATAIRE", "ACHETEUR"],"type_document": ["PLAN", "ARCHITECTURE", "CONTRAT", "BAIL", "DEVIS", "FACTURE", "COMPTE_RENDU", "RECU", "PIECE_IDENTITE", "PHOTO", "AUTRE"],"type_facture": ["DEVIS", "FACTURE"]
           }

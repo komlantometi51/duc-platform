@@ -132,6 +132,19 @@ export const champsRealisation: Champ[] = [{ nom: "titre", label: "Titre", type:
 /** Personnes à qui un document peut être ouvert, selon le dossier où il est rangé. */
 export const lecteursPossibles = (genre: string): Option[] => o(L.LECTEURS).filter((x) => (genre === "projet" ? ["CLIENT", "EQUIPE"] : genre === "client" ? ["CLIENT"] : ["PROPRIETAIRE", "LOCATAIRE"]).includes(x.valeur));
 export const champsDocument = (genre: string): Champ[] => [{ nom: "nom", label: "Nom", type: "texte", requis: true, max: 200 }, { nom: "type", label: "Type", type: "liste", requis: true, options: o(L.TYPES_DOCUMENT) }, { nom: "statut", label: "Validation", type: "liste", requis: true, options: o(L.STATUTS_DOCUMENT) }, { nom: "motif_rejet", label: "Motif du rejet", type: "zone", max: 500, si: { champ: "statut", valeurs: ["REJETE"] } }, { nom: "lecteurs", label: "Qui peut voir ce document, en plus des responsables", type: "cases", options: lecteursPossibles(genre) }];
+export const champsTour: Champ[] = [
+  { nom: "tour_visible", label: "Montrer la tour sur le site public", type: "oui" },
+  { nom: "tour_reelle", label: "La tour est construite (retire la mention « Projet conceptuel »)", type: "oui" },
+  { nom: "tour_etages", label: "Nombre d'étages", type: "nombre", requis: true, aide: "La page s'y adapte : le sélecteur et les hauteurs suivent." },
+  { nom: "tour_hauteur_etage", label: "Hauteur d'un étage (mètres)", type: "nombre", requis: true, aide: "Celle de la maquette. Elle sert à calculer l'altitude affichée." },
+  { nom: "tour_nom", label: "Nom du projet", type: "texte", max: 120 },
+  { nom: "tour_intro", label: "Texte d'accueil", type: "zone", max: 2000, large: true },
+];
+export const champsTranche: Champ[] = [
+  { nom: "du_etage", label: "Du premier étage", type: "nombre", requis: true }, { nom: "au_etage", label: "Jusqu'à l'étage", type: "nombre", requis: true },
+  { nom: "titre", label: "Titre de la tranche", type: "texte", requis: true, max: 120, large: true },
+  { nom: "texte", label: "Description", type: "zone", max: 2000, large: true },
+];
 export const champsParametres: Champ[] = [
   { nom: "raison_sociale", label: "Raison sociale", type: "texte" }, { nom: "forme_juridique", label: "Forme juridique", type: "texte" }, { nom: "capital", label: "Capital", type: "texte" }, { nom: "rccm", label: "RCCM", type: "texte" }, { nom: "nif", label: "NIF", type: "texte" }, { nom: "adresse", label: "Adresse", type: "texte", max: 300 },
   { nom: "telephone", label: "Téléphone", type: "tel" }, { nom: "whatsapp", label: "WhatsApp", type: "tel" }, { nom: "email", label: "E-mail", type: "email" }, { nom: "horaires", label: "Horaires", type: "texte" }, { nom: "directeur_publication", label: "Directeur de la publication", type: "texte" }, { nom: "delegue_donnees", label: "Contact pour les données personnelles", type: "texte" },

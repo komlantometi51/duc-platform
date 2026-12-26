@@ -98,5 +98,16 @@ La secrétaire gère les documents, les messages, les annonces et saisit les pai
 - Cochez « C'est bien ce bien » seulement si le modèle représente vraiment ce bien. Sinon la mention « Modèle de démonstration » reste affichée.
 - **Publier** la montre, **Retirer** la cache.
 
-## 15. Sur le téléphone
+## 15. La tour
+- La tour est à l'adresse `/tour` : la façade au couchant et de nuit, la montée le long du vitrage, le choix d'un étage, l'appartement et la vue à 360°.
+- Tous ses réglages sont dans **Espace > Paramètres**, bloc **La tour** :
+  - **Montrer la tour sur le site public** : décochez pour la retirer du site et du menu.
+  - **La tour est construite** : laissez décoché tant qu'elle n'existe pas. La mention « Projet conceptuel » reste affichée.
+  - **Nombre d'étages** et **hauteur d'un étage** : la page s'y adapte toute seule. Le visiteur choisit un étage de 1 au nombre indiqué, et la page affiche la hauteur calculée (étage × hauteur).
+  - **Nom du projet** et **texte d'accueil** : vides, la page écrit un texte simple à partir du nombre d'étages.
+- Bloc **Tranches d'étages de la tour** : donnez un titre et un texte à un groupe d'étages (par exemple 1 à 15). Le visiteur les voit quand il choisit un étage de cette tranche. Sans tranche, il voit seulement la hauteur.
+- Les images sont les mêmes pour toute une tranche : le site reste léger. Le visiteur peut passer en **version légère** (images plus petites, sans animation), choisie d'office sur un appareil économe.
+- Aucun prix, aucune surface et aucune disponibilité ne sont annoncés sur cette page.
+
+## 16. Sur le téléphone
 Ouvrez le site, puis le menu du navigateur : **Installer l'application** (Android) ou **Partager**, **Sur l'écran d'accueil** (iPhone).
