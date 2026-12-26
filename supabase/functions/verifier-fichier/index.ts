@@ -19,9 +19,21 @@ const service = { apikey: cleService, Authorization: `Bearer ${cleService}` };
 const SORTES = { document: { table: "documents", espace: "documents" }, piece: { table: "pieces_jointes", espace: "messages" } } as const;
 type Sorte = (typeof SORTES)[keyof typeof SORTES];
 
+// Un seul dossier (un identifiant), un nom simple, une extension connue : le chemin ne peut pas sortir
+// de son dossier ni viser une autre adresse du serveur. Même règle que private.chemin_valide() dans la base.
+const CHEMIN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[a-z0-9][a-z0-9._-]{0,120}\.(pdf|jpg|jpeg|png|webp|docx|xlsx)$/;
+/** Le type annoncé doit correspondre à l'extension du nom, sinon « facture.bat » passerait pour un PDF. */
+const TYPES: Record<string, string> = {
+  pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+};
+const adresse = (espace: string, chemin: string) => `${url}/storage/v1/object/${espace}/${chemin.split("/").map(encodeURIComponent).join("/")}`;
+const oublier = (s: Sorte, id: string) => fetch(`${url}/rest/v1/${s.table}?id=eq.${id}`, { method: "DELETE", headers: service });
+
 async function supprimer(s: Sorte, id: string, chemin: string) {
-  await fetch(`${url}/storage/v1/object/${s.espace}/${chemin}`, { method: "DELETE", headers: service });
-  await fetch(`${url}/rest/v1/${s.table}?id=eq.${id}`, { method: "DELETE", headers: service });
+  await fetch(adresse(s.espace, chemin), { method: "DELETE", headers: service });
+  await oublier(s, id);
 }
 
 Deno.serve(async (req: Request) => {
@@ -40,8 +52,14 @@ Deno.serve(async (req: Request) => {
     const doc = lecture.ok ? (await lecture.json())[0] : null;
     if (!doc) return repondre({ erreur: "Document introuvable." }, 404);
     if (doc.verifie) return repondre({ verifie: true });
+    // Chemin ou type douteux : la fiche est retirée, et aucune adresse n'est construite avec ce chemin.
+    const bas = String(doc.chemin ?? "").toLowerCase();
+    if (!CHEMIN.test(bas) || TYPES[bas.split(".").pop()!] !== doc.mime) {
+      await oublier(s, id);
+      return repondre({ verifie: false, erreur: "Ce fichier n'est pas accepté. Déposez un PDF, une image, un .docx ou un .xlsx." }, 422);
+    }
 
-    const fichier = await fetch(`${url}/storage/v1/object/${s.espace}/${doc.chemin}`, { headers: service });
+    const fichier = await fetch(adresse(s.espace, doc.chemin), { headers: service });
     if (fichier.status >= 500) throw new Error(`stockage ${fichier.status}`);
     if (!fichier.ok) {
       await supprimer(s, id, doc.chemin);
