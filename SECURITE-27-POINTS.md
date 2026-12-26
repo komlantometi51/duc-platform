@@ -266,6 +266,24 @@ Le navigateur Edge n'est pas installé sur la machine de travail : ses parcours 
 
 ---
 
+## Mise en ligne (26 décembre 2026, soir)
+
+Tout ce qui précède est **en service** sur https://duc-platform.vercel.app :
+
+- base : migrations `tour` et `securite` appliquées (6 colonnes de la tour, table `tour_tranches`
+  protégée par 4 règles, déclencheur de taille des rapports, fonctions de surveillance) ;
+  **aucune donnée touchée** (mêmes comptes qu'avant, 0 message de contact supprimé) ;
+- fonctions Edge `creer-compte` et `verifier-fichier` redéployées avec le CORS restreint.
+  Contrôle en ligne : une demande venant de `https://pirate.example` ne reçoit **pas** son origine en
+  retour, donc le navigateur bloque la réponse ; sans jeton, la fonction répond toujours 401 ;
+- site : déploiement `fa81261` **prêt**. Pages publiques en 0,14 à 0,58 s, `/admin`, `/equipe`,
+  `/client`, `/location` et `/espace/journal` en **307** vers la connexion, en-têtes de sécurité tous
+  présents, aucune erreur d'exécution dans l'heure qui a suivi.
+
+Les deux seules remarques du conseiller Supabase restent celles déjà expliquées : les tables internes
+`private.compteurs` et `private.tentatives` (hors d'atteinte depuis l'extérieur) et la protection
+contre les mots de passe divulgués, qui vous revient.
+
 ## Ce qui n'appartient qu'à vous (4 actions, environ 10 minutes)
 
 Je ne peux pas faire ces réglages à votre place : ils se trouvent dans votre tableau de bord Supabase.
