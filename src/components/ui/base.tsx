@@ -12,7 +12,7 @@ const VARIANTES: Record<Variante, string> = {
   surSombre: "border border-white/60 text-white hover:bg-white/10",
 };
 export const styleBouton = (v: Variante = "principal", petit = false) =>
-  `inline-flex items-center justify-center gap-2 rounded-champ font-semibold transition-colors disabled:opacity-60 ${petit ? "min-h-9 px-3 text-sm" : "min-h-11 px-5"} ${VARIANTES[v]}`;
+  `bouton ${v === "principal" || v === "or" || v === "surSombre" ? "bouton-principal " : ""}inline-flex items-center justify-center gap-2 rounded-champ font-semibold disabled:opacity-60 ${petit ? "min-h-9 px-3 text-sm" : "min-h-11 px-5"} ${VARIANTES[v]}`;
 
 export function Bouton({ variante = "principal", petit, className = "", type = "button", ...r }: ComponentProps<"button"> & { variante?: Variante; petit?: boolean }) {
   return <button type={type} className={`${styleBouton(variante, petit)} ${className}`} {...r} />;

@@ -24,7 +24,7 @@ export default async function Racine({ children }: { children: React.ReactNode }
   // Rendu à chaque visite : la clé de sécurité des scripts (nonce) change à chaque page.
   await connection();
   return (
-    <html lang="fr" className={archivo.variable}>
+    <html lang="fr" data-scroll-behavior="smooth" className={archivo.variable}>
       <body>
         <a href="#contenu" className="sr-only z-[2000] bg-or px-4 py-3 font-semibold text-nuit focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Aller au contenu</a>
         <FournisseurAvis>{children}</FournisseurAvis>

@@ -45,7 +45,7 @@ export default async function Accueil() {
       </Diaporama>
 
       <section className="cadre grid gap-10 py-16 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:py-24">
-        <figure className="order-last lg:order-first">
+        <figure className="reveler order-last lg:order-first">
           <div className="relative aspect-[4/3] lg:h-full lg:aspect-auto"><Image src="/images/illustrations/plans.webp" alt="Architecte dessinant un plan de maison à la règle" fill sizes="(min-width: 1024px) 34rem, 100vw" className="object-cover" /></div>
           <figcaption className="mt-2 text-sm text-ardoise-fonce">Image d&apos;illustration</figcaption>
         </figure>
@@ -53,18 +53,18 @@ export default async function Accueil() {
           <h2 className="text-3xl sm:text-4xl">Trois métiers, une seule équipe</h2>
           <ul className="mt-8 space-y-9">
             {METIERS.map(([t, d, a]) => (
-              <li key={t} className="border-l-4 border-or pl-5"><h3 className="text-2xl"><Link href={`/services#${a}`} className="underline decoration-trait decoration-2 underline-offset-6 hover:decoration-or">{t}</Link></h3><p className="mt-2 max-w-prose text-ardoise-fonce">{d}</p></li>
+              <li key={t} className="reveler border-l-4 border-or pl-5"><h3 className="text-2xl"><Link href={`/services#${a}`} className="underline decoration-trait decoration-2 underline-offset-6 hover:decoration-or">{t}</Link></h3><p className="mt-2 max-w-prose text-ardoise-fonce">{d}</p></li>
             ))}
           </ul>
         </div>
       </section>
 
-      <section className="bg-nuit text-white">
+      <section data-halo className="bg-nuit text-white">
         <div className="cadre py-16 lg:py-24">
           <div className="flex flex-wrap items-end justify-between gap-4"><h2 className="text-3xl sm:text-4xl">De la maquette au bâtiment</h2><Link href="/realisations" className="font-semibold underline underline-offset-4">Toute la galerie</Link></div>
           <ul className="mt-8 grid gap-6 md:grid-cols-3">
             {(["maquette", "chantier", "ouvrage"] as const).map((g) => { const im = ILLUSTRATIONS.find((i) => i.genre === g)!; return (
-              <li key={g} className="relative"><div className="relative aspect-[8/5] overflow-hidden"><Image src={im.src} alt="" fill sizes="(min-width: 768px) 25rem, 100vw" className="object-cover" /></div>
+              <li key={g} data-incliner className="reveler survol-image relative"><div className="relative aspect-[8/5] overflow-hidden"><Image src={im.src} alt="" fill sizes="(min-width: 768px) 25rem, 100vw" className="object-cover" /></div>
                 <h3 className="mt-3 text-xl"><Link href={`/realisations#${g}`} className="after:absolute after:inset-0 hover:underline">{GENRES[g].titre}</Link></h3><p className="text-[#d5dce3]">{GENRES[g].texte}</p></li>); })}
           </ul>
           <p className="mt-6 text-sm text-[#d5dce3]">Images d&apos;illustration.</p>
@@ -73,7 +73,7 @@ export default async function Accueil() {
 
       {temoinVisible(p) && (
         <section className="cadre grid items-center gap-8 py-16 lg:grid-cols-[1.35fr_1fr] lg:gap-14 lg:py-24">
-          <Link href="/visite-virtuelle" className="relative block aspect-[8/5] overflow-hidden"><Image src="/images/visite/salon-jour.webp" alt="Salon de la maison témoin en 3D" fill sizes="(min-width: 1024px) 44rem, 100vw" className="object-cover" /><span className="absolute top-3 left-3 rounded-champ bg-or px-3 py-1.5 text-sm font-semibold text-nuit">Modèle de démonstration</span></Link>
+          <Link href="/visite-virtuelle" className="reveler survol-image relative block aspect-[8/5] overflow-hidden"><Image src="/images/visite/salon-jour.webp" alt="Salon de la maison témoin en 3D" fill sizes="(min-width: 1024px) 44rem, 100vw" className="object-cover" /><span className="absolute top-3 left-3 rounded-champ bg-or px-3 py-1.5 text-sm font-semibold text-nuit">Modèle de démonstration</span></Link>
           <div><h2 className="text-3xl sm:text-4xl">Entrez dans une maison avant qu&apos;elle existe</h2><p className="mt-4 max-w-prose text-lg text-ardoise-fonce">Marchez de pièce en pièce, allumez les lampes, changez les murs, les sols et la place des meubles. Vos choix partent avec votre demande de devis.</p><LienBouton href="/visite-virtuelle" className="mt-7">Visiter la maison témoin</LienBouton></div>
         </section>
       )}
@@ -88,7 +88,7 @@ export default async function Accueil() {
         <section className="cadre py-12 lg:py-16">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4"><h2 className="text-3xl sm:text-4xl">Ce que nous avons construit</h2><Link href="/realisations" className="font-semibold underline underline-offset-4">Toutes les réalisations</Link></div>
           <div className="grid gap-6 md:grid-cols-2">{realisations.slice(0, 2).map((r) => (
-            <article key={r.id} className="relative">{r.photos[0] && <div className="relative aspect-[3/2]"><Image src={photoPublique(r.photos[0])} alt="" fill sizes="(min-width: 768px) 38rem, 100vw" className="object-cover" /></div>}
+            <article key={r.id} data-incliner className="reveler survol-image relative">{r.photos[0] && <div className="relative aspect-[3/2] overflow-hidden"><Image src={photoPublique(r.photos[0])} alt="" fill sizes="(min-width: 768px) 38rem, 100vw" className="object-cover" /></div>}
               <h3 className="mt-3 text-xl"><Link href={`/realisations/${r.id}`} className="after:absolute after:inset-0 hover:underline">{r.titre}</Link></h3><p className="text-ardoise-fonce">{[r.categorie, r.lieu].filter(Boolean).join(", ")}</p></article>))}</div>
         </section>
       )}
@@ -97,7 +97,7 @@ export default async function Accueil() {
         <div className="cadre py-16 lg:py-24">
           <h2 className="max-w-2xl text-3xl sm:text-4xl">De votre première demande à la remise des clés</h2>
           <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {ETAPES.map(([t, d], i) => <li key={t} className="border-t-4 border-nuit pt-4"><p className="text-3xl font-semibold text-ardoise tabular-nums" aria-hidden="true">{i + 1}</p><h3 className="mt-2 text-xl">{t}</h3><p className="mt-2 text-ardoise-fonce">{d}</p></li>)}
+            {ETAPES.map(([t, d], i) => <li key={t} className="reveler border-t-4 border-nuit pt-4"><p className="text-3xl font-semibold text-ardoise tabular-nums" aria-hidden="true">{i + 1}</p><h3 className="mt-2 text-xl">{t}</h3><p className="mt-2 text-ardoise-fonce">{d}</p></li>)}
           </ol>
           <LienBouton href="/inscription" className="mt-10">Créer mon espace</LienBouton>
         </div>

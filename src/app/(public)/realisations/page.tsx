@@ -14,8 +14,8 @@ export default async function Realisations() {
       {data?.length ? (
         <div className="mt-10 grid gap-x-6 gap-y-10 md:grid-cols-2">
           {data.map((r) => (
-            <article key={r.id} className="relative">
-              <div className="relative aspect-[3/2] bg-[#dfe5e9]">{r.photos[0] ? <Image src={photoPublique(r.photos[0])} alt="" fill sizes="(min-width: 768px) 38rem, 100vw" className="object-cover" /> : <p className="absolute inset-0 grid place-items-center text-ardoise-fonce">Photo à venir</p>}</div>
+            <article key={r.id} data-incliner className="reveler survol-image relative">
+              <div className="relative aspect-[3/2] overflow-hidden bg-[#dfe5e9]">{r.photos[0] ? <Image src={photoPublique(r.photos[0])} alt="" fill sizes="(min-width: 768px) 38rem, 100vw" className="object-cover" /> : <p className="absolute inset-0 grid place-items-center text-ardoise-fonce">Photo à venir</p>}</div>
               <h2 className="mt-3 text-2xl"><Link href={`/realisations/${r.id}`} className="after:absolute after:inset-0 hover:underline">{r.titre}</Link></h2>
               <p className="text-ardoise-fonce">{[r.categorie, r.lieu, r.annee].filter(Boolean).join(", ")}</p>
             </article>
@@ -26,7 +26,7 @@ export default async function Realisations() {
         <section key={g} id={g} className="mt-14 scroll-mt-24">
           <h2 className="text-3xl">{GENRES[g].titre}</h2><p className="mt-1 text-ardoise-fonce">{GENRES[g].texte} Images d&apos;illustration.</p>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            {ILLUSTRATIONS.filter((i) => i.genre === g).map((i, n, l) => <div key={i.src} className={`relative aspect-[8/5] overflow-hidden bg-[#dfe5e9] ${l.length % 2 && !n ? "sm:col-span-2 sm:aspect-[2/1]" : ""}`}><Image src={i.src} alt={i.alt} fill sizes={l.length % 2 && !n ? "(min-width: 640px) 76rem, 100vw" : "(min-width: 640px) 38rem, 100vw"} className="object-cover" /></div>)}
+            {ILLUSTRATIONS.filter((i) => i.genre === g).map((i, n, l) => <div key={i.src} className={`reveler survol-image relative aspect-[8/5] overflow-hidden bg-[#dfe5e9] ${l.length % 2 && !n ? "sm:col-span-2 sm:aspect-[2/1]" : ""}`}><Image src={i.src} alt={i.alt} fill sizes={l.length % 2 && !n ? "(min-width: 640px) 76rem, 100vw" : "(min-width: 640px) 38rem, 100vw"} className="object-cover" /></div>)}
           </div>
         </section>
       ))}

@@ -11,7 +11,7 @@ export const lieuBien = (b: Pick<BienPublic, "ville" | "zone">) => [b.zone, b.vi
 
 export function CarteBien({ b, prioritaire }: { b: BienPublic; prioritaire?: boolean }) {
   return (
-    <article className="group relative flex flex-col bg-white">
+    <article data-incliner className="reveler survol-image group relative flex flex-col bg-white">
       <div className="relative aspect-[4/3] overflow-hidden bg-[#dfe5e9]">
         {b.photos[0] ? <Image src={photoPublique(b.photos[0])} alt="" fill preload={prioritaire} sizes="(min-width: 1024px) 24rem, (min-width: 640px) 50vw, 100vw" className="object-cover" />
           : <p className="absolute inset-0 grid place-items-center text-ardoise-fonce">Photo à venir</p>}

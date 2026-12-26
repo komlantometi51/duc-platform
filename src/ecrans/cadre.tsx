@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Navigation, type Groupe } from "@/components/espace/navigation";
+import { RetourHaut } from "@/components/effets/effets";
 import { EnvoiEnAttente } from "@/components/chantier/envoi-en-attente";
 import { lireFils, nomDe } from "@/lib/donnees";
 import { DEPARTEMENTS, ROLES } from "@/lib/libelles";
@@ -31,10 +32,11 @@ export async function Cadre({ espace, children }: { espace: Espace; children: Re
   ].filter((g) => g.liens.length);
   const role = ROLES[profil.role] + (profil.departement ? `, ${DEPARTEMENTS[profil.departement]}` : "");
   return (
-    <div className="lg:flex">
+    <div className="relative lg:flex">
       {espace === "equipe" && <EnvoiEnAttente moi={profil.id} />}
       <Navigation accueil={`/${espace}`} espace={NOMS_ESPACES[espace]} groupes={groupes} moi={profil.id} nom={nomDe(profil)} role={role} notifications={count ?? 0} />
       <main id="contenu" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 outline-none sm:px-8 lg:py-9"><div className="mx-auto max-w-[80rem]">{children}</div></main>
+      <RetourHaut />
     </div>
   );
 }

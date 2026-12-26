@@ -25,6 +25,7 @@
 - Les liens s'écrivent `/espace/…` (code et notifications) : `components/ui/lien.tsx` et `src/app/espace/[[...chemin]]` les mènent à l'espace de la personne.
 - `private.mon_role()` renvoie `null` pour un compte inactif, un mot de passe temporaire ou un administrateur sans code (aal2) : tous les droits en dépendent.
 - Le reste d'un matériau n'est jamais écrit à la main : `releves_stock` recalcule toute la suite. Un client lit `rapports_client`, jamais `rapports_soir` ni `main_oeuvre`.
+- Animations : `src/components/effets`. Halo (`data-halo`), inclinaison (`data-incliner`), apparition (`.reveler`) et curseur : pages publiques seulement. Les trois espaces n'ont que le court enfoncement des boutons et « Retour en haut ».
 - Rapport hors réseau : `src/lib/hors-ligne.ts` et `public/sw.js`.
 - `supabase/migrations` : seule source de vérité de la base. Toute table a la RLS activée.
 - Dans une règle de lecture ou une liste, comparer à une liste calculée une fois (`projet_id = any ((select private.projets_diriges())::uuid[])`), jamais une fonction appelée pour chaque ligne : sinon la page dépasse la limite de temps.
