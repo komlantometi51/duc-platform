@@ -85,7 +85,7 @@ test("mauvais mot de passe et redirection piégée refusés", async ({ page }) =
   await page.getByLabel("E-mail").fill(donnees().client); await page.getByLabel("Mot de passe", { exact: true }).fill("Mauvais-mot-1"); await page.getByRole("button", { name: "Se connecter" }).click();
   await expect(page.getByText("Identifiant ou mot de passe incorrect.")).toBeVisible();
   await page.getByLabel("Mot de passe", { exact: true }).fill("Essai-local-2026"); await page.getByRole("button", { name: "Se connecter" }).click();
-  await expect(page).toHaveURL(/localhost:3100\/espace$/);
+  await expect(page).toHaveURL(/localhost:3100\/client$/);
 });
 test("quitter la page pendant le chargement de la carte ne provoque pas d'erreur", async ({ page }) => {
   const erreurs = surveiller(page);

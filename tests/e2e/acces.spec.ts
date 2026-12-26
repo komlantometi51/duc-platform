@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { connecter, donnees, ESPACES, sansDebordement, surveiller } from "./outils";
 import { MOT_DE_PASSE } from "../aide";
 
@@ -20,6 +20,8 @@ const ROLES: Record<string, { oui: string[]; non: string[] }> = {
 function surveillerTextes(page: import("@playwright/test").Page) { const t: string[] = []; page.on("response", async (r) => { if (/html|x-component/.test(r.headers()["content-type"] ?? "")) t.push(await r.text().catch(() => "")); }); return () => t; }
 test.describe.configure({ mode: "parallel" });
 const LOTS = Object.entries(ROLES).flatMap(([role, { oui, non }]) => Array.from({ length: Math.ceil(oui.length / 12) }, (_, i) => ({ role, partie: i + 1, oui: oui.slice(i * 12, i * 12 + 12), non: i ? [] : non })));
+/** Une page interdite redirige aussitôt : cette redirection peut couper la visite suivante, qu'on refait alors une fois. */
+const aller = (page: Page, url: string) => page.goto(url).catch(async (e: Error) => { if (!/ERR_ABORTED|interrupted/.test(e.message)) throw e; await page.waitForLoadState(); return page.goto(url); });
 for (const { role, partie, oui, non } of LOTS) test(`${role} (${partie}) : pages autorisées accessibles, pages interdites fermées`, async ({ page }) => {
   test.setTimeout(100000);
   const erreurs = surveiller(page), problemes: string[] = [];
@@ -39,8 +41,8 @@ for (const { role, partie, oui, non } of LOTS) test(`${role} (${partie}) : pages
   expect.soft(erreurs).toEqual([]);
   // Une page interdite n'existe pas dans l'espace de la personne, ou la renvoie à son accueil. Les liens « /espace » sont aiguillés de la même façon.
   for (const p of non) {
-    const r = await page.goto(`${chez}${adresse(p)}`); if (r?.status() !== 404) await expect.soft(page, p).toHaveURL(new RegExp(`${chez}(/mon-chantier)?$`));
-    await page.goto(`/espace${adresse(p)}`); await expect.soft(page, p).toHaveURL(new RegExp(`${chez}(/mon-chantier)?$`));
+    const r = await aller(page, `${chez}${adresse(p)}`); if (r?.status() !== 404) await expect.soft(page, p).toHaveURL(new RegExp(`${chez}(/mon-chantier)?$`));
+    await aller(page, `/espace${adresse(p)}`); await expect.soft(page, p).toHaveURL(new RegExp(`${chez}(/mon-chantier)?$`));
   }
   expect(problemes).toEqual([]);
 });
