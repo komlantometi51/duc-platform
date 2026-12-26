@@ -106,7 +106,7 @@ def plafond_led(x0, y0, x1, y1, m, bord=0.45, creux=0.11, force=30):
 def plante(x, y, m, mod="pachira_aquatica_01", lettre="a", ech=1.0, pot=0.21, hp=0.42, tourne=0, mat=None, z=0):
     r = pot; mat = mat or m["ceramique"]
     tour([(r * .72, 0), (r * .78, .01), (r, hp * .55), (r * 1.0, hp - .01), (r * .985, hp), (r * .93, hp), (r * .92, hp - .05), (.001, hp - .05)], mat, (x, y, z)); tour([(.001, hp - .055), (r * .93, hp - .055), (r * .93, hp - .045), (.001, hp - .035)], m["terre"], (x, y, z))
-    actif(mod, x, y, z + hp - .05, tourne, ech, garde=[f"_{lettre}"] if lettre else None, recentre=True)
+    actif(mod, x, y, z + hp - .05, tourne, ech, garde=[f"leaves_{lettre}", f"bark_{lettre}"] if lettre else None, recentre=True)
 
 
 def tissu_sim(nom, x, y, z, rot, mat, ech=1.0):
