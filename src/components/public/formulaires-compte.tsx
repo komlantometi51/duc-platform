@@ -6,10 +6,11 @@ import { z } from "zod";
 import { Bouton, LienBouton } from "@/components/ui/base";
 import { traduireAuth } from "@/lib/erreurs";
 import { cheminInterne } from "@/lib/format";
+import { versAdresse } from "@/lib/identifiants";
 import { erreursParChamp, inscription, motDePasse } from "@/lib/ressources";
 import { supabaseNavigateur } from "@/lib/supabase/navigateur";
 
-function Saisie({ label, erreur, aide, secret, ...r }: ComponentProps<"input"> & { label: string; erreur?: string; aide?: string; secret?: boolean }) {
+export function Saisie({ label, erreur, aide, secret, ...r }: ComponentProps<"input"> & { label: string; erreur?: string; aide?: string; secret?: boolean }) {
   const id = useId();
   const [visible, setVisible] = useState(false);
   return (
@@ -24,9 +25,9 @@ function Saisie({ label, erreur, aide, secret, ...r }: ComponentProps<"input"> &
     </div>
   );
 }
-const Alerte = ({ children }: { children: React.ReactNode }) => <p role="alert" className="border-l-4 border-danger bg-[#f7dfdb] px-4 py-3">{children}</p>;
+export const Alerte = ({ children }: { children: React.ReactNode }) => <p role="alert" className="border-l-4 border-danger bg-[#f7dfdb] px-4 py-3">{children}</p>;
 
-function useEnvoi(action: (d: Record<string, string>) => Promise<string | Record<string, string> | null>) {
+export function useEnvoi(action: (d: Record<string, string>) => Promise<string | Record<string, string> | null>) {
   const [erreurs, setErreurs] = useState<Record<string, string>>({}), [alerte, setAlerte] = useState<string | null>(null), [enCours, setEnCours] = useState(false);
   const soumettre = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -41,9 +42,10 @@ function useEnvoi(action: (d: Record<string, string>) => Promise<string | Record
 export function Connexion({ suite, message }: { suite: string; message?: string }) {
   const routeur = useRouter();
   const { alerte, enCours, soumettre } = useEnvoi(async (d) => {
-    const { error } = await supabaseNavigateur().auth.signInWithPassword({ email: d.email.trim(), password: d.mot_de_passe });
+    const { error } = await supabaseNavigateur().auth.signInWithPassword({ email: versAdresse(d.email), password: d.mot_de_passe });
     if (error) return traduireAuth(error);
-    routeur.replace(cheminInterne(suite)); routeur.refresh();
+    const { data: niveau } = await supabaseNavigateur().auth.mfa.getAuthenticatorAssuranceLevel(), vers = cheminInterne(suite);
+    routeur.replace(niveau?.nextLevel === "aal2" && niveau.currentLevel !== "aal2" ? `/double-authentification?suite=${encodeURIComponent(vers)}` : vers); routeur.refresh();
     return null;
   });
   return (
@@ -51,7 +53,7 @@ export function Connexion({ suite, message }: { suite: string; message?: string 
       <h1 className="text-3xl">Connexion</h1>
       {message && <p role="status" className="mt-5 border-l-4 border-or bg-white px-4 py-3">{message}</p>}
       <form onSubmit={soumettre} className="mt-6 space-y-5">
-        <Saisie label="E-mail" name="email" type="email" autoComplete="email" required />
+        <Saisie label="E-mail ou identifiant" name="email" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required aide="Ouvriers sans e-mail : l'identifiant remis par l'administrateur." />
         <Saisie label="Mot de passe" name="mot_de_passe" secret autoComplete="current-password" required />
         {alerte && <Alerte>{alerte}</Alerte>}
         <Bouton type="submit" disabled={enCours} className="w-full">{enCours ? "Connexion en cours" : "Se connecter"}</Bouton>
@@ -93,6 +95,7 @@ export function Inscription() {
 export function MotDePasseOublie() {
   const [envoye, setEnvoye] = useState(false);
   const { erreurs, alerte, enCours, soumettre } = useEnvoi(async (d) => {
+    if (!d.email.includes("@")) return { email: "Sans e-mail, demandez un nouveau mot de passe à l'administrateur." };
     const v = z.object({ email: z.string().trim().pipe(z.email("Adresse e-mail invalide.")) }).safeParse(d);
     if (!v.success) return erreursParChamp(v.error);
     const { error } = await supabaseNavigateur().auth.resetPasswordForEmail(v.data.email, { redirectTo: `${location.origin}/auth/confirmer?suite=/nouveau-mot-de-passe` });
@@ -107,7 +110,7 @@ export function MotDePasseOublie() {
       <p className="mt-6"><Link href="/connexion" className="underline underline-offset-4">Retour à la connexion</Link></p></>
   );
 }
-export function NouveauMotDePasse() {
+export function NouveauMotDePasse({ temporaire }: { temporaire?: boolean }) {
   const routeur = useRouter();
   const { erreurs, alerte, enCours, soumettre } = useEnvoi(async (d) => {
     const v = z.object({ mot_de_passe: motDePasse }).safeParse(d);
@@ -122,7 +125,7 @@ export function NouveauMotDePasse() {
     return null;
   });
   return (
-    <><h1 className="text-3xl">Nouveau mot de passe</h1>
+    <><h1 className="text-3xl">{temporaire ? "Choisissez votre mot de passe" : "Nouveau mot de passe"}</h1>{temporaire && <p className="mt-3">Le mot de passe reçu était temporaire. Choisissez le vôtre et gardez-le pour vous : personne chez DUC ne peut le voir.</p>}
       <form onSubmit={soumettre} noValidate className="mt-6 space-y-5"><Saisie label="Nouveau mot de passe" name="mot_de_passe" secret autoComplete="new-password" required aide="10 caractères au moins, avec une lettre et un chiffre." erreur={erreurs.mot_de_passe} /><Saisie label="Répétez le mot de passe" name="confirmation" secret autoComplete="new-password" required erreur={erreurs.confirmation} />{alerte && <Alerte>{alerte}</Alerte>}<Bouton type="submit" disabled={enCours} className="w-full">Enregistrer le mot de passe</Bouton></form></>
   );
 }

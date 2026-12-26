@@ -42,8 +42,10 @@ const reference = facultatif(100);
 
 export const RESSOURCES = {
   profils: z.object({ prenom: texte(1, 80), nom: texte(1, 80), telephone }),
-  comptes: avecDepartement(z.object({ role: cles(L.ROLES), departement: nullable(cles(L.DEPARTEMENTS)), actif: oui })),
-  invitations: avecDepartement(z.object({ email, role: cles(L.ROLES), departement: nullable(cles(L.DEPARTEMENTS)), prenom: texte(1, 80), nom: texte(1, 80), telephone })),
+  comptes: avecDepartement(z.object({ role: cles(L.ROLES_ATTRIBUABLES), departement: nullable(cles(L.DEPARTEMENTS)), actif: oui })),
+  invitations: avecDepartement(z.object({ email, role: cles(L.ROLES_ATTRIBUABLES), departement: nullable(cles(L.DEPARTEMENTS)), prenom: texte(1, 80), nom: texte(1, 80), telephone })),
+  compte_equipe: avecDepartement(z.object({ role: cles(L.ROLES_EQUIPE), departement: nullable(cles(L.DEPARTEMENTS)), prenom: texte(1, 80), nom: texte(1, 80), telephone })),
+  transfert_admin: z.object({ email, prenom: texteVide(80), nom: texteVide(80) }),
   clients: z.object({ types: liste(L.TYPES_CLIENT), prenom: texteVide(80), nom: texte(1, 120), telephone, email: emailFacultatif, adresse: facultatif(300) }),
   solvabilites: z.object({ client_id: id, niveau: cles(L.SOLVABILITES), profession: facultatif(120), revenu_mensuel: nullable(montant), garant: facultatif(200), commentaire: facultatif(2000) }),
   parametres: z.object({
@@ -62,7 +64,7 @@ export const RESSOURCES = {
   ventes: z.object({ bien_id: id, acheteur_id: id, prix: montantPositif, date_compromis: date, date_vente: dateFacultative, statut: cles(L.STATUTS_VENTE) }),
   projets: ordreDates(z.object({
     nom: texte(2, 150), type_projet: facultatif(80), description: facultatif(5000), localisation: texteVide(200), latitude, longitude,
-    client_id: idFacultatif, conducteur_id: idFacultatif, statut: cles(L.STATUTS_PROJET),
+    client_id: idFacultatif, conducteur_id: idFacultatif, responsable_rapport_id: idFacultatif, statut: cles(L.STATUTS_PROJET),
     date_debut: dateFacultative, date_livraison: dateFacultative, budget_total: montant,
   }), "date_debut", "date_livraison"),
   suivi: z.object({ statut: cles(L.STATUTS_PROJET), avancement: z.coerce.number().int().min(0).max(100), avancement_auto: oui }),
@@ -71,6 +73,11 @@ export const RESSOURCES = {
   depenses: z.object({ projet_id: id, libelle: texte(2, 200), categorie: texte(2, 60), montant: montantPositif, date_depense: date, fournisseur: facultatif(150), reference_facture: facultatif(60) }),
   correction_depense: z.object({ libelle: texte(2, 200), categorie: texte(2, 60), montant: montantPositif, date_depense: date, fournisseur: facultatif(150), reference_facture: facultatif(60), motif }),
   materiaux: z.object({ projet_id: id, nom: texte(2, 150), quantite, unite: texte(1, 30), statut: cles(L.STATUTS_MATERIAU), reference_recu: facultatif(60) }),
+  stock_chantier: z.object({ projet_id: id, nom: texte(2, 100), unite: texte(1, 30), seuil_alerte: montant }),
+  livraison: z.object({ stock_id: id, projet_id: id, jour: date, recu: quantite, note: facultatif(300) }),
+  comptage: z.object({ stock_id: id, projet_id: id, jour: date, compte: montant, note: facultatif(300) }),
+  demandes_materiaux: z.object({ projet_id: id, genre: cles(L.GENRES_DEMANDE), nom: texte(2, 100), quantite: nullable(quantite), unite: facultatif(30), urgent: oui, note: facultatif(500) }),
+  reponse_materiel: z.object({ statut: cles(L.STATUTS_MATERIEL), reponse: facultatif(500) }),
   stock: z.object({ nom: texte(2, 150), unite: texte(1, 30), prix_unitaire: montant, quantite: montant, seuil_alerte: montant, fournisseur: facultatif(), date_appro: dateFacultative }),
   fiche_stock: z.object({ nom: texte(2, 150), unite: texte(1, 30), prix_unitaire: montant, seuil_alerte: montant, fournisseur: facultatif() }),
   mouvements_stock: z.object({ stock_id: id, sens: cles(L.SENS_MOUVEMENT), quantite: montant, projet_id: idFacultatif, date_mouvement: date, note: facultatif(300) })

@@ -3,27 +3,64 @@ import sharp from "sharp";
 import type { Database } from "@/lib/base.types";
 import { nomDe } from "@/lib/donnees";
 import { A_COMPLETER, fcfa, formaterDate, formaterNombre } from "@/lib/format";
-import { creerPdf, informations, LARGEUR, MARGE, propre, tableau } from "@/lib/pdf";
+import { creerPdf, informations, LARGEUR, MARGE, propre, tableau, type Pdf } from "@/lib/pdf";
 import type { Parametres } from "@/lib/supabase/public";
 import type { supabaseServeur } from "@/lib/supabase/serveur";
 
 type T = Database["public"]["Tables"];
 type Client = Awaited<ReturnType<typeof supabaseServeur>>;
-export async function pdfRapport(s: Client, r: T["rapports"]["Row"], projet: { nom: string; reference: string | null; localisation: string }, p: Partial<Parametres>) {
+type Chantier = { nom: string; reference: string | null; localisation: string };
+async function lirePhotos(s: Client, chemins: string[]) {
   const images: Buffer[] = [];
-  for (const chemin of r.photos) {
+  for (const chemin of chemins) {
     const { data } = await s.storage.from("photos-chantier").download(chemin);
     if (data) images.push(await sharp(Buffer.from(await data.arrayBuffer())).resize(1000, 750, { fit: "cover" }).jpeg({ quality: 78 }).toBuffer());
   }
+  return images;
+}
+function placerPhotos(d: Pdf, images: Buffer[]) {
+  const l = (LARGEUR - 12) / 2, h = l * 0.75;
+  images.forEach((im, i) => {
+    if (i % 2 === 0 && d.y + h > 750) d.addPage();
+    const y = d.y; d.image(im, MARGE + (i % 2) * (l + 12), y, { width: l, height: h });
+    d.y = i % 2 === 1 || i === images.length - 1 ? y + h + 12 : y;
+  });
+}
+const chantierDe = (p: Chantier): [string, string][] => [["Chantier", p.reference ? `${p.nom} (${p.reference})` : p.nom], ["Lieu", p.localisation || "Non renseigné"]];
+function paragraphe(d: Pdf, titre: string, texte: string | null) {
+  if (!texte) return;
+  if (d.y > 700) d.addPage();
+  d.font("gras").fontSize(12).text(titre, MARGE, d.y).moveDown(0.2).font("normal").fontSize(10.5).text(propre(texte), { width: LARGEUR, lineGap: 2 }).moveDown();
+}
+export async function pdfRapport(s: Client, r: T["rapports"]["Row"], projet: Chantier, p: Partial<Parametres>) {
+  const images = await lirePhotos(s, r.photos);
   return creerPdf("Rapport de visite de chantier", p, (d) => {
-    informations(d, [["Chantier", `${projet.nom} (${projet.reference})`], ["Lieu", projet.localisation || "Non renseigné"], ["Date de la visite", formaterDate(r.date_visite)], ["Rédigé par", r.auteur_nom]]);
+    informations(d, [...chantierDe(projet), ["Date de la visite", formaterDate(r.date_visite)], ["Rédigé par", r.auteur_nom]]);
     d.fontSize(10.5).text(propre(r.contenu), { width: LARGEUR, lineGap: 2 }).moveDown();
-    const l = (LARGEUR - 12) / 2, h = l * 0.75;
-    images.forEach((im, i) => {
-      if (i % 2 === 0 && d.y + h > 750) d.addPage();
-      const y = d.y; d.image(im, MARGE + (i % 2) * (l + 12), y, { width: l, height: h });
-      d.y = i % 2 === 1 || i === images.length - 1 ? y + h + 12 : y;
-    });
+    placerPhotos(d, images);
+  });
+}
+type RapportSoir = T["rapports_soir"]["Row"] & { releves_stock: (T["releves_stock"]["Row"] & { stock_chantier: { nom: string; unite: string } | null })[] };
+export async function pdfRapportSoir(s: Client, r: RapportSoir, projet: Chantier, p: Partial<Parametres>) {
+  const images = await lirePhotos(s, r.photos), manquants = r.manquants as { nom: string; quantite: number | null; unite: string | null }[];
+  return creerPdf("Rapport du soir, document interne", p, (d) => {
+    informations(d, [...chantierDe(projet), ["Jour", formaterDate(r.jour)], ["Rédigé par", r.auteur_nom], ["Présents", [r.presents_noms.join(", "), r.autres_presents ? `${r.autres_presents} autre(s)` : ""].filter(Boolean).join(", ") || "Personne"]]);
+    paragraphe(d, r.travaille ? "Travaux réalisés" : "Pas de travail ce jour", r.travaux);
+    if (r.releves_stock.length) tableau(d, [{ titre: "Matériau", largeur: 145 }, { titre: "Avant", largeur: 65, droite: true }, { titre: "Reçu", largeur: 65, droite: true }, { titre: "Utilisé", largeur: 65, droite: true }, { titre: "Reste", largeur: 65, droite: true }, { titre: "Écart", largeur: 90, droite: true }],
+      r.releves_stock.map((x) => [`${x.stock_chantier?.nom} (${x.stock_chantier?.unite})`, formaterNombre(x.avant), formaterNombre(x.recu), formaterNombre(x.utilise), formaterNombre(x.compte ?? x.reste), x.compte === null ? "Non compté" : formaterNombre(x.ecart)]));
+    d.moveDown(); d.x = MARGE;
+    paragraphe(d, "Ce qui manque", manquants.map((m) => [m.nom, m.quantite === null ? m.unite : `${formaterNombre(m.quantite)}${m.unite ? ` ${m.unite}` : ""}`].filter(Boolean).join(" : ")).join("\n") || null);
+    paragraphe(d, "Pannes", r.pannes); paragraphe(d, "Problèmes", r.problemes); paragraphe(d, "Note interne", r.note_interne);
+    placerPhotos(d, images);
+  });
+}
+export async function pdfRapportClient(s: Client, r: T["rapports_client"]["Row"], projet: Chantier, p: Partial<Parametres>) {
+  const images = await lirePhotos(s, r.photos), m = r.materiaux as unknown as { nom: string; unite: string; recu: number; utilise: number; reste: number }[];
+  return creerPdf("Rapport de chantier", p, (d) => {
+    informations(d, [...chantierDe(projet), ["Jour", formaterDate(r.jour)], ...(r.effectif !== null ? [["Personnes présentes", String(r.effectif)] as [string, string]] : [])]);
+    paragraphe(d, "Travaux réalisés", r.travaux); paragraphe(d, "À noter", r.points);
+    if (m.length) { tableau(d, [{ titre: "Matériau", largeur: 195 }, { titre: "Reçu", largeur: 100, droite: true }, { titre: "Utilisé", largeur: 100, droite: true }, { titre: "Reste", largeur: 100, droite: true }], m.map((x) => [`${x.nom} (${x.unite})`, formaterNombre(x.recu), formaterNombre(x.utilise), formaterNombre(x.reste)])); d.moveDown(); d.x = MARGE; }
+    placerPhotos(d, images);
   });
 }
 type FactureComplete = T["factures"]["Row"] & { projets: { nom: string; reference: string | null; clients: { prenom: string; nom: string; adresse: string | null } | null } | null; lignes_facture: T["lignes_facture"]["Row"][] };

@@ -1,28 +1,31 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { connecter, donnees, sansDebordement, surveiller } from "./outils";
+import { connecter, donnees, ESPACES, sansDebordement, surveiller } from "./outils";
 
 const TOUTES = ["", "/messages", "/annonces", "/notifications", "/profil"];
 const ROLES: Record<string, { oui: string[]; non: string[] }> = {
-  admin: { oui: [...TOUTES, "/chantiers", "/chantiers/ID", "/chantiers/ID?onglet=budget", "/chantiers/ID?onglet=materiaux", "/chantiers/ID?onglet=rapports", "/chantiers/ID?onglet=photos", "/chantiers/ID?onglet=documents", "/chantiers/ID?onglet=equipe", "/taches", "/calendrier", "/equipes", "/equipes?onglet=affectations", "/moyens", "/moyens?onglet=mouvements", "/moyens?onglet=machines", "/moyens?onglet=pannes", "/carte", "/biens", "/contrats", "/contrats?onglet=gestion", "/contrats?onglet=ventes", "/contrats?onglet=echeances", "/demandes", "/demandes?onglet=contact", "/clients", "/finances", "/finances?onglet=loyers", "/finances?onglet=impayes", "/finances?onglet=commissions", "/finances?onglet=paies", "/finances?onglet=depenses", "/finances?onglet=factures", "/finances?onglet=historique", "/factures", "/factures?onglet=FACTURE", "/documents", "/realisations", "/comptes", "/journal", "/parametres"], non: ["/mon-travail", "/paiements"] },
-  btp: { oui: [...TOUTES, "/chantiers", "/chantiers/ID?onglet=equipe", "/taches", "/equipes", "/moyens", "/carte", "/clients", "/factures", "/documents"], non: ["/biens", "/contrats", "/finances", "/comptes", "/journal", "/parametres"] },
+  admin: { oui: [...TOUTES, "/chantiers", "/chantiers/ID", "/chantiers/ID?onglet=budget", "/chantiers/ID?onglet=materiaux", "/chantiers/ID?onglet=rapports", "/chantiers/ID?onglet=photos", "/chantiers/ID?onglet=documents", "/chantiers/ID?onglet=equipe", "/chantiers/ID?onglet=stock", "/chantiers/ID?onglet=soir", "/rapports", "/rapports?onglet=envoyer", "/rapports?onglet=envoyes", "/rapports?onglet=manquants", "/rapports?onglet=visites", "/rapports/SOIR", "/visites", "/remise", "/moyens?onglet=chantiers", "/taches", "/calendrier", "/equipes", "/equipes?onglet=affectations", "/moyens", "/moyens?onglet=mouvements", "/moyens?onglet=machines", "/moyens?onglet=pannes", "/carte", "/biens", "/contrats", "/contrats?onglet=gestion", "/contrats?onglet=ventes", "/contrats?onglet=echeances", "/demandes", "/demandes?onglet=contact", "/clients", "/finances", "/finances?onglet=loyers", "/finances?onglet=impayes", "/finances?onglet=commissions", "/finances?onglet=paies", "/finances?onglet=depenses", "/finances?onglet=factures", "/finances?onglet=historique", "/factures", "/factures?onglet=FACTURE", "/documents", "/realisations", "/comptes", "/journal", "/parametres"], non: ["/mon-chantier", "/rapport-du-soir", "/paiements", "/mon-immobilier"] },
+  btp: { oui: [...TOUTES, "/chantiers", "/chantiers/ID?onglet=equipe", "/chantiers/ID?onglet=soir", "/taches", "/equipes", "/moyens", "/moyens?onglet=chantiers", "/carte", "/clients", "/factures", "/documents"], non: ["/rapports", "/mon-chantier", "/remise", "/biens", "/contrats", "/finances", "/comptes", "/journal", "/parametres"] },
   immo: { oui: [...TOUTES, "/taches", "/biens", "/contrats", "/demandes", "/clients", "/finances", "/finances?onglet=loyers", "/documents"], non: ["/chantiers", "/equipes", "/moyens", "/comptes", "/parametres"] },
-  chef: { oui: [...TOUTES, "/chantiers", "/chantiers/ID", "/chantiers/ID?onglet=equipe", "/taches", "/equipes", "/moyens", "/factures", "/documents"], non: ["/biens", "/finances", "/clients", "/comptes"] },
+  chef: { oui: [...TOUTES, "/mon-chantier", "/rapport-du-soir", "/rapport-du-soir/ID", "/chantiers/ID?onglet=stock", "/chantiers", "/chantiers/ID", "/chantiers/ID?onglet=equipe", "/taches", "/equipes", "/moyens", "/factures", "/documents"], non: ["/biens", "/finances", "/clients", "/rapports", "/comptes"] },
   secretaire: { oui: [...TOUTES, "/documents", "/finances", "/finances?onglet=loyers", "/finances?onglet=impayes", "/calendrier"], non: ["/chantiers", "/equipes", "/moyens", "/biens", "/contrats", "/clients", "/factures", "/comptes", "/journal", "/parametres", "/realisations"] },
-  ouvrier: { oui: [...TOUTES, "/mon-travail", "/taches", "/documents", "/calendrier"], non: ["/chantiers", "/chantiers/ID", "/equipes", "/moyens", "/carte", "/finances", "/clients", "/biens", "/comptes", "/journal"] },
+  ouvrier: { oui: [...TOUTES, "/mon-chantier", "/rapport-du-soir", "/taches", "/documents", "/calendrier"], non: ["/chantiers", "/chantiers/ID", "/rapport-du-soir/ID", "/rapports", "/equipes", "/moyens", "/carte", "/finances", "/clients", "/biens", "/comptes", "/journal"] },
   locataire: { oui: [...TOUTES, "/mon-immobilier", "/paiements", "/documents"], non: ["/finances", "/contrats", "/biens", "/clients", "/calendrier", "/taches", "/comptes"] },
-  client: { oui: [...TOUTES, "/chantiers", "/chantiers/ID", "/chantiers/ID?onglet=rapports", "/factures", "/documents", "/paiements"], non: ["/taches", "/equipes", "/moyens", "/finances", "/biens", "/clients", "/comptes", "/journal"] },
+  client: { oui: [...TOUTES, "/rapports", "/chantiers", "/chantiers/ID", "/chantiers/ID?onglet=rapports", "/factures", "/documents", "/paiements"], non: ["/taches", "/mon-chantier", "/rapport-du-soir", "/equipes", "/moyens", "/finances", "/biens", "/clients", "/comptes", "/journal"] },
   proprio: { oui: [...TOUTES, "/mon-immobilier", "/paiements"], non: ["/finances", "/contrats"] },
 };
 // Douze pages par test : ils tournent en parallèle et une panne se repère plus vite.
+/** Tout le code HTML reçu : une donnée cachée à l'écran compte aussi. */
+function surveillerTextes(page: import("@playwright/test").Page) { const t: string[] = []; page.on("response", async (r) => { if (/html|x-component/.test(r.headers()["content-type"] ?? "")) t.push(await r.text().catch(() => "")); }); return () => t; }
 test.describe.configure({ mode: "parallel" });
 const LOTS = Object.entries(ROLES).flatMap(([role, { oui, non }]) => Array.from({ length: Math.ceil(oui.length / 12) }, (_, i) => ({ role, partie: i + 1, oui: oui.slice(i * 12, i * 12 + 12), non: i ? [] : non })));
 for (const { role, partie, oui, non } of LOTS) test(`${role} (${partie}) : pages autorisées accessibles, pages interdites fermées`, async ({ page }) => {
   test.setTimeout(100000);
   const erreurs = surveiller(page), problemes: string[] = [];
+  const chez = ESPACES[role] ?? "/client", adresse = (p: string) => p.replace("ID", donnees().chantier).replace("SOIR", donnees().soir);
   await connecter(page, role);
   for (const p of oui) {
-    const url = `/espace${p.replace("ID", donnees().chantier)}`;
+    const url = `${chez}${adresse(p)}`;
     expect.soft((await page.goto(url))?.status(), url).toBe(200);
     expect.soft(new URL(page.url()).pathname, url).toBe(url.split("?")[0]);
     await expect.soft(page.getByRole("heading", { level: 1 }), url).toHaveCount(1);
@@ -31,9 +34,21 @@ for (const { role, partie, oui, non } of LOTS) test(`${role} (${partie}) : pages
     const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     problemes.push(...r.violations.map((v) => `${url} ${v.id} : ${v.nodes.slice(0, 2).map((n) => n.target).join(" | ")}`));
   }
-  for (const p of non) { await page.goto(`/espace${p.replace("ID", donnees().chantier)}`); await expect.soft(page, p).toHaveURL(/\/espace$/); }
+  // Relevé avant les pages interdites : leur réponse « 404 » est normale.
+  expect.soft(erreurs).toEqual([]);
+  // Une page interdite n'existe pas dans l'espace de la personne, ou la renvoie à son accueil. Les liens « /espace » sont aiguillés de la même façon.
+  for (const p of non) {
+    const r = await page.goto(`${chez}${adresse(p)}`); if (r?.status() !== 404) await expect.soft(page, p).toHaveURL(new RegExp(`${chez}$`));
+    await page.goto(`/espace${adresse(p)}`); await expect.soft(page, p).toHaveURL(new RegExp(`${chez}$`));
+  }
   expect(problemes).toEqual([]);
-  expect(erreurs).toEqual([]);
+});
+for (const qui of ["admin", "btp", "immo", "chef", "secretaire", "ouvrier", "client", "proprio"]) test(`${qui} n'ouvre aucune page des deux autres espaces`, async ({ page }) => {
+  const chez = ESPACES[qui] ?? "/client", id = donnees().chantier, textes = surveillerTextes(page);
+  await connecter(page, qui);
+  const PAGES: Record<string, string[]> = { "/admin": ["", "/finances", "/comptes", "/journal", "/remise", "/parametres", `/rapports/${donnees().soir}`, `/chantiers/${id}`, "/messages"], "/equipe": ["", "/mon-chantier", "/taches", `/chantiers/${id}`, "/rapport-du-soir", "/finances"], "/client": ["", "/paiements", "/rapports", `/chantiers/${id}`, "/mon-immobilier"] };
+  for (const [espace, pages] of Object.entries(PAGES)) if (espace !== chez) for (const p of pages) { await page.goto(espace + p); await expect.soft(page, espace + p).toHaveURL(new RegExp(`^http://[^/]+${chez}(/|$|\\?)`)); }
+  if (!["admin", "btp", "chef"].includes(qui)) { expect((await page.request.get(`/api/rapports-soir/${donnees().soir}/pdf`)).status()).toBe(404); expect(textes().join()).not.toContain("Prévoir une prime"); }
 });
 test("un client ne voit jamais le dossier d'un autre, même avec l'adresse exacte", async ({ page }) => {
   await connecter(page, "autre");
@@ -47,5 +62,6 @@ test("un client ne voit jamais le dossier d'un autre, même avec l'adresse exact
 });
 test("sans connexion, l'espace et les fichiers sont fermés", async ({ page, request }) => {
   await page.goto("/espace/finances"); await expect(page).toHaveURL(/connexion\?suite=%2Fespace%2Ffinances/);
-  for (const u of [`/api/chantiers/${donnees().chantier}/zip`, `/api/factures/${donnees().chantier}/pdf`, `/api/documents/${donnees().chantier}`, `/api/pieces/${donnees().chantier}`, `/api/paies/${donnees().chantier}/pdf`, "/api/export/paiements?mois=2026-01"]) expect((await request.get(u)).status()).toBe(401);
+  for (const e of ["/admin", "/equipe", "/client", "/transfert"]) { await page.goto(e); await expect(page).toHaveURL(new RegExp(`connexion\\?suite=%2F${e.slice(1)}`)); }
+  for (const u of [`/api/rapports-soir/${donnees().soir}/pdf`, `/api/rapports-client/${donnees().soir}/pdf`, `/api/chantiers/${donnees().chantier}/zip`, `/api/factures/${donnees().chantier}/pdf`, `/api/documents/${donnees().chantier}`, `/api/pieces/${donnees().chantier}`, `/api/paies/${donnees().chantier}/pdf`, "/api/export/paiements?mois=2026-01"]) expect((await request.get(u)).status()).toBe(401);
 });

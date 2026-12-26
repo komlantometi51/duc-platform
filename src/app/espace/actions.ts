@@ -16,17 +16,17 @@ const uuid = z.uuid();
 // Ressource du formulaire vers table de la base, avec la clé utilisée.
 const TABLES: Partial<Record<NomRessource, Table>> = { comptes: "profils", suivi: "projets", demande_projet: "projets",
   correction_depense: "depenses", correction_paiement: "paiements", correction_paie: "paies", compte_employe: "employes",
-  fiche_stock: "stock", fin_intervention: "interventions_machine" };
-const MODIFIABLES_SEULEMENT: NomRessource[] = ["profils", "comptes", "parametres", "suivi", "documents", "correction_depense", "correction_paiement", "correction_paie", "compte_employe", "fiche_stock", "fin_intervention"];
+  fiche_stock: "stock", fin_intervention: "interventions_machine", livraison: "releves_stock", comptage: "releves_stock", reponse_materiel: "demandes_materiaux" };
+const MODIFIABLES_SEULEMENT: NomRessource[] = ["profils", "comptes", "parametres", "suivi", "documents", "correction_depense", "correction_paiement", "correction_paie", "compte_employe", "fiche_stock", "fin_intervention", "reponse_materiel"];
 // Ni paiement, ni paie, ni dépense : une transaction s'annule, elle ne s'efface pas.
 const SUPPRIMABLES: Table[] = ["realisations", "biens", "clients", "contrats_gestion", "baux", "ventes", "taches", "projets", "jalons", "materiaux", "stock", "interventions_machine",
-  "rapports", "documents", "machines", "employes", "affectations", "factures", "lignes_facture", "messages", "annonces", "contacts", "demandes_immo", "invitations", "notifications", "visites"];
+  "rapports", "documents", "machines", "employes", "affectations", "factures", "lignes_facture", "messages", "annonces", "contacts", "demandes_immo", "invitations", "notifications", "visites", "stock_chantier", "demandes_materiaux"];
 
 /** Crée ou modifie une ligne. Les droits sont ceux de la personne connectée, contrôlés par la base. */
 export async function enregistrer(ressource: NomRessource, id: string | null, donnees: FormData): Promise<Resultat> {
   const profil = await exiger();
   const schema = Object.hasOwn(RESSOURCES, ressource) ? RESSOURCES[ressource] : null;
-  if (!schema || ["contact", "annulation", "transfert", "invitations"].includes(ressource)) return { ok: false, message: "Formulaire inconnu." };
+  if (!schema || ["contact", "annulation", "transfert", "invitations", "compte_equipe", "transfert_admin"].includes(ressource)) return { ok: false, message: "Formulaire inconnu." };
   if (id !== null && id !== "true" && !uuid.safeParse(id).success) return { ok: false, message: "Élément inconnu." };
   if (id === null && MODIFIABLES_SEULEMENT.includes(ressource)) return { ok: false, message: "Création impossible." };
 
@@ -43,7 +43,7 @@ export async function enregistrer(ressource: NomRessource, id: string | null, do
   if (table === "solvabilites") {
     const { error } = await s.from("solvabilites").upsert(valeurs as never);
     if (error) return { ok: false, message: traduire(error) };
-    revalidatePath("/espace", "layout");
+    revalidatePath("/", "layout");
     return { ok: true, message: "Enregistré." };
   }
   // Le nom de table est validé ci-dessus ; le typage générique n'apporte rien ici.
@@ -106,7 +106,7 @@ export async function changerStatut(table: keyof typeof CHANGEMENTS, id: string,
   const { data, error } = await s.from(table).update(lecture.data as never).eq("id", id).select("id");
   if (error) return { ok: false, message: traduire(error) };
   if (!data.length) return { ok: false, message: "Vous n'avez pas le droit de faire cette action." };
-  revalidatePath("/espace", "layout");
+  revalidatePath("/", "layout");
   return { ok: true, message: "Statut mis à jour." };
 }
 
@@ -120,7 +120,7 @@ export async function annulerTransaction(table: string, id: string, donnees: For
   const { data, error } = await s.from(table as "paiements").update({ statut: "ANNULE", motif: lecture.data.motif }).eq("id", id).select("id");
   if (error) return { ok: false, message: traduire(error) };
   if (!data.length) return { ok: false, message: "Vous n'avez pas le droit de faire cette action." };
-  revalidatePath("/espace", "layout");
+  revalidatePath("/", "layout");
   return { ok: true, message: "Transaction annulée. Elle reste visible dans l'historique." };
 }
 
@@ -133,7 +133,7 @@ export async function transferer(affectation: string, donnees: FormData): Promis
   const s = await supabaseServeur(), x = v.data as { projet_id: string; fonction: string; date_debut: string; date_fin: string | null };
   const { error } = await s.rpc("transferer_ouvrier", { affectation, vers: x.projet_id, le: x.date_debut, fonction_: x.fonction, fin: x.date_fin ?? undefined });
   if (error) return { ok: false, message: traduire(error) };
-  revalidatePath("/espace", "layout");
+  revalidatePath("/", "layout");
   return { ok: true, message: "Transfert enregistré. La personne et l'équipe sont prévenues." };
 }
 
@@ -148,7 +148,7 @@ export async function creerCompte(donnees: FormData): Promise<Resultat & { jeton
     const corps = error instanceof FunctionsHttpError ? ((await error.context.json().catch(() => null)) as { erreur?: string } | null) : null;
     return { ok: false, message: corps?.erreur ?? "Création impossible pour le moment. Réessayez." };
   }
-  revalidatePath("/espace/comptes");
+  revalidatePath("/", "layout");
   return { ok: true, message: "Compte créé.", jeton: (data as { jeton: string }).jeton };
 }
 export async function activerCompte(id: string, actif: boolean): Promise<Resultat> {
@@ -157,7 +157,7 @@ export async function activerCompte(id: string, actif: boolean): Promise<Resulta
   const s = await supabaseServeur(), { data, error } = await s.from("profils").update({ actif }).eq("id", id).select("id");
   if (error) return { ok: false, message: traduire(error) };
   if (!data.length) return { ok: false, message: "Vous n'avez pas le droit de faire cette action." };
-  revalidatePath("/espace", "layout");
+  revalidatePath("/", "layout");
   return { ok: true, message: actif ? "Compte réactivé." : "Compte désactivé. Cette personne n'a plus accès à rien." };
 }
 
@@ -168,7 +168,7 @@ export async function repondreDevis(id: string, donnees: FormData): Promise<Resu
   const s = await supabaseServeur();
   const { error } = await s.from("reponses_devis").insert({ facture_id: id, client_id: (await maFiche())?.id ?? "", reponse: v.data.reponse, commentaire: v.data.commentaire || null });
   if (error) return { ok: false, message: traduire(error) };
-  revalidatePath("/espace", "layout");
+  revalidatePath("/", "layout");
   return { ok: true, message: v.data.reponse === "ACCEPTE" ? "Devis accepté." : "Devis refusé." };
 }
 
@@ -177,7 +177,7 @@ export async function toutMarquerLu(): Promise<Resultat> {
   const s = await supabaseServeur();
   const { error } = await s.from("notifications").update({ lu: true }).eq("utilisateur_id", profil.id).eq("lu", false);
   if (error) return { ok: false, message: traduire(error) };
-  revalidatePath("/espace", "layout");
+  revalidatePath("/", "layout");
   return { ok: true, message: "Tout est lu." };
 }
 

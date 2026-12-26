@@ -2,11 +2,12 @@ import "server-only";
 import { cache } from "react";
 import type { Option } from "@/components/ui/types";
 import { aujourdhui } from "@/lib/format";
+import { adresseVisible } from "@/lib/identifiants";
 import type { RUBRIQUES } from "@/lib/libelles";
 import { supabaseServeur } from "@/lib/supabase/serveur";
 
 type Personne = { prenom?: string | null; nom?: string | null; email?: string | null } | null | undefined;
-export const nomDe = (p: Personne, defaut = "Non renseigné") => [p?.prenom, p?.nom].filter(Boolean).join(" ") || p?.email || defaut;
+export const nomDe = (p: Personne, defaut = "Non renseigné") => [p?.prenom, p?.nom].filter(Boolean).join(" ") || (p?.email && adresseVisible(p.email)) || defaut;
 const versOptions = <T extends { id: string }>(l: T[] | null, f: (x: T) => string): Option[] => (l ?? []).map((x) => ({ valeur: x.id, libelle: f(x) }));
 
 export async function optionsProjets() {
@@ -20,6 +21,11 @@ export async function optionsClients() {
 export async function optionsChefs() {
   const s = await supabaseServeur();
   return versOptions((await s.from("profils").select("id, prenom, nom, email").eq("role", "CHEF_CHANTIER").eq("actif", true).order("nom")).data, (c) => nomDe(c));
+}
+/** Personnes qui peuvent envoyer le rapport du soir : chefs de chantier et employés qui ont un compte. */
+export async function optionsResponsables() {
+  const s = await supabaseServeur();
+  return versOptions((await s.from("profils").select("id, prenom, nom, email, role").in("role", ["CHEF_CHANTIER", "EMPLOYE"]).eq("actif", true).order("nom").limit(500)).data, (c) => `${nomDe(c)}, ${c.role === "EMPLOYE" ? "employé" : "chef de chantier"}`);
 }
 export async function optionsEmployes() {
   const s = await supabaseServeur();

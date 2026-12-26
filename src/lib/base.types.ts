@@ -215,6 +215,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"demandes_materiaux": {
+                  Row: {
+                    "auteur_id": string | null,"auteur_nom": string,"created_at": string,"genre": Database["public"]['Enums']["genre_demande"],"id": string,"nom": string,"note": string | null,"projet_id": string,"quantite": number | null,"rapport_id": string | null,"reponse": string | null,"statut": Database["public"]['Enums']["statut_materiel"],"unite": string | null,"urgent": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auteur_id"?: string | null,"auteur_nom"?: string,"created_at"?: string,"genre": Database["public"]['Enums']["genre_demande"],"id"?: string,"nom": string,"note"?: string | null,"projet_id": string,"quantite"?: number | null,"rapport_id"?: string | null,"reponse"?: string | null,"statut"?: Database["public"]['Enums']["statut_materiel"],"unite"?: string | null,"urgent"?: boolean
+                  }
+                  Update: {
+                    "auteur_id"?: string | null,"auteur_nom"?: string,"created_at"?: string,"genre"?: Database["public"]['Enums']["genre_demande"],"id"?: string,"nom"?: string,"note"?: string | null,"projet_id"?: string,"quantite"?: number | null,"rapport_id"?: string | null,"reponse"?: string | null,"statut"?: Database["public"]['Enums']["statut_materiel"],"unite"?: string | null,"urgent"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "demandes_materiaux_auteur_id_fkey"
+      columns: ["auteur_id"]
+isOneToOne: false
+      referencedRelation: "profils"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "demandes_materiaux_projet_id_fkey"
+      columns: ["projet_id"]
+isOneToOne: false
+      referencedRelation: "projets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "demandes_materiaux_rapport_id_fkey"
+      columns: ["rapport_id"]
+isOneToOne: false
+      referencedRelation: "rapports_soir"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"depenses": {
                   Row: {
                     "categorie": string,"created_at": string,"date_depense": string,"fournisseur": string | null,"id": string,"libelle": string,"montant": number,"motif": string | null,"projet_id": string,"reference_facture": string | null,"statut": Database["public"]['Enums']["statut_transaction"]
@@ -493,6 +525,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"main_oeuvre": {
+                  Row: {
+                    "montant": number,"projet_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "montant"?: number,"projet_id": string
+                  }
+                  Update: {
+                    "montant"?: number,"projet_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "main_oeuvre_projet_id_fkey"
+      columns: ["projet_id"]
+isOneToOne: true
+      referencedRelation: "projets"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"materiaux": {
                   Row: {
                     "created_at": string,"id": string,"nom": string,"projet_id": string,"quantite": number,"reference_recu": string | null,"statut": Database["public"]['Enums']["statut_materiau"],"unite": string
@@ -669,14 +721,14 @@ isOneToOne: false
                   ]
                 },"parametres": {
                   Row: {
-                    "adresse": string | null,"capital": string | null,"coordonnees_bancaires": string | null,"delegue_donnees": string | null,"directeur_publication": string | null,"email": string | null,"forme_juridique": string | null,"horaires": string | null,"id": boolean,"latitude": number | null,"longitude": number | null,"maison_temoin": boolean,"nif": string | null,"raison_sociale": string | null,"rccm": string | null,"telephone": string | null,"tva_taux": number | null,"updated_at": string,"whatsapp": string | null
+                    "adresse": string | null,"capital": string | null,"coordonnees_bancaires": string | null,"delegue_donnees": string | null,"directeur_publication": string | null,"email": string | null,"forme_juridique": string | null,"horaires": string | null,"id": boolean,"latitude": number | null,"longitude": number | null,"maison_temoin": boolean,"mise_en_service": string | null,"nif": string | null,"raison_sociale": string | null,"rccm": string | null,"telephone": string | null,"tva_taux": number | null,"updated_at": string,"whatsapp": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "adresse"?: string | null,"capital"?: string | null,"coordonnees_bancaires"?: string | null,"delegue_donnees"?: string | null,"directeur_publication"?: string | null,"email"?: string | null,"forme_juridique"?: string | null,"horaires"?: string | null,"id"?: boolean,"latitude"?: number | null,"longitude"?: number | null,"maison_temoin"?: boolean,"nif"?: string | null,"raison_sociale"?: string | null,"rccm"?: string | null,"telephone"?: string | null,"tva_taux"?: number | null,"updated_at"?: string,"whatsapp"?: string | null
+                    "adresse"?: string | null,"capital"?: string | null,"coordonnees_bancaires"?: string | null,"delegue_donnees"?: string | null,"directeur_publication"?: string | null,"email"?: string | null,"forme_juridique"?: string | null,"horaires"?: string | null,"id"?: boolean,"latitude"?: number | null,"longitude"?: number | null,"maison_temoin"?: boolean,"mise_en_service"?: string | null,"nif"?: string | null,"raison_sociale"?: string | null,"rccm"?: string | null,"telephone"?: string | null,"tva_taux"?: number | null,"updated_at"?: string,"whatsapp"?: string | null
                   }
                   Update: {
-                    "adresse"?: string | null,"capital"?: string | null,"coordonnees_bancaires"?: string | null,"delegue_donnees"?: string | null,"directeur_publication"?: string | null,"email"?: string | null,"forme_juridique"?: string | null,"horaires"?: string | null,"id"?: boolean,"latitude"?: number | null,"longitude"?: number | null,"maison_temoin"?: boolean,"nif"?: string | null,"raison_sociale"?: string | null,"rccm"?: string | null,"telephone"?: string | null,"tva_taux"?: number | null,"updated_at"?: string,"whatsapp"?: string | null
+                    "adresse"?: string | null,"capital"?: string | null,"coordonnees_bancaires"?: string | null,"delegue_donnees"?: string | null,"directeur_publication"?: string | null,"email"?: string | null,"forme_juridique"?: string | null,"horaires"?: string | null,"id"?: boolean,"latitude"?: number | null,"longitude"?: number | null,"maison_temoin"?: boolean,"mise_en_service"?: string | null,"nif"?: string | null,"raison_sociale"?: string | null,"rccm"?: string | null,"telephone"?: string | null,"tva_taux"?: number | null,"updated_at"?: string,"whatsapp"?: string | null
                   }
                   Relationships: [
                     
@@ -709,28 +761,28 @@ isOneToOne: false
                   ]
                 },"profils": {
                   Row: {
-                    "actif": boolean,"created_at": string,"departement": Database["public"]['Enums']["departement"] | null,"email": string,"id": string,"nom": string,"prenom": string,"role": Database["public"]['Enums']["role_utilisateur"],"telephone": string | null
+                    "actif": boolean,"created_at": string,"departement": Database["public"]['Enums']["departement"] | null,"email": string,"id": string,"identifiant": string | null,"mot_de_passe_temporaire": boolean,"nom": string,"prenom": string,"role": Database["public"]['Enums']["role_utilisateur"],"telephone": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "actif"?: boolean,"created_at"?: string,"departement"?: Database["public"]['Enums']["departement"] | null,"email": string,"id": string,"nom"?: string,"prenom"?: string,"role"?: Database["public"]['Enums']["role_utilisateur"],"telephone"?: string | null
+                    "actif"?: boolean,"created_at"?: string,"departement"?: Database["public"]['Enums']["departement"] | null,"email": string,"id": string,"identifiant"?: string | null,"mot_de_passe_temporaire"?: boolean,"nom"?: string,"prenom"?: string,"role"?: Database["public"]['Enums']["role_utilisateur"],"telephone"?: string | null
                   }
                   Update: {
-                    "actif"?: boolean,"created_at"?: string,"departement"?: Database["public"]['Enums']["departement"] | null,"email"?: string,"id"?: string,"nom"?: string,"prenom"?: string,"role"?: Database["public"]['Enums']["role_utilisateur"],"telephone"?: string | null
+                    "actif"?: boolean,"created_at"?: string,"departement"?: Database["public"]['Enums']["departement"] | null,"email"?: string,"id"?: string,"identifiant"?: string | null,"mot_de_passe_temporaire"?: boolean,"nom"?: string,"prenom"?: string,"role"?: Database["public"]['Enums']["role_utilisateur"],"telephone"?: string | null
                   }
                   Relationships: [
                     
                   ]
                 },"projets": {
                   Row: {
-                    "avancement": number,"avancement_auto": boolean,"budget_depense": number,"budget_total": number,"client_id": string | null,"conducteur_id": string | null,"created_at": string,"date_debut": string | null,"date_livraison": string | null,"description": string | null,"id": string,"latitude": number | null,"localisation": string,"longitude": number | null,"nom": string,"reference": string | null,"statut": Database["public"]['Enums']["statut_projet"],"type_projet": string | null
+                    "avancement": number,"avancement_auto": boolean,"budget_depense": number,"budget_total": number,"client_id": string | null,"conducteur_id": string | null,"created_at": string,"date_debut": string | null,"date_livraison": string | null,"description": string | null,"id": string,"latitude": number | null,"localisation": string,"longitude": number | null,"nom": string,"reference": string | null,"responsable_rapport_id": string | null,"statut": Database["public"]['Enums']["statut_projet"],"type_projet": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avancement"?: number,"avancement_auto"?: boolean,"budget_depense"?: number,"budget_total"?: number,"client_id"?: string | null,"conducteur_id"?: string | null,"created_at"?: string,"date_debut"?: string | null,"date_livraison"?: string | null,"description"?: string | null,"id"?: string,"latitude"?: number | null,"localisation"?: string,"longitude"?: number | null,"nom": string,"reference"?: string | null,"statut"?: Database["public"]['Enums']["statut_projet"],"type_projet"?: string | null
+                    "avancement"?: number,"avancement_auto"?: boolean,"budget_depense"?: number,"budget_total"?: number,"client_id"?: string | null,"conducteur_id"?: string | null,"created_at"?: string,"date_debut"?: string | null,"date_livraison"?: string | null,"description"?: string | null,"id"?: string,"latitude"?: number | null,"localisation"?: string,"longitude"?: number | null,"nom": string,"reference"?: string | null,"responsable_rapport_id"?: string | null,"statut"?: Database["public"]['Enums']["statut_projet"],"type_projet"?: string | null
                   }
                   Update: {
-                    "avancement"?: number,"avancement_auto"?: boolean,"budget_depense"?: number,"budget_total"?: number,"client_id"?: string | null,"conducteur_id"?: string | null,"created_at"?: string,"date_debut"?: string | null,"date_livraison"?: string | null,"description"?: string | null,"id"?: string,"latitude"?: number | null,"localisation"?: string,"longitude"?: number | null,"nom"?: string,"reference"?: string | null,"statut"?: Database["public"]['Enums']["statut_projet"],"type_projet"?: string | null
+                    "avancement"?: number,"avancement_auto"?: boolean,"budget_depense"?: number,"budget_total"?: number,"client_id"?: string | null,"conducteur_id"?: string | null,"created_at"?: string,"date_debut"?: string | null,"date_livraison"?: string | null,"description"?: string | null,"id"?: string,"latitude"?: number | null,"localisation"?: string,"longitude"?: number | null,"nom"?: string,"reference"?: string | null,"responsable_rapport_id"?: string | null,"statut"?: Database["public"]['Enums']["statut_projet"],"type_projet"?: string | null
                   }
                   Relationships: [
                     {
@@ -745,18 +797,24 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "profils"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "projets_responsable_rapport_id_fkey"
+      columns: ["responsable_rapport_id"]
+isOneToOne: false
+      referencedRelation: "profils"
+      referencedColumns: ["id"]
     }
                   ]
                 },"rapports": {
                   Row: {
-                    "auteur_id": string | null,"auteur_nom": string,"contenu": string,"created_at": string,"date_visite": string,"id": string,"photos": (string)[],"projet_id": string
+                    "auteur_id": string | null,"auteur_nom": string,"contenu": string,"created_at": string,"date_visite": string,"envoye_le": string | null,"id": string,"photos": (string)[],"projet_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "auteur_id"?: string | null,"auteur_nom"?: string,"contenu": string,"created_at"?: string,"date_visite": string,"id"?: string,"photos"?: (string)[],"projet_id": string
+                    "auteur_id"?: string | null,"auteur_nom"?: string,"contenu": string,"created_at"?: string,"date_visite": string,"envoye_le"?: string | null,"id"?: string,"photos"?: (string)[],"projet_id": string
                   }
                   Update: {
-                    "auteur_id"?: string | null,"auteur_nom"?: string,"contenu"?: string,"created_at"?: string,"date_visite"?: string,"id"?: string,"photos"?: (string)[],"projet_id"?: string
+                    "auteur_id"?: string | null,"auteur_nom"?: string,"contenu"?: string,"created_at"?: string,"date_visite"?: string,"envoye_le"?: string | null,"id"?: string,"photos"?: (string)[],"projet_id"?: string
                   }
                   Relationships: [
                     {
@@ -767,6 +825,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "rapports_projet_id_fkey"
+      columns: ["projet_id"]
+isOneToOne: false
+      referencedRelation: "projets"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rapports_client": {
+                  Row: {
+                    "effectif": number | null,"envoye_le": string,"id": string,"jour": string,"materiaux": NonNullable<Json>,"photos": (string)[],"points": string | null,"projet_id": string,"rapport_id": string,"travaux": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "effectif"?: number | null,"envoye_le"?: string,"id"?: string,"jour": string,"materiaux"?: NonNullable<Json>,"photos"?: (string)[],"points"?: string | null,"projet_id": string,"rapport_id": string,"travaux": string
+                  }
+                  Update: {
+                    "effectif"?: number | null,"envoye_le"?: string,"id"?: string,"jour"?: string,"materiaux"?: NonNullable<Json>,"photos"?: (string)[],"points"?: string | null,"projet_id"?: string,"rapport_id"?: string,"travaux"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rapports_client_projet_id_fkey"
+      columns: ["projet_id"]
+isOneToOne: false
+      referencedRelation: "projets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rapports_client_rapport_id_fkey"
+      columns: ["rapport_id"]
+isOneToOne: true
+      referencedRelation: "rapports_soir"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rapports_soir": {
+                  Row: {
+                    "auteur_id": string | null,"auteur_nom": string,"autres_presents": number,"created_at": string,"demande_correction": string | null,"id": string,"jour": string,"manquants": NonNullable<Json>,"note_interne": string | null,"pannes": string | null,"photos": (string)[],"presents": (string)[],"presents_noms": (string)[],"problemes": string | null,"projet_id": string,"relu_le": string | null,"relu_par": string | null,"statut": Database["public"]['Enums']["statut_rapport"],"travaille": boolean,"travaux": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auteur_id"?: string | null,"auteur_nom"?: string,"autres_presents"?: number,"created_at"?: string,"demande_correction"?: string | null,"id"?: string,"jour": string,"manquants"?: NonNullable<Json>,"note_interne"?: string | null,"pannes"?: string | null,"photos"?: (string)[],"presents"?: (string)[],"presents_noms"?: (string)[],"problemes"?: string | null,"projet_id": string,"relu_le"?: string | null,"relu_par"?: string | null,"statut"?: Database["public"]['Enums']["statut_rapport"],"travaille"?: boolean,"travaux"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "auteur_id"?: string | null,"auteur_nom"?: string,"autres_presents"?: number,"created_at"?: string,"demande_correction"?: string | null,"id"?: string,"jour"?: string,"manquants"?: NonNullable<Json>,"note_interne"?: string | null,"pannes"?: string | null,"photos"?: (string)[],"presents"?: (string)[],"presents_noms"?: (string)[],"problemes"?: string | null,"projet_id"?: string,"relu_le"?: string | null,"relu_par"?: string | null,"statut"?: Database["public"]['Enums']["statut_rapport"],"travaille"?: boolean,"travaux"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rapports_soir_auteur_id_fkey"
+      columns: ["auteur_id"]
+isOneToOne: false
+      referencedRelation: "profils"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rapports_soir_projet_id_fkey"
       columns: ["projet_id"]
 isOneToOne: false
       referencedRelation: "projets"
@@ -786,6 +896,44 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"releves_stock": {
+                  Row: {
+                    "auteur_id": string | null,"auteur_nom": string,"avant": number,"compte": number | null,"created_at": string,"ecart": number | null,"id": string,"jour": string,"note": string | null,"projet_id": string,"rapport_id": string | null,"recu": number,"reste": number | null,"stock_id": string,"utilise": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auteur_id"?: string | null,"auteur_nom"?: string,"avant"?: number,"compte"?: number | null,"created_at"?: string,"ecart"?: never,"id"?: string,"jour"?: string,"note"?: string | null,"projet_id": string,"rapport_id"?: string | null,"recu"?: number,"reste"?: never,"stock_id": string,"utilise"?: number
+                  }
+                  Update: {
+                    "auteur_id"?: string | null,"auteur_nom"?: string,"avant"?: number,"compte"?: number | null,"created_at"?: string,"ecart"?: never,"id"?: string,"jour"?: string,"note"?: string | null,"projet_id"?: string,"rapport_id"?: string | null,"recu"?: number,"reste"?: never,"stock_id"?: string,"utilise"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "releves_stock_auteur_id_fkey"
+      columns: ["auteur_id"]
+isOneToOne: false
+      referencedRelation: "profils"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "releves_stock_projet_id_fkey"
+      columns: ["projet_id"]
+isOneToOne: false
+      referencedRelation: "projets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "releves_stock_rapport_id_fkey"
+      columns: ["rapport_id"]
+isOneToOne: false
+      referencedRelation: "rapports_soir"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "releves_stock_stock_id_fkey"
+      columns: ["stock_id"]
+isOneToOne: false
+      referencedRelation: "stock_chantier"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"reponses_devis": {
                   Row: {
@@ -847,6 +995,26 @@ isOneToOne: true
                   Relationships: [
                     
                   ]
+                },"stock_chantier": {
+                  Row: {
+                    "created_at": string,"id": string,"nom": string,"projet_id": string,"quantite": number,"seuil_alerte": number,"unite": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"nom": string,"projet_id": string,"quantite"?: number,"seuil_alerte"?: number,"unite"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"nom"?: string,"projet_id"?: string,"quantite"?: number,"seuil_alerte"?: number,"unite"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stock_chantier_projet_id_fkey"
+      columns: ["projet_id"]
+isOneToOne: false
+      referencedRelation: "projets"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"taches": {
                   Row: {
                     "created_at": string,"departement": Database["public"]['Enums']["departement"],"description": string | null,"echeance": string | null,"employe_id": string | null,"id": string,"priorite": Database["public"]['Enums']["priorite"],"projet_id": string | null,"projet_nom": string,"statut": Database["public"]['Enums']["statut_tache"],"titre": string
@@ -870,6 +1038,32 @@ isOneToOne: false
       columns: ["projet_id"]
 isOneToOne: false
       referencedRelation: "projets"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"transferts_admin": {
+                  Row: {
+                    "created_at": string,"de": string | null,"de_nom": string,"expire_le": string,"id": string,"statut": Database["public"]['Enums']["statut_transfert"],"termine_le": string | null,"vers": string | null,"vers_email": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"de"?: string | null,"de_nom"?: string,"expire_le"?: string,"id"?: string,"statut"?: Database["public"]['Enums']["statut_transfert"],"termine_le"?: string | null,"vers"?: string | null,"vers_email": string
+                  }
+                  Update: {
+                    "created_at"?: string,"de"?: string | null,"de_nom"?: string,"expire_le"?: string,"id"?: string,"statut"?: Database["public"]['Enums']["statut_transfert"],"termine_le"?: string | null,"vers"?: string | null,"vers_email"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "transferts_admin_de_fkey"
+      columns: ["de"]
+isOneToOne: false
+      referencedRelation: "profils"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "transferts_admin_vers_fkey"
+      columns: ["vers"]
+isOneToOne: false
+      referencedRelation: "profils"
       referencedColumns: ["id"]
     }
                   ]
@@ -937,7 +1131,13 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "bilan_annonces":
+            "accepter_transfert":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"annuler_transfert":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"bilan_annonces":
 { Args: Record<PropertyKey, never>; Returns: {
               "annonce_id": string,"lus": number,"total": number
             }[]
@@ -947,12 +1147,32 @@ isOneToOne: false
               "categorie": string,"id": string,"nom": string,"role": Database["public"]['Enums']["role_utilisateur"]
             }[]
                            },
+"demarrer_transfert":
+{ Args: { "courriel": string }; Returns: string
+                           },
 "dossiers_chantiers":
 { Args: Record<PropertyKey, never>; Returns: {
               "id": string,"nom": string,"reference": string
             }[]
                            },
+"effacer_donnees_test":
+{ Args: { "garder_vitrine": boolean,"phrase": string }; Returns: undefined
+                           },
+"envoyer_au_client":
+{ Args: { "avec_effectif": boolean,"avec_materiaux": boolean,"photos": (string)[],"points": string,"rapport": string,"texte": string }; Returns: string
+                           },
+"envoyer_rapport_soir":
+{ Args: { "r": Json }; Returns: string
+                           },
+"equipe_du_jour":
+{ Args: { "chantier": string }; Returns: {
+              "id": string,"metier": string,"nom": string
+            }[]
+                           },
 "indicateurs_immobilier":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"inventaire":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "lecteurs_annonce":
@@ -965,6 +1185,14 @@ isOneToOne: false
               "bail_id": string,"periode": string,"reste": number
             }[]
                            },
+"marquer_temporaire":
+{ Args: { "compte": string,"employe"?: string,"identifiant"?: string }; Returns: undefined
+                           },
+"mes_chantiers":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "avancement": number,"chef": string,"correction": boolean,"id": string,"latitude": number,"localisation": string,"longitude": number,"nom": string,"rapport": Database["public"]['Enums']["statut_rapport"],"redige": boolean,"reference": string,"responsable": string,"statut": Database["public"]['Enums']["statut_projet"]
+            }[]
+                           },
 "mes_conversations":
 { Args: Record<PropertyKey, never>; Returns: {
               "categorie": string,"dernier": string,"detail": string,"genre": Database["public"]['Enums']["genre_conversation"],"id": string,"le": string,"non_lus": number,"personne_id": string,"projet_id": string,"titre": string
@@ -973,12 +1201,15 @@ isOneToOne: false
 "ouvrir_conversation":
 { Args: { "autre": string }; Returns: string
                            },
+"relire_rapport":
+{ Args: { "motif"?: string,"rapport": string,"valide": boolean }; Returns: undefined
+                           },
 "transferer_ouvrier":
 { Args: { "affectation": string,"fin"?: string,"fonction_": string,"le": string,"vers": string }; Returns: string
                            }
           }
           Enums: {
-            "audience": "TOUS"|"CLIENTS"|"PERSONNEL","departement": "BTP"|"IMMOBILIER","disponibilite": "DISPONIBLE"|"EN_MISSION"|"CONGE","etat_machine": "FONCTIONNEL"|"EN_PANNE"|"MAINTENANCE","genre_conversation": "EQUIPE"|"SUIVI"|"PRIVEE","genre_intervention": "PANNE"|"ENTRETIEN","genre_visite": "MODELE_3D"|"PHOTOS_360","lecteur_document": "CLIENT"|"EQUIPE"|"PROPRIETAIRE"|"LOCATAIRE","mode_paiement": "VIREMENT"|"ESPECES"|"MOBILE_MONEY"|"CHEQUE","mode_transaction": "LOCATION"|"VENTE","nature_paiement": "LOYER"|"ACHAT"|"ACOMPTE_CHANTIER"|"FACTURE"|"COMMISSION"|"AUTRE","priorite": "BASSE"|"NORMALE"|"HAUTE","role_utilisateur": "ADMIN"|"CHEF_DEPARTEMENT"|"CHEF_CHANTIER"|"SECRETAIRE"|"EMPLOYE"|"CLIENT","sens_mouvement": "ENTREE"|"SORTIE"|"INVENTAIRE","solvabilite": "NON_EVALUEE"|"BONNE"|"MOYENNE"|"FAIBLE","statut_bien": "DISPONIBLE"|"RESERVE"|"LOUE"|"VENDU","statut_contrat": "ACTIF"|"RESILIE","statut_demande": "NOUVELLE"|"TRAITEE","statut_document": "EN_ATTENTE"|"APPROUVE"|"REJETE","statut_facture": "BROUILLON"|"EN_ATTENTE"|"ACCEPTE"|"REFUSE"|"PAYE"|"ANNULE","statut_jalon": "A_VENIR"|"EN_COURS"|"TERMINE","statut_materiau": "COMMANDE"|"RECU"|"MANQUANT","statut_projet": "NOUVELLE_DEMANDE"|"EN_ETUDE"|"EN_COURS"|"EN_PAUSE"|"TERMINE"|"ANNULE","statut_tache": "A_FAIRE"|"EN_COURS"|"TERMINEE"|"ANNULEE","statut_transaction": "VALIDE"|"ANNULE","statut_vente": "EN_COURS"|"CONCLUE"|"ANNULEE","type_annonce": "GENERALE"|"AFFECTATION","type_bien": "MAISON"|"APPARTEMENT"|"TERRAIN"|"LOCAL_COMMERCIAL","type_client": "MAITRE_OUVRAGE"|"PROPRIETAIRE"|"LOCATAIRE"|"ACHETEUR","type_document": "PLAN"|"ARCHITECTURE"|"CONTRAT"|"BAIL"|"DEVIS"|"FACTURE"|"COMPTE_RENDU"|"RECU"|"PIECE_IDENTITE"|"PHOTO"|"AUTRE","type_facture": "DEVIS"|"FACTURE"
+            "audience": "TOUS"|"CLIENTS"|"PERSONNEL","departement": "BTP"|"IMMOBILIER","disponibilite": "DISPONIBLE"|"EN_MISSION"|"CONGE","etat_machine": "FONCTIONNEL"|"EN_PANNE"|"MAINTENANCE","genre_conversation": "EQUIPE"|"SUIVI"|"PRIVEE","genre_demande": "MANQUE"|"DEMANDE","genre_intervention": "PANNE"|"ENTRETIEN","genre_visite": "MODELE_3D"|"PHOTOS_360","lecteur_document": "CLIENT"|"EQUIPE"|"PROPRIETAIRE"|"LOCATAIRE","mode_paiement": "VIREMENT"|"ESPECES"|"MOBILE_MONEY"|"CHEQUE","mode_transaction": "LOCATION"|"VENTE","nature_paiement": "LOYER"|"ACHAT"|"ACOMPTE_CHANTIER"|"FACTURE"|"COMMISSION"|"AUTRE","priorite": "BASSE"|"NORMALE"|"HAUTE","role_utilisateur": "ADMIN"|"CHEF_DEPARTEMENT"|"CHEF_CHANTIER"|"SECRETAIRE"|"EMPLOYE"|"CLIENT","sens_mouvement": "ENTREE"|"SORTIE"|"INVENTAIRE","solvabilite": "NON_EVALUEE"|"BONNE"|"MOYENNE"|"FAIBLE","statut_bien": "DISPONIBLE"|"RESERVE"|"LOUE"|"VENDU","statut_contrat": "ACTIF"|"RESILIE","statut_demande": "NOUVELLE"|"TRAITEE","statut_document": "EN_ATTENTE"|"APPROUVE"|"REJETE","statut_facture": "BROUILLON"|"EN_ATTENTE"|"ACCEPTE"|"REFUSE"|"PAYE"|"ANNULE","statut_jalon": "A_VENIR"|"EN_COURS"|"TERMINE","statut_materiau": "COMMANDE"|"RECU"|"MANQUANT","statut_materiel": "NOUVELLE"|"COMMANDEE"|"LIVREE"|"REFUSEE","statut_projet": "NOUVELLE_DEMANDE"|"EN_ETUDE"|"EN_COURS"|"EN_PAUSE"|"TERMINE"|"ANNULE","statut_rapport": "A_RELIRE"|"A_CORRIGER"|"VALIDE"|"ENVOYE","statut_tache": "A_FAIRE"|"EN_COURS"|"TERMINEE"|"ANNULEE","statut_transaction": "VALIDE"|"ANNULE","statut_transfert": "EN_ATTENTE"|"TERMINE"|"ANNULE","statut_vente": "EN_COURS"|"CONCLUE"|"ANNULEE","type_annonce": "GENERALE"|"AFFECTATION","type_bien": "MAISON"|"APPARTEMENT"|"TERRAIN"|"LOCAL_COMMERCIAL","type_client": "MAITRE_OUVRAGE"|"PROPRIETAIRE"|"LOCATAIRE"|"ACHETEUR","type_document": "PLAN"|"ARCHITECTURE"|"CONTRAT"|"BAIL"|"DEVIS"|"FACTURE"|"COMPTE_RENDU"|"RECU"|"PIECE_IDENTITE"|"PHOTO"|"AUTRE","type_facture": "DEVIS"|"FACTURE"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1094,7 +1325,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "audience": ["TOUS", "CLIENTS", "PERSONNEL"],"departement": ["BTP", "IMMOBILIER"],"disponibilite": ["DISPONIBLE", "EN_MISSION", "CONGE"],"etat_machine": ["FONCTIONNEL", "EN_PANNE", "MAINTENANCE"],"genre_conversation": ["EQUIPE", "SUIVI", "PRIVEE"],"genre_intervention": ["PANNE", "ENTRETIEN"],"genre_visite": ["MODELE_3D", "PHOTOS_360"],"lecteur_document": ["CLIENT", "EQUIPE", "PROPRIETAIRE", "LOCATAIRE"],"mode_paiement": ["VIREMENT", "ESPECES", "MOBILE_MONEY", "CHEQUE"],"mode_transaction": ["LOCATION", "VENTE"],"nature_paiement": ["LOYER", "ACHAT", "ACOMPTE_CHANTIER", "FACTURE", "COMMISSION", "AUTRE"],"priorite": ["BASSE", "NORMALE", "HAUTE"],"role_utilisateur": ["ADMIN", "CHEF_DEPARTEMENT", "CHEF_CHANTIER", "SECRETAIRE", "EMPLOYE", "CLIENT"],"sens_mouvement": ["ENTREE", "SORTIE", "INVENTAIRE"],"solvabilite": ["NON_EVALUEE", "BONNE", "MOYENNE", "FAIBLE"],"statut_bien": ["DISPONIBLE", "RESERVE", "LOUE", "VENDU"],"statut_contrat": ["ACTIF", "RESILIE"],"statut_demande": ["NOUVELLE", "TRAITEE"],"statut_document": ["EN_ATTENTE", "APPROUVE", "REJETE"],"statut_facture": ["BROUILLON", "EN_ATTENTE", "ACCEPTE", "REFUSE", "PAYE", "ANNULE"],"statut_jalon": ["A_VENIR", "EN_COURS", "TERMINE"],"statut_materiau": ["COMMANDE", "RECU", "MANQUANT"],"statut_projet": ["NOUVELLE_DEMANDE", "EN_ETUDE", "EN_COURS", "EN_PAUSE", "TERMINE", "ANNULE"],"statut_tache": ["A_FAIRE", "EN_COURS", "TERMINEE", "ANNULEE"],"statut_transaction": ["VALIDE", "ANNULE"],"statut_vente": ["EN_COURS", "CONCLUE", "ANNULEE"],"type_annonce": ["GENERALE", "AFFECTATION"],"type_bien": ["MAISON", "APPARTEMENT", "TERRAIN", "LOCAL_COMMERCIAL"],"type_client": ["MAITRE_OUVRAGE", "PROPRIETAIRE", "LOCATAIRE", "ACHETEUR"],"type_document": ["PLAN", "ARCHITECTURE", "CONTRAT", "BAIL", "DEVIS", "FACTURE", "COMPTE_RENDU", "RECU", "PIECE_IDENTITE", "PHOTO", "AUTRE"],"type_facture": ["DEVIS", "FACTURE"]
+            "audience": ["TOUS", "CLIENTS", "PERSONNEL"],"departement": ["BTP", "IMMOBILIER"],"disponibilite": ["DISPONIBLE", "EN_MISSION", "CONGE"],"etat_machine": ["FONCTIONNEL", "EN_PANNE", "MAINTENANCE"],"genre_conversation": ["EQUIPE", "SUIVI", "PRIVEE"],"genre_demande": ["MANQUE", "DEMANDE"],"genre_intervention": ["PANNE", "ENTRETIEN"],"genre_visite": ["MODELE_3D", "PHOTOS_360"],"lecteur_document": ["CLIENT", "EQUIPE", "PROPRIETAIRE", "LOCATAIRE"],"mode_paiement": ["VIREMENT", "ESPECES", "MOBILE_MONEY", "CHEQUE"],"mode_transaction": ["LOCATION", "VENTE"],"nature_paiement": ["LOYER", "ACHAT", "ACOMPTE_CHANTIER", "FACTURE", "COMMISSION", "AUTRE"],"priorite": ["BASSE", "NORMALE", "HAUTE"],"role_utilisateur": ["ADMIN", "CHEF_DEPARTEMENT", "CHEF_CHANTIER", "SECRETAIRE", "EMPLOYE", "CLIENT"],"sens_mouvement": ["ENTREE", "SORTIE", "INVENTAIRE"],"solvabilite": ["NON_EVALUEE", "BONNE", "MOYENNE", "FAIBLE"],"statut_bien": ["DISPONIBLE", "RESERVE", "LOUE", "VENDU"],"statut_contrat": ["ACTIF", "RESILIE"],"statut_demande": ["NOUVELLE", "TRAITEE"],"statut_document": ["EN_ATTENTE", "APPROUVE", "REJETE"],"statut_facture": ["BROUILLON", "EN_ATTENTE", "ACCEPTE", "REFUSE", "PAYE", "ANNULE"],"statut_jalon": ["A_VENIR", "EN_COURS", "TERMINE"],"statut_materiau": ["COMMANDE", "RECU", "MANQUANT"],"statut_materiel": ["NOUVELLE", "COMMANDEE", "LIVREE", "REFUSEE"],"statut_projet": ["NOUVELLE_DEMANDE", "EN_ETUDE", "EN_COURS", "EN_PAUSE", "TERMINE", "ANNULE"],"statut_rapport": ["A_RELIRE", "A_CORRIGER", "VALIDE", "ENVOYE"],"statut_tache": ["A_FAIRE", "EN_COURS", "TERMINEE", "ANNULEE"],"statut_transaction": ["VALIDE", "ANNULE"],"statut_transfert": ["EN_ATTENTE", "TERMINE", "ANNULE"],"statut_vente": ["EN_COURS", "CONCLUE", "ANNULEE"],"type_annonce": ["GENERALE", "AFFECTATION"],"type_bien": ["MAISON", "APPARTEMENT", "TERRAIN", "LOCAL_COMMERCIAL"],"type_client": ["MAITRE_OUVRAGE", "PROPRIETAIRE", "LOCATAIRE", "ACHETEUR"],"type_document": ["PLAN", "ARCHITECTURE", "CONTRAT", "BAIL", "DEVIS", "FACTURE", "COMPTE_RENDU", "RECU", "PIECE_IDENTITE", "PHOTO", "AUTRE"],"type_facture": ["DEVIS", "FACTURE"]
           }
         }
 } as const

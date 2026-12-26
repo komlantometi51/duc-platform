@@ -1,10 +1,10 @@
 "use client";
-import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { annulerTransaction, changerStatut, enregistrer, supprimer, type Resultat } from "@/app/espace/actions";
 import { useAvis } from "@/components/ui/avis";
 import { Bouton } from "@/components/ui/base";
 import { Champs } from "@/components/ui/champs";
+import { useAller } from "@/components/ui/lien";
 import { Dialogue } from "@/components/ui/dialogue";
 import type { Champ, Valeurs } from "@/components/ui/types";
 import type { NomRessource } from "@/lib/ressources";
@@ -44,7 +44,7 @@ export function BoutonFormulaire({ ressource, id = null, champs, valeurs, titre,
   vers?: string;
 }) {
   const [ouvert, setOuvert] = useState(false);
-  const routeur = useRouter();
+  const aller = useAller();
   return (
     <>
       <Bouton variante={variante} petit={petit} onClick={() => setOuvert(true)}>{children}</Bouton>
@@ -52,7 +52,7 @@ export function BoutonFormulaire({ ressource, id = null, champs, valeurs, titre,
         <Dialogue titre={titre} fermer={() => setOuvert(false)}>
           <Formulaire champs={champs} valeurs={valeurs} bouton={bouton}
             envoyer={(d) => { for (const [k, v] of Object.entries(fixes ?? {})) d.set(k, v); return enregistrer(ressource, id, d); }}
-            apres={(r) => { setOuvert(false); if (vers && r.id) routeur.push(`${vers}${r.id}`); }} />
+            apres={(r) => { setOuvert(false); if (vers && r.id) aller(`${vers}${r.id}`); }} />
         </Dialogue>
       )}
     </>
@@ -76,12 +76,12 @@ export function BoutonAnnulerTransaction({ table, id, nom }: { table: "paiements
 export function BoutonSupprimer({ table, id, nom, vers, consequence, children = "Supprimer" }: { table: string; id: string; nom: string; vers?: string; consequence?: string; children?: ReactNode }) {
   const [ouvert, setOuvert] = useState(false);
   const [enCours, demarrer] = useTransition();
-  const avis = useAvis(), routeur = useRouter();
+  const avis = useAvis(), aller = useAller();
   const confirmer = () => demarrer(async () => {
     const r = await supprimer(table, id).catch((): Resultat => ({ ok: false, message: "La connexion a été coupée. Réessayez." }));
     avis(r.message, !r.ok);
     setOuvert(false);
-    if (r.ok && vers) routeur.push(vers);
+    if (r.ok && vers) aller(vers);
   });
   return (
     <>

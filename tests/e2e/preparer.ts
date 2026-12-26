@@ -19,7 +19,10 @@ export default async function preparer() {
   for (const [i, [nom, statut]] of [["Fondations", "TERMINE"], ["Élévation des murs", "EN_COURS"], ["Toiture", "A_VENIR"]].entries()) await creer(admin, "jalons", { projet_id: chantier, nom, statut, ordre: i + 1, date_prevue: jour(-30 + i * 40) });
   await creer(admin, "depenses", { projet_id: chantier, libelle: "Ciment et fer à béton", categorie: "Matériaux", montant: 3200000, fournisseur: "Fournisseur fictif" });
   await creer(admin, "materiaux", { projet_id: chantier, nom: "Ciment", quantite: 120, unite: "sacs", statut: "RECU" });
-  await creer(chef, "rapports", { projet_id: chantier, date_visite: jour(-3), contenu: "Les fondations sont terminées.\nLe ferraillage des poteaux est conforme aux plans.", photos: [await photo("photos-chantier", chantier, await image(120, 130, 140))] });
+  const visite = await creer(chef, "rapports", { projet_id: chantier, date_visite: jour(-3), contenu: "Les fondations sont terminées.\nLe ferraillage des poteaux est conforme aux plans.", photos: [await photo("photos-chantier", chantier, await image(120, 130, 140))] });
+  { const { error } = await admin.c.from("rapports").update({ envoye_le: new Date().toISOString() }).eq("id", visite); if (error) throw error; }
+  const ciment = await creer(chef, "stock_chantier", { projet_id: chantier, nom: "Ciment", unite: "sacs", seuil_alerte: 20 });
+  await creer(chef, "releves_stock", { stock_id: ciment, projet_id: chantier, jour: jour(-10), recu: 100 });
   await creer(admin, "stock", { nom: "Fer à béton 12 mm", unite: "barres", quantite: 8, seuil_alerte: 50, prix_unitaire: 6500 });
   const machine = await creer(admin, "machines", { type: "Bétonnière", projet_id: chantier, cout_journalier: 25000, prochaine_maintenance: jour(-2) });
   const employe = await creer(admin, "employes", { prenom: "Yao", nom: "Test", specialite: "Maçon", profil_id: ouvrier.id });
@@ -27,6 +30,9 @@ export default async function preparer() {
   await creer(chef, "taches", { titre: "Couler la dalle du premier niveau", projet_id: chantier, employe_id: employe, echeance: jour(5), priorite: "HAUTE" });
   await creer(admin, "paies", { employe_id: employe, projet_id: chantier, periode: mois, montant: 95000, mode: "MOBILE_MONEY" });
 
+  // Un rapport d'hier, envoyé au client : les pages de chaque espace ont quelque chose à montrer.
+  const soir = await chef.c.rpc("envoyer_rapport_soir", { r: { projet_id: chantier, jour: jour(-1), travaille: true, travaux: "Pose des parpaings du premier niveau", presents: [employe], autres_presents: 1, note_interne: "Prévoir une prime", materiaux: [{ stock_id: ciment, nom: "Ciment", recu: 0, utilise: 20 }], manquants: [{ nom: "Gravier", quantite: 5, unite: "m³" }] } }); if (soir.error) throw soir.error;
+  for (const r of [await admin.c.rpc("relire_rapport", { rapport: soir.data, valide: true }), await admin.c.rpc("envoyer_au_client", { rapport: soir.data, texte: "Les murs du premier niveau avancent.", points: "", avec_materiaux: true, avec_effectif: true, photos: [] })]) if (r.error) throw r.error;
   await creer(chef, "interventions_machine", { machine_id: machine, genre: "PANNE", description: "Courroie cassée" });
   await creer(admin, "employes", { prenom: "Edem", nom: "Libre", specialite: "Plombier" });
 
@@ -47,5 +53,5 @@ export default async function preparer() {
   await creer(chef, "messages", { conversation_id: await fil(chantier), contenu: "Les fondations sont terminées." });
   mkdirSync("test-results", { recursive: true });
   const e = (c: Compte) => c.email;
-  writeFileSync("tests/e2e/.donnees.json", JSON.stringify({ admin: e(admin), btp: e(btp), immo: e(immo), chef: e(chef), secretaire: e(secretaire), ouvrier: e(ouvrier), chantier2, appartement, secretaireId: secretaire.id, client: e(client), locataire: e(locataire), proprio: e(proprio), acheteur: e(acheteur), autre: e(autre), chantier, maison }, null, 1));
+  writeFileSync("tests/e2e/.donnees.json", JSON.stringify({ admin: e(admin), btp: e(btp), immo: e(immo), chef: e(chef), secretaire: e(secretaire), ouvrier: e(ouvrier), chantier2, appartement, secretaireId: secretaire.id, client: e(client), locataire: e(locataire), proprio: e(proprio), acheteur: e(acheteur), autre: e(autre), chantier, maison, soir: soir.data }, null, 1));
 }

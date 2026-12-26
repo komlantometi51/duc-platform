@@ -1,13 +1,16 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
-import { MOT_DE_PASSE } from "../aide";
+import { adminLocal, codeTotp, MOT_DE_PASSE } from "../aide";
 export const donnees = () => JSON.parse(readFileSync("tests/e2e/.donnees.json", "utf8")) as Record<string, string>;
-export async function connecter(page: Page, qui: string, suite = "/espace") {
-  await page.goto(`/connexion?suite=${encodeURIComponent(suite)}`);
-  await page.getByLabel("E-mail").fill(donnees()[qui]);
+export const ESPACES: Record<string, string> = { admin: "/admin", btp: "/equipe", immo: "/equipe", chef: "/equipe", secretaire: "/equipe", ouvrier: "/equipe" };
+export async function connecter(page: Page, qui: string, suite?: string) {
+  const chez = ESPACES[qui] ?? (suite?.startsWith("/equipe") ? "/equipe" : "/client"), vers = (suite ?? chez).replace(/^\/espace(?=[/?]|$)/, chez).replace("/mon-travail", "/mon-chantier");
+  await page.goto(`/connexion?suite=${encodeURIComponent(vers)}`);
+  await page.getByLabel("E-mail ou identifiant").fill(donnees()[qui] ?? qui);
   await page.getByLabel("Mot de passe", { exact: true }).fill(MOT_DE_PASSE);
   await page.getByRole("button", { name: "Se connecter" }).click();
-  await page.waitForURL((u) => u.pathname + u.search === suite);
+  if (qui === "admin") { await page.getByLabel("Code à 6 chiffres").fill(codeTotp(adminLocal().secret)); await page.getByRole("button", { name: "Vérifier le code" }).click(); }
+  await page.waitForURL((u) => u.pathname + u.search === vers);
 }
 /** Échoue si la page déborde en largeur. */
 export async function sansDebordement(page: Page) {

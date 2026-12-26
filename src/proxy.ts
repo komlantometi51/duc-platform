@@ -17,6 +17,9 @@ function politique(nonce: string) {
   ].join("; ");
 }
 
+/** Les trois espaces et les pages qui demandent d'être connecté. */
+const PRIVE = /^\/(espace|admin|equipe|client|transfert|double-authentification)(\/|$)/;
+
 export async function proxy(requete: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
   const csp = politique(nonce);
@@ -48,7 +51,7 @@ export async function proxy(requete: NextRequest) {
     reponse.cookies.getAll().forEach((c) => r.cookies.set(c));
     return r;
   };
-  if (!data?.claims && chemin.startsWith("/espace"))
+  if (!data?.claims && PRIVE.test(chemin))
     return rediriger(`/connexion?suite=${encodeURIComponent(chemin + requete.nextUrl.search)}`);
   if (data?.claims && ["/connexion", "/inscription"].includes(chemin)) return rediriger("/espace");
   return reponse;
@@ -56,7 +59,7 @@ export async function proxy(requete: NextRequest) {
 
 export const config = {
   matcher: [{
-    source: "/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|opengraph-image|sw.js|manifest.webmanifest|robots.txt|sitemap.xml|logo/|images/|3d/|icone-).*)",
+    source: "/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|opengraph-image|sw.js|hors-ligne.html|manifest.webmanifest|robots.txt|sitemap.xml|logo/|images/|3d/|icone-).*)",
     missing: [{ type: "header", key: "next-router-prefetch" }, { type: "header", key: "purpose", value: "prefetch" }],
   }],
 };

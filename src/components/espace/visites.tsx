@@ -25,7 +25,7 @@ function Saisie({ visite, cibles, fermer }: { visite?: VisiteAdmin; cibles: Cibl
     try {
       for (const f of Array.from(liste).slice(0, modele ? 1 : 12 - scenes.length)) {
         let corps: Blob, fin: string, type: string;
-        if (modele) { const octets = await f.arrayBuffer(), r = refusGlb(octets); if (r) throw new Error(r); corps = new Blob([octets]); fin = "glb"; type = "model/gltf-binary"; }
+        if (modele) { const octets = await f.arrayBuffer(), r = refusGlb(octets); if (r) throw new Error(r); fin = "glb"; type = "model/gltf-binary"; corps = new Blob([octets], { type }); }
         else {
           const im = await createImageBitmap(f).catch(() => null); if (!im) throw new Error(`« ${f.name} » n'est pas une photo lisible.`); const ratio = im.width / im.height; im.close();
           if (Math.abs(ratio - 2) > 0.04) throw new Error(`« ${f.name} » n'est pas une photo à 360° complète : elle doit être deux fois plus large que haute.`);

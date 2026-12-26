@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { compte, fil, service, visiteur, type Compte } from "../aide";
 
-let admin: Compte, admin2: Compte, chefA: Compte, chefB: Compte, clientA: Compte, clientB: Compte;
+let admin: Compte, chefA: Compte, chefB: Compte, clientA: Compte, clientB: Compte;
 let projetA: string, projetB: string, factureA: string, devisA: string, brouillonA: string, bien: string;
 const s = service();
 const PDF = new Blob(["%PDF-1.4\n%test\n"], { type: "application/pdf" });
@@ -20,8 +20,8 @@ async function emettre(type: "DEVIS" | "FACTURE") {
 }
 
 beforeAll(async () => {
-  [admin, admin2, chefA, chefB, clientA, clientB] = await Promise.all([
-    compte("admin", "ADMIN"), compte("admin2", "ADMIN"), compte("chefa", "CHEF_CHANTIER"), compte("chefb", "CHEF_CHANTIER"),
+  [admin, chefA, chefB, clientA, clientB] = await Promise.all([
+    compte("admin", "ADMIN"), compte("chefa", "CHEF_CHANTIER"), compte("chefb", "CHEF_CHANTIER"),
     compte("clienta", "CLIENT"), compte("clientb", "CLIENT"),
   ]);
   projetA = await creer(admin, "projets", { nom: "Chantier A", client_id: clientA.fiche, conducteur_id: chefA.id, statut: "EN_COURS", budget_total: 1000000 });
@@ -30,7 +30,8 @@ beforeAll(async () => {
     await creer(admin, "jalons", { projet_id: p, nom: "Fondations" });
     await creer(admin, "depenses", { projet_id: p, libelle: "Ciment", montant: 5000 });
     await creer(admin, "materiaux", { projet_id: p, nom: "Ciment", quantite: 5, unite: "sacs" });
-    await creer(admin, "rapports", { projet_id: p, date_visite: "2026-01-01", contenu: "Visite de contrôle effectuée." });
+    const r = await creer(admin, "rapports", { projet_id: p, date_visite: "2026-01-01", contenu: "Visite de contrôle effectuée." });
+    expect((await admin.c.from("rapports").update({ envoye_le: new Date().toISOString() }).eq("id", r)).error).toBeNull();
     await creer(admin, "messages", { conversation_id: await fil(p), contenu: "Bonjour" });
     await creer(admin, "documents", { projet_id: p, nom: "plan.pdf", lecteurs: ["CLIENT"], chemin: `${p}/${crypto.randomUUID()}.pdf`, mime: "application/pdf" });
   }
@@ -149,7 +150,7 @@ describe("rôles", () => {
   it("un client ne crée pas d'invitation", async () => {
     expect((await clientA.c.from("invitations").insert({ email: "a@test.local", role: "ADMIN" })).error).toBeTruthy();
   });
-  it("un administrateur change le rôle d'un autre ; un compte désactivé perd tout accès", async () => {
+  it("l'administrateur change un rôle ; un compte désactivé perd tout accès", async () => {
     const x = await compte("temp", "CLIENT");
     expect((await admin.c.from("profils").update({ role: "CHEF_CHANTIER" }).eq("id", x.id)).error).toBeNull();
     expect((await x.c.from("machines").select("id")).error).toBeNull();
@@ -157,7 +158,7 @@ describe("rôles", () => {
     expect((await x.c.from("stock").select("id")).data!.length).toBeGreaterThan(0);
     await admin.c.from("profils").update({ actif: false }).eq("id", x.id);
     expect((await x.c.from("stock").select("id")).data).toEqual([]);
-    expect((await admin2.c.from("profils").update({ actif: false }).eq("id", admin2.id)).error).toBeTruthy();
+    expect((await admin.c.from("profils").update({ actif: false }).eq("id", admin.id)).error).toBeTruthy();
   });
 });
 

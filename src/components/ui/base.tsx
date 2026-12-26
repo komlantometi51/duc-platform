@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/lien";
 import type { ComponentProps, ReactNode } from "react";
 import { TONS, type Ton } from "@/lib/libelles";
 

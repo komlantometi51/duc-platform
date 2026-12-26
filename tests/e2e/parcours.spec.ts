@@ -126,9 +126,9 @@ test("documents : dépôt, faux PDF refusé, téléchargement", async ({ page })
 test("demande de projet et demande de visite arrivent à l'équipe", async ({ page, browser }) => {
   const nom = unique("Ma villa");
   await connecter(page, "acheteur");
-  await page.getByRole("button", { name: "Nouveau projet" }).click(); await boite(page).getByLabel("Nom de votre projet").fill(nom); await boite(page).getByLabel("Type d'ouvrage").fill("Villa"); await boite(page).getByLabel("Lieu").fill("Lomé"); await boite(page).getByLabel("Budget prévu").fill("20000000"); await boite(page).getByLabel("Vos besoins").fill("Une villa de quatre chambres."); await enregistre(page, "Envoyer ma demande");
+  await page.getByRole("button", { name: "Nouveau projet" }).click(); await boite(page).getByLabel("Nom de votre projet").fill(nom); await boite(page).getByLabel("Type d'ouvrage").fill("Villa"); await boite(page).getByLabel("Lieu").fill("Lomé"); await boite(page).getByLabel("Budget prévu").fill("20000000"); await boite(page).getByLabel("Vos besoins").fill("Une villa de quatre chambres."); await enregistre(page, "Demander la visite");
   await expect(page.getByRole("heading", { level: 1, name: nom })).toBeVisible();
-  await page.goto(`/immobilier/${donnees().maison}`); await page.getByRole("button", { name: "Envoyer ma demande" }).click(); await expect(page.getByText("Votre demande est envoyée.")).toBeVisible();
+  await page.goto(`/immobilier/${donnees().maison}`); await page.getByRole("button", { name: "Demander la visite" }).click(); await expect(page.getByText("Votre demande est envoyée.")).toBeVisible();
   const c = await browser.newContext(), a = await c.newPage(); await connecter(a, "admin", "/espace/chantiers?onglet=demandes"); await expect(a.getByRole("link", { name: nom })).toBeVisible();
   await a.goto("/espace/demandes"); await expect(a.getByRole("heading", { name: "Maison familiale à Adidogomé" }).first()).toBeVisible(); await c.close();
 });
@@ -137,13 +137,13 @@ test("l'administrateur crée un compte, le désactive, et ne peut pas changer so
   await connecter(page, "admin", "/espace/comptes");
   await expect(fiche(page, donnees().admin).getByText("Votre compte")).toBeVisible(); await expect(fiche(page, donnees().admin).getByRole("button")).toHaveCount(0);
   const email = `${unique("chef").replace(" ", "-")}@test.local`;
-  await page.getByRole("button", { name: "Créer un compte" }).click(); await boite(page).getByLabel("E-mail de la personne").fill(email); await boite(page).getByLabel("Prénom").fill("Mawuli"); await boite(page).getByLabel("Nom", { exact: true }).fill("Essai"); await boite(page).getByLabel("Rôle").selectOption("CHEF_DEPARTEMENT"); await boite(page).getByLabel("Département").selectOption("IMMOBILIER");
+  await page.getByRole("button", { name: "Créer un compte avec e-mail" }).click(); await boite(page).getByLabel("E-mail de la personne").fill(email); await boite(page).getByLabel("Prénom").fill("Mawuli"); await boite(page).getByLabel("Nom", { exact: true }).fill("Essai"); await boite(page).getByLabel("Rôle").selectOption("CHEF_DEPARTEMENT"); await boite(page).getByLabel("Département").selectOption("IMMOBILIER");
   await boite(page).getByRole("button", { name: "Créer le compte" }).click();
   const lien = await boite(page).getByLabel("Lien d'activation").inputValue(); expect(lien).toContain("/activer#"); await boite(page).getByRole("button", { name: "Fermer" }).click();
   await expect(fiche(page, email).getByText("Chef de département, Immobilier")).toBeVisible();
   // La personne ouvre le lien reçu et choisit elle-même son mot de passe.
   const c = await browser.newContext(), p = await c.newPage(); await p.goto(lien); await p.getByRole("link", { name: "Choisir mon mot de passe" }).click(); await p.waitForURL(/nouveau-mot-de-passe/);
-  for (const x of await p.locator("input[type=password]").all()) await x.fill("Mon-choix-2026"); await p.getByRole("button", { name: /Enregistrer|Changer/ }).click(); await p.waitForURL(/\/espace/);
+  for (const x of await p.locator("input[type=password]").all()) await x.fill("Mon-choix-2026"); await p.getByRole("button", { name: /Enregistrer|Changer/ }).click(); await p.waitForURL(/\/equipe/);
   await p.goto("/espace/biens"); await expect(p.getByRole("heading", { level: 1, name: "Parc immobilier" })).toBeVisible();
   await page.goto(`/espace/comptes?q=${email}`); await fiche(page, email).getByRole("button", { name: /Désactiver/ }).click(); await enregistre(page, "Désactiver le compte"); await expect(fiche(page, email).getByText("Désactivé")).toBeVisible();
   await p.goto("/espace/biens"); await expect(p).toHaveURL(/compte-desactive/); await c.close();

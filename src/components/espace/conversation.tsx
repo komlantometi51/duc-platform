@@ -1,6 +1,6 @@
 "use client";
 import { FileText, Paperclip, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/lien";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ACCEPTES, controler, extension, MIMES, refus } from "@/components/espace/envoi-fichier";

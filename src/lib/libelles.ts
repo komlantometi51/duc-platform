@@ -1,4 +1,11 @@
 export const ROLES = { ADMIN: "Administrateur", CHEF_DEPARTEMENT: "Chef de département", CHEF_CHANTIER: "Chef de chantier", SECRETAIRE: "Secrétaire", EMPLOYE: "Employé", CLIENT: "Client" } as const;
+/** L'administrateur est unique : ce rôle se transmet, il ne s'attribue pas. */
+export const ROLES_EQUIPE = { EMPLOYE: ROLES.EMPLOYE, CHEF_CHANTIER: ROLES.CHEF_CHANTIER, CHEF_DEPARTEMENT: ROLES.CHEF_DEPARTEMENT, SECRETAIRE: ROLES.SECRETAIRE } as const;
+export const ROLES_ATTRIBUABLES = { ...ROLES_EQUIPE, CLIENT: ROLES.CLIENT } as const;
+export const STATUTS_RAPPORT = { A_RELIRE: "À relire", A_CORRIGER: "À corriger", VALIDE: "Validé", ENVOYE: "Envoyé au client" } as const;
+export const GENRES_DEMANDE = { MANQUE: "Il manque", DEMANDE: "Demande de matériaux" } as const;
+export const STATUTS_MATERIEL = { NOUVELLE: "À traiter", COMMANDEE: "Commandé", LIVREE: "Livré", REFUSEE: "Refusé" } as const;
+export const MATERIAUX_COURANTS = ["Ciment", "Sable", "Gravier", "Fer 6", "Fer 8", "Fer 10", "Fer 12", "Parpaings", "Bois de coffrage", "Eau", "Clous", "Tuiles", "Peinture"];
 export const DEPARTEMENTS = { BTP: "BTP", IMMOBILIER: "Immobilier" } as const;
 export const TYPES_CLIENT = { MAITRE_OUVRAGE: "Maître d'ouvrage", PROPRIETAIRE: "Propriétaire", LOCATAIRE: "Locataire", ACHETEUR: "Acheteur" } as const;
 export const SOLVABILITES = { NON_EVALUEE: "Non évaluée", BONNE: "Bonne", MOYENNE: "Moyenne", FAIBLE: "Faible" } as const;
@@ -39,6 +46,7 @@ export const TONS: Record<string, Ton> = {
   DISPONIBLE: "succes", RESERVE: "or", LOUE: "info", VENDU: "neutre", EN_MISSION: "info", CONGE: "neutre", NOUVELLE: "or", TRAITEE: "succes", ACTIF: "succes",
   RESILIE: "neutre", BONNE: "succes", MOYENNE: "or", FAIBLE: "danger", NON_EVALUEE: "neutre", CONCLUE: "succes", ANNULEE: "neutre", VALIDE: "succes",
   ENTREE: "succes", SORTIE: "info", INVENTAIRE: "neutre", PANNE: "danger", ENTRETIEN: "or",
+  A_RELIRE: "or", A_CORRIGER: "danger", ENVOYE: "info", COMMANDEE: "info", LIVREE: "succes", REFUSEE: "danger",
   A_FAIRE: "or", TERMINEE: "succes", BASSE: "neutre", NORMALE: "info", HAUTE: "danger",
 };
 export const options = (o: Record<string, string>) => Object.entries(o).map(([valeur, libelle]) => ({ valeur, libelle }));

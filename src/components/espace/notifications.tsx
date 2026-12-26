@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/ui/lien";
 import { useTransition } from "react";
 import { toutMarquerLu } from "@/app/espace/actions";
 import { useAvis } from "@/components/ui/avis";

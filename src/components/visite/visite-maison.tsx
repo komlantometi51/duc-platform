@@ -25,8 +25,11 @@ class Garde extends Component<{ children: ReactNode; panne: () => void }, { cass
   componentDidCatch() { this.props.panne(); }
   render() { return this.state.casse ? null : this.props.children; }
 }
+let webgl: boolean | undefined;
+/** Vérifié une seule fois : chaque essai ouvre un moteur 3D, et le navigateur coupe le plus ancien au bout de seize. */
 function peut3D(): "3d" | "economie" | "absente" {
-  try { if (!document.createElement("canvas").getContext("webgl2")) return "absente"; } catch { return "absente"; }
+  if (webgl === undefined) try { const g = document.createElement("canvas").getContext("webgl2"); webgl = !!g; g?.getExtension("WEBGL_lose_context")?.loseContext(); } catch { webgl = false; }
+  if (!webgl) return "absente";
   return (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ? "economie" : "3d";
 }
 const lireSauvegarde = () => { try { return P.decoder(localStorage.getItem(CLE)); } catch { return null; } };

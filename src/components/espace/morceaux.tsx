@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/lien";
 import type { ReactNode } from "react";
 import { BoutonSupprimer, ChoixStatut } from "@/components/ui/formulaire";
 import { MapPin } from "lucide-react";

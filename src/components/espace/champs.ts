@@ -10,12 +10,13 @@ const coordonnees: Champ[] = [{ nom: "telephone", label: "Téléphone", type: "t
 
 export const champsProfil: Champ[] = [{ nom: "prenom", label: "Prénom", type: "texte", requis: true, max: 80, auto: "given-name" }, { nom: "nom", label: "Nom", type: "texte", requis: true, max: 80, auto: "family-name" }, { nom: "telephone", label: "Téléphone", type: "tel", auto: "tel" }];
 const role: Champ[] = [
-  { nom: "role", label: "Rôle", type: "liste", requis: true, options: o(L.ROLES), defaut: "CLIENT" },
+  { nom: "role", label: "Rôle", type: "liste", requis: true, options: o(L.ROLES_ATTRIBUABLES), defaut: "CLIENT" },
   { nom: "departement", label: "Département", type: "liste", requis: true, options: o(L.DEPARTEMENTS), si: { champ: "role", valeurs: ["CHEF_DEPARTEMENT"] } },
 ];
 export const champsCompte: Champ[] = [...role, { nom: "actif", label: "Compte actif", type: "oui" }];
 export const champsInvitation: Champ[] = [{ nom: "email", label: "E-mail de la personne", type: "email", requis: true, large: true }, ...champsProfil.map((c) => ({ ...c, auto: undefined })), ...role];
 
+export const champsEquipe: Champ[] = [...champsProfil.map((c) => ({ ...c, auto: undefined })), { ...role[0], options: o(L.ROLES_EQUIPE), defaut: "EMPLOYE" }, role[1]];
 export const champsClient: Champ[] = [
   { nom: "types", label: "Cette personne est", type: "cases", options: o(L.TYPES_CLIENT) },
   { nom: "prenom", label: "Prénom", type: "texte", max: 80 }, { nom: "nom", label: "Nom ou société", type: "texte", requis: true, max: 120 }, ...coordonnees,
@@ -25,9 +26,10 @@ export const champsSolvabilite: Champ[] = [
   { nom: "niveau", label: "Solvabilité", type: "liste", requis: true, options: o(L.SOLVABILITES), defaut: "NON_EVALUEE" }, { nom: "revenu_mensuel", label: "Revenu mensuel (FCFA)", type: "montant" },
   { nom: "profession", label: "Profession", type: "texte", max: 120 }, { nom: "garant", label: "Garant", type: "texte", max: 200 }, { nom: "commentaire", label: "Commentaire interne", type: "zone", max: 2000 },
 ];
-export const champsProjet = (clients: Option[], chefs: Option[]): Champ[] => [
+export const champsProjet = (clients: Option[], chefs: Option[], responsables: Option[]): Champ[] => [
   { nom: "nom", label: "Nom du chantier", type: "texte", requis: true, max: 150 }, { nom: "type_projet", label: "Type d'ouvrage", type: "texte", max: 80 },
   { nom: "client_id", label: "Maître d'ouvrage", type: "liste", options: clients, vide: "Sans client" }, { nom: "conducteur_id", label: "Chef de chantier", type: "liste", options: chefs, vide: "À désigner" },
+  { nom: "responsable_rapport_id", label: "Responsable du rapport du soir", type: "liste", options: responsables, vide: "Le chef de chantier", aide: "La personne qui envoie le rapport chaque soir." },
   { nom: "statut", label: "Statut", type: "liste", requis: true, options: o(L.STATUTS_PROJET), defaut: "EN_ETUDE" }, { nom: "budget_total", label: "Budget (FCFA)", type: "montant", requis: true, defaut: "0" },
   date("date_debut", "Début"), date("date_livraison", "Livraison prévue"), { nom: "localisation", label: "Lieu", type: "texte", max: 200, large: true }, { nom: "description", label: "Description", type: "zone", max: 5000 }, position,
 ];
@@ -53,6 +55,11 @@ export const champsMateriau: Champ[] = [
   { nom: "nom", label: "Matériau", type: "texte", requis: true, max: 150 }, { nom: "quantite", label: "Quantité", type: "nombre", requis: true }, { nom: "unite", label: "Unité", type: "texte", requis: true, max: 30, defaut: "sacs" },
   { nom: "statut", label: "État", type: "liste", requis: true, options: o(L.STATUTS_MATERIAU), defaut: "COMMANDE" }, { nom: "reference_recu", label: "Référence du reçu", type: "texte", max: 60 },
 ];
+export const champsStockChantier: Champ[] = [{ nom: "nom", label: "Matériau", type: "texte", requis: true, max: 100, suggestions: L.MATERIAUX_COURANTS }, { nom: "unite", label: "Unité", type: "texte", requis: true, max: 30, defaut: "sacs", suggestions: ["sacs", "m³", "barres", "tonnes", "pièces", "litres", "voyages"] }, { nom: "seuil_alerte", label: "Alerte en dessous de", type: "nombre", requis: true, defaut: "0" }];
+export const champsLivraison: Champ[] = [{ nom: "recu", label: "Quantité reçue", type: "nombre", requis: true }, date("jour", "Reçu le", true), { nom: "note", label: "Fournisseur ou note", type: "texte", max: 300, large: true }];
+export const champsComptage: Champ[] = [{ nom: "compte", label: "Quantité réellement comptée", type: "nombre", requis: true, aide: "L'écart avec la quantité calculée sera signalé." }, date("jour", "Compté le", true), { nom: "note", label: "Note", type: "texte", max: 300, large: true }];
+export const champsDemandeMateriaux: Champ[] = [{ nom: "nom", label: "Matériau", type: "texte", requis: true, max: 100, suggestions: L.MATERIAUX_COURANTS }, { nom: "quantite", label: "Quantité", type: "nombre" }, { nom: "unite", label: "Unité", type: "texte", max: 30, suggestions: ["sacs", "m³", "barres", "pièces"] }, { nom: "urgent", label: "C'est urgent", type: "oui" }, { nom: "note", label: "Précision", type: "texte", max: 500, large: true }];
+export const champsReponseMateriel: Champ[] = [{ nom: "statut", label: "Réponse", type: "liste", requis: true, options: o(L.STATUTS_MATERIEL) }, { nom: "reponse", label: "Message pour la personne", type: "texte", max: 500, large: true }];
 export const champsStock: Champ[] = [
   { nom: "nom", label: "Matériau", type: "texte", requis: true, max: 150 }, { nom: "unite", label: "Unité", type: "texte", requis: true, max: 30, defaut: "sacs" }, { nom: "quantite", label: "Quantité en stock", type: "nombre", requis: true, defaut: "0" },
   { nom: "seuil_alerte", label: "Alerte en dessous de", type: "nombre", requis: true, defaut: "0" }, { nom: "prix_unitaire", label: "Prix unitaire (FCFA)", type: "montant", requis: true, defaut: "0" }, { nom: "fournisseur", label: "Fournisseur", type: "texte", max: 200 }, date("date_appro", "Dernier approvisionnement"),

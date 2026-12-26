@@ -1,28 +1,46 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { createElement, type ComponentType } from "react";
+import { espaceDuRole, type Espace } from "@/lib/espaces";
 import { supabaseServeur } from "@/lib/supabase/serveur";
 import type { Database } from "@/lib/base.types";
 
 export type Role = Database["public"]["Enums"]["role_utilisateur"];
 export type Profil = Database["public"]["Tables"]["profils"]["Row"];
 
-export const profilActuel = cache(async (): Promise<Profil | null> => {
-  const s = await supabaseServeur();
-  const { data } = await s.auth.getClaims();
-  const id = data?.claims?.sub;
-  if (!id) return null;
-  const { data: profil } = await s.from("profils").select("*").eq("id", id).maybeSingle();
-  return profil;
+/** Session en cours : profil, double authentification faite ou non, code saisi il y a moins de dix minutes. */
+export const sessionActuelle = cache(async () => {
+  const s = await supabaseServeur(), { data } = await s.auth.getClaims(), c = data?.claims;
+  if (!c?.sub) return null;
+  const { data: profil } = await s.from("profils").select("*").eq("id", c.sub).maybeSingle();
+  const codes = (Array.isArray(c.amr) ? c.amr : []) as { method?: string; timestamp?: number }[];
+  return { profil: profil as Profil | null, double: c.aal === "aal2", codeRecent: c.aal === "aal2" && codes.some((x) => typeof x === "object" && !!x.method?.includes("totp") && Number(x.timestamp) > Date.now() / 1000 - 540) };
 });
+export const profilActuel = async (): Promise<Profil | null> => (await sessionActuelle())?.profil ?? null;
 
 /** À appeler en tête de chaque page de l'espace. Redirige si la personne n'a pas le bon rôle. */
 export async function exiger(...roles: Role[]): Promise<Profil> {
-  const profil = await profilActuel();
-  if (!profil) redirect("/connexion");
+  const session = await sessionActuelle();
+  if (!session) redirect("/connexion");
+  const { profil } = session;
+  // Compte effacé alors que son navigateur était encore connecté.
+  if (!profil) redirect("/auth/sortir");
   if (!profil.actif) redirect("/compte-desactive");
+  if (profil.mot_de_passe_temporaire) redirect("/nouveau-mot-de-passe");
+  if (profil.role === "ADMIN" && !session.double) redirect("/double-authentification");
   if (roles.length && !roles.includes(profil.role)) redirect("/espace");
   return profil;
+}
+/** Une personne qui ouvre la page d'un autre espace est ramenée dans le sien. */
+export async function exigerEspace(espace: Espace) {
+  const profil = await exiger(), sien = espaceDuRole(profil.role);
+  if (sien !== espace) redirect(`/${sien}`);
+  return profil;
+}
+/** Chaque page contrôle elle-même l'espace : le cadre autour d'elle n'est pas recalculé à chaque visite. */
+export function pourEspace<P extends object>(espace: Espace, Ecran: ComponentType<P>) {
+  return async function Page(props: P) { await exigerEspace(espace); return createElement(Ecran, props); };
 }
 
 /** Accès résumés de la personne. La base applique les mêmes règles : ceci ne sert qu'à l'affichage. */

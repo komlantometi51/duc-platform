@@ -17,6 +17,8 @@ export function formaterTaille(o: number) {
   return o < 1048576 ? `${Math.max(1, Math.round(o / 1024))} Ko` : `${(o / 1048576).toFixed(1).replace(".", ",")} Mo`;
 }
 export const aujourdhui = () => new Date().toISOString().slice(0, 10);
+/** Date d'il y a quelques jours, « AAAA-MM-JJ ». */
+export const ilYA = (jours: number) => new Date(Date.now() - jours * 864e5).toISOString().slice(0, 10);
 export const A_COMPLETER = "[À COMPLÉTER]";
 export const nomFichier = (s: string) =>
   s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^[-.]+|-+$/g, "").slice(0, 80) || "fichier";
