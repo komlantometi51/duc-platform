@@ -1,6 +1,8 @@
 import "server-only";
+import { cache } from "react";
 import type { Option } from "@/components/ui/types";
 import { aujourdhui } from "@/lib/format";
+import type { RUBRIQUES } from "@/lib/libelles";
 import { supabaseServeur } from "@/lib/supabase/serveur";
 
 type Personne = { prenom?: string | null; nom?: string | null; email?: string | null } | null | undefined;
@@ -34,31 +36,16 @@ export const termes = (v: unknown) => (typeof v === "string" ? v.replace(/[^\p{L
 export const choix = <T extends string>(v: unknown, liste: readonly T[]): T => (liste.includes(v as T) ? (v as T) : liste[0]);
 export type Recherche = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export type Fil = { id: string; titre: string; detail: string; prive: boolean; dernier?: string; le?: string; nonLus: number };
-/** Conversations accessibles, avec le nombre de messages non lus. */
-export async function lireFils(moi: string, admin: boolean, prive: boolean): Promise<Fil[]> {
+export type Fil = { id: string; genre: "EQUIPE" | "SUIVI" | "PRIVEE"; projet: string | null; titre: string; detail: string; categorie: keyof typeof RUBRIQUES; dernier?: string; le?: string; nonLus: number };
+/** Conversations de la personne connectée, avec le nombre de messages non lus. */
+export const lireFils = cache(async (): Promise<Fil[]> => {
   const s = await supabaseServeur();
-  const [{ data: messages }, { data: lectures }, { data: projets }, { data: profils }] = await Promise.all([
-    s.from("messages").select("fil, projet_id, auteur_id, contenu, created_at").order("created_at", { ascending: false }).limit(500),
-    s.from("lectures").select("fil, lu_le"),
-    s.from("projets").select("id, nom, reference").neq("statut", "ANNULE").order("created_at", { ascending: false }).limit(200),
-    admin ? s.from("profils").select("id, prenom, nom, email").eq("actif", true).neq("role", "EMPLOYE").neq("id", moi).limit(1000) : Promise.resolve({ data: [] }),
-  ]);
-  const lu = new Map((lectures ?? []).map((l) => [l.fil, l.lu_le]));
-  const infos = new Map<string, Pick<Fil, "dernier" | "le" | "nonLus">>();
-  for (const m of messages ?? []) {
-    if (!m.fil) continue;
-    const i = infos.get(m.fil) ?? { dernier: m.contenu, le: m.created_at, nonLus: 0 };
-    if (m.auteur_id !== moi && m.created_at > (lu.get(m.fil) ?? "")) i.nonLus++;
-    infos.set(m.fil, i);
-  }
-  const vide = { nonLus: 0 };
-  const fils: Fil[] = [
-    ...(prive && !admin ? [{ id: moi, titre: "La direction", detail: "Conversation privée", prive: true, ...(infos.get(moi) ?? vide) }] : []),
-    ...(profils ?? []).filter((p) => infos.has(p.id)).map((p) => ({ id: p.id, titre: nomDe(p), detail: "Conversation privée", prive: true, ...infos.get(p.id)! })),
-    ...(projets ?? []).map((p) => ({ id: p.id, titre: p.nom, detail: `Chantier ${p.reference}`, prive: false, ...(infos.get(p.id) ?? vide) })),
-  ];
-  return fils.sort((a, b) => (b.le ?? "").localeCompare(a.le ?? ""));
+  return lignes(await s.rpc("mes_conversations")).map((c) => ({ id: c.id, genre: c.genre, projet: c.projet_id, titre: c.titre, detail: c.detail, categorie: c.categorie as Fil["categorie"], dernier: c.dernier ?? undefined, le: c.le ?? undefined, nonLus: c.non_lus }));
+});
+/** Chantiers visibles dans les documents, y compris pour la secrétaire et l'équipe : nom et référence seulement. */
+export async function optionsDossiers() {
+  const s = await supabaseServeur();
+  return versOptions(lignes(await s.rpc("dossiers_chantiers")), (p) => `${p.nom} (${p.reference})`);
 }
 
 /** Lignes d'une requête. Une erreur de la base affiche la page d'erreur au lieu d'une liste vide trompeuse. */

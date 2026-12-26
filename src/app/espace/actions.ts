@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { FunctionsHttpError } from "@supabase/supabase-js";
 import { z } from "zod";
 import { supabaseServeur } from "@/lib/supabase/serveur";
 import { exiger, maFiche } from "@/lib/session";
@@ -13,17 +14,18 @@ const uuid = z.uuid();
 
 // Ressource du formulaire vers table de la base, avec la clé utilisée.
 const TABLES: Partial<Record<NomRessource, Table>> = { comptes: "profils", suivi: "projets", demande_projet: "projets",
-  correction_depense: "depenses", correction_paiement: "paiements", correction_paie: "paies", compte_employe: "employes" };
-const MODIFIABLES_SEULEMENT: NomRessource[] = ["profils", "comptes", "parametres", "suivi", "documents", "correction_depense", "correction_paiement", "correction_paie", "compte_employe"];
+  correction_depense: "depenses", correction_paiement: "paiements", correction_paie: "paies", compte_employe: "employes",
+  fiche_stock: "stock", fin_intervention: "interventions_machine" };
+const MODIFIABLES_SEULEMENT: NomRessource[] = ["profils", "comptes", "parametres", "suivi", "documents", "correction_depense", "correction_paiement", "correction_paie", "compte_employe", "fiche_stock", "fin_intervention"];
 // Ni paiement, ni paie, ni dépense : une transaction s'annule, elle ne s'efface pas.
-const SUPPRIMABLES: Table[] = ["realisations", "biens", "clients", "contrats_gestion", "baux", "ventes", "taches", "projets", "jalons", "materiaux", "stock",
+const SUPPRIMABLES: Table[] = ["realisations", "biens", "clients", "contrats_gestion", "baux", "ventes", "taches", "projets", "jalons", "materiaux", "stock", "interventions_machine",
   "rapports", "documents", "machines", "employes", "affectations", "factures", "lignes_facture", "messages", "annonces", "contacts", "demandes_immo", "invitations", "notifications"];
 
 /** Crée ou modifie une ligne. Les droits sont ceux de la personne connectée, contrôlés par la base. */
 export async function enregistrer(ressource: NomRessource, id: string | null, donnees: FormData): Promise<Resultat> {
   const profil = await exiger();
   const schema = Object.hasOwn(RESSOURCES, ressource) ? RESSOURCES[ressource] : null;
-  if (!schema || ressource === "contact" || ressource === "annulation") return { ok: false, message: "Formulaire inconnu." };
+  if (!schema || ["contact", "annulation", "transfert", "invitations"].includes(ressource)) return { ok: false, message: "Formulaire inconnu." };
   if (id !== null && id !== "true" && !uuid.safeParse(id).success) return { ok: false, message: "Élément inconnu." };
   if (id === null && MODIFIABLES_SEULEMENT.includes(ressource)) return { ok: false, message: "Création impossible." };
 
@@ -33,7 +35,6 @@ export async function enregistrer(ressource: NomRessource, id: string | null, do
   if (ressource === "profils") id = profil.id;
   if (ressource === "demande_projet") Object.assign(valeurs, { client_id: (await maFiche())?.id, statut: "NOUVELLE_DEMANDE" });
   if (ressource === "demandes_immo") valeurs.utilisateur_id = profil.id;
-  if (ressource === "invitations") valeurs.cree_par = profil.id;
 
   const s = await supabaseServeur();
   const table = TABLES[ressource] ?? (ressource as Table);
@@ -116,6 +117,43 @@ export async function annulerTransaction(table: string, id: string, donnees: For
   if (!data.length) return { ok: false, message: "Vous n'avez pas le droit de faire cette action." };
   revalidatePath("/espace", "layout");
   return { ok: true, message: "Transaction annulée. Elle reste visible dans l'historique." };
+}
+
+/** Termine la mission actuelle et en ouvre une autre. La base prévient l'ouvrier et le personnel. */
+export async function transferer(affectation: string, donnees: FormData): Promise<Resultat> {
+  await exiger();
+  const v = RESSOURCES.transfert.safeParse(Object.fromEntries(donnees));
+  if (!v.success) return { ok: false, message: "Corrigez les champs signalés.", erreurs: erreursParChamp(v.error) };
+  if (!uuid.safeParse(affectation).success) return { ok: false, message: "Élément inconnu." };
+  const s = await supabaseServeur(), x = v.data as { projet_id: string; fonction: string; date_debut: string; date_fin: string | null };
+  const { error } = await s.rpc("transferer_ouvrier", { affectation, vers: x.projet_id, le: x.date_debut, fonction_: x.fonction, fin: x.date_fin ?? undefined });
+  if (error) return { ok: false, message: traduire(error) };
+  revalidatePath("/espace", "layout");
+  return { ok: true, message: "Transfert enregistré. La personne et l'équipe sont prévenues." };
+}
+
+/** Crée un compte. Renvoie un lien d'activation à usage unique, que l'administrateur transmet lui-même. */
+export async function creerCompte(donnees: FormData): Promise<Resultat & { jeton?: string }> {
+  await exiger("ADMIN");
+  const v = RESSOURCES.invitations.safeParse(Object.fromEntries(donnees));
+  if (!v.success) return { ok: false, message: "Corrigez les champs signalés.", erreurs: erreursParChamp(v.error) };
+  const s = await supabaseServeur();
+  const { data, error } = await s.functions.invoke("creer-compte", { body: v.data });
+  if (error) {
+    const corps = error instanceof FunctionsHttpError ? ((await error.context.json().catch(() => null)) as { erreur?: string } | null) : null;
+    return { ok: false, message: corps?.erreur ?? "Création impossible pour le moment. Réessayez." };
+  }
+  revalidatePath("/espace/comptes");
+  return { ok: true, message: "Compte créé.", jeton: (data as { jeton: string }).jeton };
+}
+export async function activerCompte(id: string, actif: boolean): Promise<Resultat> {
+  await exiger("ADMIN");
+  if (!uuid.safeParse(id).success) return { ok: false, message: "Élément inconnu." };
+  const s = await supabaseServeur(), { data, error } = await s.from("profils").update({ actif }).eq("id", id).select("id");
+  if (error) return { ok: false, message: traduire(error) };
+  if (!data.length) return { ok: false, message: "Vous n'avez pas le droit de faire cette action." };
+  revalidatePath("/espace", "layout");
+  return { ok: true, message: actif ? "Compte réactivé." : "Compte désactivé. Cette personne n'a plus accès à rien." };
 }
 
 export async function repondreDevis(id: string, donnees: FormData): Promise<Resultat> {

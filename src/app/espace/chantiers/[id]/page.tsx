@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import * as C from "@/components/espace/champs";
 import { DeposerDocument, ListeDocuments } from "@/components/espace/documents";
-import { Lien, ListeTaches } from "@/components/espace/morceaux";
+import { BoutonTransferer } from "@/components/espace/comptes";
+import { Itineraire, Lien, ListeTaches } from "@/components/espace/morceaux";
 import { PhotosPrivees } from "@/components/espace/photos-privees";
 import { Bloc, Chiffre, EnTetePage, Fiche, Jauge, LienBouton, Onglets, Statut, Tableau, Vide } from "@/components/ui/base";
 import { CarteLieux } from "@/components/ui/carte-lieux";
 import { BoutonAnnulerTransaction, BoutonFormulaire, BoutonSupprimer, ChoixStatut } from "@/components/ui/formulaire";
-import { choix, lignes, nomDe, optionsChefs, optionsClients, optionsEmployes, type Recherche } from "@/lib/donnees";
-import { fcfa, formaterDate, formaterNombre } from "@/lib/format";
+import { choix, lignes, nomDe, optionsChefs, optionsClients, optionsEmployes, optionsProjets, type Recherche } from "@/lib/donnees";
+import { aujourdhui, fcfa, formaterDate, formaterNombre } from "@/lib/format";
 import * as L from "@/lib/libelles";
 import { avoir } from "@/lib/session";
 import { supabaseServeur } from "@/lib/supabase/serveur";
@@ -19,7 +20,7 @@ export default async function Chantier({ params, searchParams }: Recherche & { p
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { data: p } = await s.from("projets").select("*, clients(id, prenom, nom, telephone, email), profils(prenom, nom, telephone)").eq("id", id).maybeSingle();
   if (!p) notFound();
-  const gere = d.encadreBtp, rubriques: [string, string][] = [["suivi", "Suivi"], ["budget", "Dépenses"], ["materiaux", "Matériaux"], ["rapports", "Rapports"], ["documents", "Documents"], ...(gere ? [["equipe", "Équipe et tâches"] as [string, string]] : [])];
+  const gere = d.encadreBtp, rubriques: [string, string][] = [["suivi", "Suivi"], ["budget", "Dépenses"], ["materiaux", "Matériaux"], ["rapports", "Rapports"], ["photos", "Photos"], ["documents", "Documents"], ...(gere ? [["equipe", "Équipe, tâches et machines"] as [string, string]] : [])];
   const onglet = choix((await searchParams).onglet, rubriques.map((x) => x[0]));
   const restant = Number(p.budget_total) - Number(p.budget_depense);
   const fixe = { projet_id: id };
@@ -29,7 +30,9 @@ export default async function Chantier({ params, searchParams }: Recherche & { p
         action={<>
           {d.btp ? <BoutonFormulaire ressource="projets" id={id} valeurs={p} champs={C.champsProjet(await optionsClients(), await optionsChefs())} titre="Modifier le chantier">Modifier</BoutonFormulaire> : null}
           {gere && <BoutonFormulaire variante="secondaire" ressource="suivi" id={id} valeurs={p} champs={C.champsSuivi} titre="Avancement du chantier">Avancement</BoutonFormulaire>}
-          <LienBouton variante="secondaire" href={`/espace/messages?fil=${id}`}>Messages</LienBouton>
+          {gere && <LienBouton variante="secondaire" href={`/espace/messages?chantier=${id}`}>Groupe de l&apos;équipe</LienBouton>}
+          {(d.client || p.client_id) && <LienBouton variante="secondaire" href={`/espace/messages?chantier=${id}&avec=client`}>{d.client ? "Écrire à l'équipe" : "Écrire au client"}</LienBouton>}
+          {gere && <Itineraire petit={false} latitude={p.latitude} longitude={p.longitude} lieu={p.localisation} nom={p.nom} />}
           <LienBouton variante="secondaire" href={`/api/chantiers/${id}/zip`} prefetch={false}>Télécharger le dossier (ZIP)</LienBouton>
           {d.admin && <BoutonSupprimer table="projets" id={id} nom={p.nom} vers="/espace/chantiers" consequence="Le chantier, ses étapes, ses rapports et ses documents seront effacés. Un chantier avec des factures, des paiements ou des paies ne peut pas être supprimé : passez-le plutôt en « Annulé »." />}
         </>} />
@@ -64,13 +67,17 @@ export default async function Chantier({ params, searchParams }: Recherche & { p
           {rapports.length ? <ul className="divide-y divide-trait">{rapports.map((x) => <li key={x.id} className="p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="text-lg">Visite du {formaterDate(x.date_visite)}</h3><p className="text-ardoise-fonce">{x.auteur_nom}</p></div><div className="flex flex-wrap gap-2"><LienBouton petit variante="secondaire" href={`/api/rapports/${x.id}/pdf`} prefetch={false}>PDF</LienBouton>{gere && <><BoutonFormulaire petit variante="secondaire" ressource="rapports" id={x.id} fixes={fixe} champs={C.champsRapport(id)} valeurs={x} titre="Modifier le rapport">Modifier</BoutonFormulaire><BoutonSupprimer table="rapports" id={x.id} nom={`rapport du ${formaterDate(x.date_visite)}`} /></>}</div></div><p className="mt-3 max-w-prose whitespace-pre-line">{x.contenu}</p>{x.photos.length > 0 && <PhotosPrivees chemins={x.photos} titre={`Visite du ${formaterDate(x.date_visite)}`} />}</li>)}</ul> : <Vide>Aucun rapport de visite pour le moment.</Vide>}
         </Bloc>;
       })()}
-      {onglet === "documents" && <Bloc titre="Documents" action={<DeposerDocument dossiers={[{ valeur: `projet:${id}`, libelle: p.nom }]} gere={gere} />}><ListeDocuments documents={lignes(await s.from("documents").select("*").eq("projet_id", id).order("created_at", { ascending: false }).limit(300))} gere={gere} moi={profil.id} /></Bloc>}
+      {onglet === "photos" && await (async () => {
+        const avec = lignes(await s.from("rapports").select("id, date_visite, photos").eq("projet_id", id).not("photos", "eq", "{}").order("date_visite", { ascending: false }).limit(20));
+        return <Bloc titre="Photos du chantier">{avec.length ? <div className="space-y-6 p-5">{avec.map((x) => <section key={x.id}><h3 className="text-lg">Visite du {formaterDate(x.date_visite)}</h3><PhotosPrivees chemins={x.photos} titre={`Visite du ${formaterDate(x.date_visite)}`} /></section>)}</div> : <Vide>Aucune photo pour le moment. Les photos s&apos;ajoutent avec un rapport de visite.</Vide>}</Bloc>;
+      })()}
+      {onglet === "documents" && <Bloc titre="Documents" action={<DeposerDocument dossiers={[{ valeur: `projet:${id}`, libelle: p.nom }]} gere={gere} />}><ListeDocuments documents={lignes(await s.from("documents").select("*").eq("projet_id", id).eq("derniere", true).order("created_at", { ascending: false }).limit(300))} gere={gere} moi={profil.id} /></Bloc>}
       {onglet === "equipe" && gere && await (async () => {
-        const [affectations, taches, machines, employes] = await Promise.all([s.from("affectations").select("*, employes(id, prenom, nom, specialite)").eq("projet_id", id).order("date_debut", { ascending: false }), s.from("taches").select("*, employes(prenom, nom)").eq("projet_id", id).order("statut").order("echeance", { nullsFirst: false }), s.from("machines").select("*").eq("projet_id", id), optionsEmployes()]);
+        const [affectations, taches, machines, employes, projets] = await Promise.all([s.from("affectations").select("*, employes(id, prenom, nom, specialite)").eq("projet_id", id).order("date_debut", { ascending: false }), s.from("taches").select("*, employes(prenom, nom)").eq("projet_id", id).order("statut").order("echeance", { nullsFirst: false }), s.from("machines").select("*").eq("projet_id", id), optionsEmployes(), d.btp ? optionsProjets() : []]), jour = aujourdhui();
         const listeTaches = lignes(taches), champsT = C.champsTache([{ valeur: id, libelle: p.nom }], employes, [{ valeur: "BTP", libelle: "BTP" }]);
         return <div className="space-y-6">
           <Bloc titre="Ouvriers affectés" action={d.btp && <BoutonFormulaire petit ressource="affectations" fixes={fixe} champs={C.champsAffectation(employes, null)} titre="Affecter une personne">Affecter une personne</BoutonFormulaire>}><Tableau legende="Ouvriers affectés" lignes={lignes(affectations)} vide="Personne n'est affecté à ce chantier." colonnes={[{ titre: "Personne", cellule: (a) => <Lien href={`/espace/equipes/${a.employe_id}`}>{nomDe(a.employes)}</Lien> }, { titre: "Métier", cellule: (a) => a.employes?.specialite }, { titre: "Fonction", cellule: (a) => a.fonction }, { titre: "Période", cellule: (a) => `${formaterDate(a.date_debut)} à ${formaterDate(a.date_fin, "sans date de fin")}` }]}
-            actions={d.btp ? (a) => <><BoutonFormulaire petit variante="secondaire" ressource="affectations" id={a.id} fixes={{ ...fixe, employe_id: a.employe_id }} champs={C.champsAffectation(null, null)} valeurs={a} titre="Modifier l'affectation">Modifier</BoutonFormulaire></> : undefined} /></Bloc>
+            actions={d.btp ? (a) => <>{(!a.date_fin || a.date_fin >= jour) && <BoutonTransferer affectation={a.id} nom={nomDe(a.employes)} fonction={a.fonction} projets={projets.filter((x) => x.valeur !== id)} />}<BoutonFormulaire petit variante="secondaire" ressource="affectations" id={a.id} fixes={{ ...fixe, employe_id: a.employe_id }} champs={C.champsAffectation(null, null)} valeurs={a} titre="Modifier l'affectation">Modifier</BoutonFormulaire></> : undefined} /></Bloc>
           <Bloc titre="Tâches" action={<BoutonFormulaire petit ressource="taches" champs={champsT} valeurs={{ projet_id: id }} titre="Nouvelle tâche">Ajouter une tâche</BoutonFormulaire>}><ListeTaches taches={listeTaches} vide="Aucune tâche sur ce chantier." actions={(t) => <><BoutonFormulaire petit variante="secondaire" ressource="taches" id={t} champs={champsT} valeurs={listeTaches.find((x) => x.id === t)} titre="Modifier la tâche">Modifier</BoutonFormulaire><BoutonSupprimer table="taches" id={t} nom="la tâche" /></>} /></Bloc>
           <Bloc titre="Machines sur place"><Tableau legende="Machines" lignes={lignes(machines)} vide="Aucune machine sur ce chantier." colonnes={[{ titre: "Machine", cellule: (m) => m.type }, { titre: "Immatriculation", cellule: (m) => m.immatriculation || "Non renseignée" }, { titre: "État", cellule: (m) => <Statut code={m.etat} libelles={L.ETATS_MACHINE} /> }]} /></Bloc>
         </div>;

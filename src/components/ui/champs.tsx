@@ -54,12 +54,13 @@ export function Champs({ champs, valeurs = {}, erreurs = {} }: { champs: Champ[]
                   : c.type === "cases" ? <Cases c={c} id={id} defaut={Array.isArray(v) ? (v as string[]) : []} />
                   : c.type === "photos" ? <ChampPhotos nom={c.nom} espace={c.espace!} dossier={c.dossier!} valeur={(v as string[]) ?? []} labelId={`${id}-l`} />
                   : c.type === "position" ? <ChampPosition latitude={valeurs.latitude as number | null} longitude={valeurs.longitude as number | null} />
-                  : <input {...attributs} className="champ" maxLength={c.max} autoComplete={c.auto ?? "off"}
+                  : <input {...attributs} list={c.suggestions && `${id}-s`} className="champ" maxLength={c.max} autoComplete={c.auto ?? "off"}
                       type={{ date: "date", mois: "month", email: "email", tel: "tel" }[c.type as string] ?? "text"}
                       inputMode={c.type === "montant" || c.type === "nombre" ? "decimal" : undefined}
                       defaultValue={c.type === "mois" ? enTexte(v).slice(0, 7) : enTexte(v)} />}
               </>
             )}
+            {c.suggestions && <datalist id={`${id}-s`}>{c.suggestions.map((x) => <option key={x} value={x} />)}</datalist>}
             {c.aide && <p id={`${id}-a`} className="mt-1 text-sm text-ardoise-fonce">{c.aide}</p>}
             {erreur && <p id={`${id}-e`} className="mt-1 font-medium text-danger">{erreur}</p>}
           </div>

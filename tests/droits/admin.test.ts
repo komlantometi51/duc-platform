@@ -156,6 +156,15 @@ describe("secrétaire", () => {
     expect((await secretaire.c.from("paiements").select("id").eq("id", id)).data).toHaveLength(1);
     expect((await secretaire.c.from("paiements").update({ montant: 1, motif: "Je corrige" }).eq("id", id).select("id")).data).toEqual([]);
   });
+  it("classe les documents sans pouvoir effacer ceux des autres, ni la fiche ni le fichier", async () => {
+    const chemin = `${chantier}/${crypto.randomUUID()}.pdf`;
+    await chef.c.storage.from("documents").upload(chemin, PDF, { contentType: "application/pdf" });
+    const id = await creer(chef, "documents", { projet_id: chantier, nom: "marche.pdf", chemin, mime: "application/pdf" });
+    expect((await secretaire.c.from("documents").update({ lecteurs: ["CLIENT"] }).eq("id", id).select("id")).data).toHaveLength(1);
+    expect((await secretaire.c.from("documents").delete().eq("id", id).select("id")).data).toEqual([]);
+    await secretaire.c.storage.from("documents").remove([chemin]);
+    expect((await s.storage.from("documents").download(chemin)).error).toBeNull();
+  });
   it("ne touche ni aux comptes, ni aux rôles, ni aux budgets", async () => {
     await secretaire.c.from("profils").update({ role: "ADMIN" }).eq("id", secretaire.id);
     await secretaire.c.from("profils").update({ role: "ADMIN" }).eq("id", client.id);

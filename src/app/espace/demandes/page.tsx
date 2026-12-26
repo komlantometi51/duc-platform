@@ -22,7 +22,7 @@ export default async function Demandes({ searchParams }: Recherche) {
         <li key={x.id} className="p-5"><div className="flex flex-wrap items-start justify-between gap-3"><h2 className="text-lg">{x.titre}</h2><Statut code={x.statut} libelles={STATUTS_DEMANDE} /></div>
           <p className="text-ardoise-fonce">{x.qui}, {formaterHeure(x.created_at)}</p><p className="mt-2 max-w-prose whitespace-pre-line">{x.message}</p>
           <p className="mt-3 flex flex-wrap gap-x-5">{x.email && <a className="underline underline-offset-4" href={`mailto:${x.email}`}>{x.email}</a>}{x.telephone && <a className="underline underline-offset-4" href={`tel:${x.telephone.replace(/\s/g, "")}`}>{x.telephone}</a>}</p>
-          <div className="mt-3 flex flex-wrap gap-2">{x.statut === "NOUVELLE" ? <BoutonStatut table={table} id={x.id} statut="TRAITEE">Marquer comme traitée</BoutonStatut> : <BoutonStatut table={table} id={x.id} statut="NOUVELLE">Rouvrir</BoutonStatut>}{d.admin && x.compte && <LienBouton petit variante="secondaire" href={`/espace/messages?fil=${x.compte}`}>Répondre</LienBouton>}<BoutonSupprimer table={table} id={x.id} nom={x.titre} /></div></li>))}</ul> : <Vide>Aucune demande pour le moment.</Vide>}</Bloc>
+          <div className="mt-3 flex flex-wrap gap-2">{x.statut === "NOUVELLE" ? <BoutonStatut table={table} id={x.id} statut="TRAITEE">Marquer comme traitée</BoutonStatut> : <BoutonStatut table={table} id={x.id} statut="NOUVELLE">Rouvrir</BoutonStatut>}{x.compte && <LienBouton petit variante="secondaire" prefetch={false} href={`/espace/messages?avec=${x.compte}`}>Répondre</LienBouton>}<BoutonSupprimer table={table} id={x.id} nom={x.titre} /></div></li>))}</ul> : <Vide>Aucune demande pour le moment.</Vide>}</Bloc>
     </>
   );
 }

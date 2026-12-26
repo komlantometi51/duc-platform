@@ -1,4 +1,4 @@
-export const ROLES = { ADMIN: "Administrateur", CHEF_DEPARTEMENT: "Chef de département", CHEF_CHANTIER: "Chef de chantier", EMPLOYE: "Employé", CLIENT: "Client" } as const;
+export const ROLES = { ADMIN: "Administrateur", CHEF_DEPARTEMENT: "Chef de département", CHEF_CHANTIER: "Chef de chantier", SECRETAIRE: "Secrétaire", EMPLOYE: "Employé", CLIENT: "Client" } as const;
 export const DEPARTEMENTS = { BTP: "BTP", IMMOBILIER: "Immobilier" } as const;
 export const TYPES_CLIENT = { MAITRE_OUVRAGE: "Maître d'ouvrage", PROPRIETAIRE: "Propriétaire", LOCATAIRE: "Locataire", ACHETEUR: "Acheteur" } as const;
 export const SOLVABILITES = { NON_EVALUEE: "Non évaluée", BONNE: "Bonne", MOYENNE: "Moyenne", FAIBLE: "Faible" } as const;
@@ -14,15 +14,22 @@ export const STATUTS_PROJET = { NOUVELLE_DEMANDE: "Nouvelle demande", EN_ETUDE: 
 export const STATUTS_JALON = { A_VENIR: "À venir", EN_COURS: "En cours", TERMINE: "Terminé" } as const;
 export const STATUTS_MATERIAU = { COMMANDE: "Commandé", RECU: "Reçu", MANQUANT: "Manquant" } as const;
 export const STATUTS_DOCUMENT = { EN_ATTENTE: "À valider", APPROUVE: "Approuvé", REJETE: "Rejeté" } as const;
-export const TYPES_DOCUMENT = { PLAN: "Plan", CONTRAT: "Contrat", BAIL: "Bail", DEVIS: "Devis", FACTURE: "Facture", COMPTE_RENDU: "Compte-rendu", RECU: "Reçu", PIECE_IDENTITE: "Pièce d'identité", PHOTO: "Photo", AUTRE: "Autre" } as const;
+export const TYPES_DOCUMENT = { PLAN: "Plan", ARCHITECTURE: "Architecture", CONTRAT: "Contrat", BAIL: "Bail", DEVIS: "Devis", FACTURE: "Facture", COMPTE_RENDU: "Rapport", RECU: "Reçu", PIECE_IDENTITE: "Pièce d'identité", PHOTO: "Photo", AUTRE: "Autre" } as const;
 export const TYPES_FACTURE = { DEVIS: "Devis", FACTURE: "Facture" } as const;
 export const STATUTS_FACTURE = { BROUILLON: "Brouillon", EN_ATTENTE: "En attente", ACCEPTE: "Accepté", REFUSE: "Refusé", PAYE: "Payée", ANNULE: "Annulé" } as const;
 export const MODES_PAIEMENT = { VIREMENT: "Virement", ESPECES: "Espèces", MOBILE_MONEY: "Mobile money", CHEQUE: "Chèque" } as const;
 export const ETATS_MACHINE = { FONCTIONNEL: "Fonctionnel", EN_PANNE: "En panne", MAINTENANCE: "En maintenance" } as const;
 export const DISPONIBILITES = { DISPONIBLE: "Disponible", EN_MISSION: "En mission", CONGE: "En congé" } as const;
 export const STATUTS_DEMANDE = { NOUVELLE: "Nouvelle", TRAITEE: "Traitée" } as const;
-export const AUDIENCES = { TOUS: "Tout le monde", CLIENTS: "Clients", PERSONNEL: "Personnel" } as const;
+export const AUDIENCES = { TOUS: "Tout le monde", PERSONNEL: "Personnel", CLIENTS: "Clients" } as const;
 export const STATUTS_CONTRAT = { ACTIF: "Actif", RESILIE: "Résilié" } as const;
+
+export const LECTEURS = { CLIENT: "Client", EQUIPE: "Équipe du chantier", PROPRIETAIRE: "Propriétaire", LOCATAIRE: "Locataire ou acheteur" } as const;
+export const SENS_MOUVEMENT = { ENTREE: "Entrée", SORTIE: "Sortie", INVENTAIRE: "Inventaire" } as const;
+export const GENRES_INTERVENTION = { PANNE: "Panne", ENTRETIEN: "Entretien" } as const;
+export const METIERS = ["Maçon", "Menuisier", "Électricien", "Plombier", "Manœuvre", "Ferrailleur", "Coffreur", "Carreleur", "Peintre", "Soudeur", "Étanchéiste", "Conducteur d'engins", "Topographe", "Gardien"];
+/** Rubriques de la messagerie, dans l'ordre d'affichage. */
+export const RUBRIQUES = { EQUIPES: "Équipes de chantier", OUVRIERS: "Ouvriers", CLIENTS: "Propriétaires et clients", LOCATAIRES: "Locataires", RESPONSABLES: "Secrétariat et responsables" } as const;
 
 export type Ton = "neutre" | "or" | "succes" | "danger" | "info";
 export const TONS: Record<string, Ton> = {
@@ -31,6 +38,7 @@ export const TONS: Record<string, Ton> = {
   BROUILLON: "neutre", ACCEPTE: "succes", REFUSE: "danger", PAYE: "succes", FONCTIONNEL: "succes", EN_PANNE: "danger", MAINTENANCE: "or",
   DISPONIBLE: "succes", RESERVE: "or", LOUE: "info", VENDU: "neutre", EN_MISSION: "info", CONGE: "neutre", NOUVELLE: "or", TRAITEE: "succes", ACTIF: "succes",
   RESILIE: "neutre", BONNE: "succes", MOYENNE: "or", FAIBLE: "danger", NON_EVALUEE: "neutre", CONCLUE: "succes", ANNULEE: "neutre", VALIDE: "succes",
+  ENTREE: "succes", SORTIE: "info", INVENTAIRE: "neutre", PANNE: "danger", ENTRETIEN: "or",
   A_FAIRE: "or", TERMINEE: "succes", BASSE: "neutre", NORMALE: "info", HAUTE: "danger",
 };
 export const options = (o: Record<string, string>) => Object.entries(o).map(([valeur, libelle]) => ({ valeur, libelle }));

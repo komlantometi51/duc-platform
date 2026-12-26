@@ -1,5 +1,6 @@
 import JSZip from "jszip";
 import { absent, acces, type Ctx } from "@/lib/api";
+import { csv } from "@/lib/csv";
 import { nomDe } from "@/lib/donnees";
 import { nomFichier } from "@/lib/format";
 import * as L from "@/lib/libelles";
@@ -8,9 +9,6 @@ import { lireParametres } from "@/lib/supabase/public";
 
 export const maxDuration = 120;
 const MAX = 150 * 1024 * 1024;
-/** Évite qu'une cellule commençant par = + - @ soit exécutée comme une formule par Excel. */
-const cellule = (v: unknown) => { const t = String(v ?? ""); return `"${(/^[=+\-@\t]/.test(t) && !/^-?\d+([.,]\d+)?$/.test(t) ? `'${t}` : t).replace(/"/g, '""')}"`; };
-const csv = (titres: string[], lignes: unknown[][]) => `\ufeff${[titres, ...lignes].map((l) => l.map(cellule).join(";")).join("\r\n")}`;
 
 export async function GET(_: Request, { params }: Ctx) {
   const { id } = await params, a = await acces(id);

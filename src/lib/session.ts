@@ -30,7 +30,7 @@ export function droits(p: Pick<Profil, "role" | "departement">) {
   const admin = p.role === "ADMIN";
   const btp = admin || (p.role === "CHEF_DEPARTEMENT" && p.departement === "BTP");
   const immo = admin || (p.role === "CHEF_DEPARTEMENT" && p.departement === "IMMOBILIER");
-  return { admin, btp, immo, chef: p.role === "CHEF_CHANTIER", encadreBtp: btp || p.role === "CHEF_CHANTIER", employe: p.role === "EMPLOYE", client: p.role === "CLIENT", personnel: p.role !== "CLIENT" };
+  return { admin, btp, immo, chef: p.role === "CHEF_CHANTIER", encadreBtp: btp || p.role === "CHEF_CHANTIER", employe: p.role === "EMPLOYE", secretaire: p.role === "SECRETAIRE", client: p.role === "CLIENT", personnel: p.role !== "CLIENT" };
 }
 export type Droits = ReturnType<typeof droits>;
 /** Pour les pages réservées : `avoir("immo")` accepte l'administrateur et le chef du département immobilier. */

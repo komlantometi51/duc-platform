@@ -48,7 +48,8 @@ test("affectation : annonce visible par l'ouvrier, jamais par un client", async 
   await page.getByRole("button", { name: "Affecter", exact: true }).click();
   await boite(page).getByLabel("Personne").selectOption({ label: "Yao Test, Maçon" }).catch(async () => { await boite(page).getByLabel("Personne").selectOption({ index: 1 }); });
   await boite(page).getByLabel("Chantier", { exact: true }).selectOption(donnees().chantier); await boite(page).getByLabel("Fonction sur le chantier").fill(fonction);
-  await enregistre(page, "Affecter et annoncer");
+  await boite(page).getByRole("button", { name: "Affecter et annoncer" }).click(); await expect(boite(page).getByText(/Conflit : Yao Test est déjà sur le chantier/)).toBeVisible();
+  await boite(page).getByLabel("Affecter malgré le conflit").check(); await enregistre(page, "Affecter et annoncer");
   for (const [qui, n] of [["ouvrier", 1], ["client", 0]] as const) {
     const c = await browser.newContext(), p = await c.newPage();
     await connecter(p, qui, "/espace/annonces"); await expect(p.getByRole("heading", { level: 1 })).toBeVisible(); await expect(p.getByText(fonction)).toHaveCount(n); await c.close();
@@ -108,7 +109,7 @@ test("messagerie : message privé reçu en direct par le client", async ({ page,
   const texte = unique("Votre acompte est bien reçu");
   await connecter(page, "admin", "/espace/messages");
   const c = await browser.newContext(), client = await c.newPage();
-  await connecter(client, "client", "/espace/messages"); await client.getByRole("link", { name: /La direction/ }).click();
+  await connecter(client, "client", "/espace/messages"); await client.getByRole("link", { name: /Afi Test/ }).click();
   await expect(client.getByRole("log")).toContainText("votre devis est disponible"); await client.waitForTimeout(1500);
   await page.getByRole("link", { name: /Claire Test/ }).first().click();
   await page.getByLabel("Votre message").fill(texte); await page.getByRole("button", { name: "Envoyer" }).click();
@@ -131,10 +132,20 @@ test("demande de projet et demande de visite arrivent à l'équipe", async ({ pa
   const c = await browser.newContext(), a = await c.newPage(); await connecter(a, "admin", "/espace/chantiers?onglet=demandes"); await expect(a.getByRole("link", { name: nom })).toBeVisible();
   await a.goto("/espace/demandes"); await expect(a.getByRole("heading", { name: "Maison familiale à Adidogomé" }).first()).toBeVisible(); await c.close();
 });
-test("l'administrateur prépare un accès et ne peut pas changer son propre rôle", async ({ page }) => {
+test("l'administrateur crée un compte, le désactive, et ne peut pas changer son propre rôle", async ({ page, browser }) => {
+  test.setTimeout(90000);
   await connecter(page, "admin", "/espace/comptes");
   await expect(fiche(page, donnees().admin).getByText("Votre compte")).toBeVisible(); await expect(fiche(page, donnees().admin).getByRole("button")).toHaveCount(0);
   const email = `${unique("chef").replace(" ", "-")}@test.local`;
-  await page.getByRole("button", { name: "Préparer un accès" }).click(); await boite(page).getByLabel("E-mail de la personne").fill(email); await boite(page).getByLabel("Rôle").selectOption("CHEF_DEPARTEMENT"); await boite(page).getByLabel("Département").selectOption("IMMOBILIER"); await enregistre(page, "Préparer l'accès");
+  await page.getByRole("button", { name: "Créer un compte" }).click(); await boite(page).getByLabel("E-mail de la personne").fill(email); await boite(page).getByLabel("Prénom").fill("Mawuli"); await boite(page).getByLabel("Nom", { exact: true }).fill("Essai"); await boite(page).getByLabel("Rôle").selectOption("CHEF_DEPARTEMENT"); await boite(page).getByLabel("Département").selectOption("IMMOBILIER");
+  await boite(page).getByRole("button", { name: "Créer le compte" }).click();
+  const lien = await boite(page).getByLabel("Lien d'activation").inputValue(); expect(lien).toContain("/activer#"); await boite(page).getByRole("button", { name: "Fermer" }).click();
   await expect(fiche(page, email).getByText("Chef de département, Immobilier")).toBeVisible();
+  // La personne ouvre le lien reçu et choisit elle-même son mot de passe.
+  const c = await browser.newContext(), p = await c.newPage(); await p.goto(lien); await p.getByRole("link", { name: "Choisir mon mot de passe" }).click(); await p.waitForURL(/nouveau-mot-de-passe/);
+  for (const x of await p.locator("input[type=password]").all()) await x.fill("Mon-choix-2026"); await p.getByRole("button", { name: /Enregistrer|Changer/ }).click(); await p.waitForURL(/\/espace/);
+  await expect(p.getByRole("link", { name: "Parc immobilier" })).toBeAttached();
+  await page.goto(`/espace/comptes?q=${email}`); await fiche(page, email).getByRole("button", { name: /Désactiver/ }).click(); await enregistre(page, "Désactiver le compte"); await expect(fiche(page, email).getByText("Désactivé")).toBeVisible();
+  await p.goto("/espace/biens"); await expect(p).toHaveURL(/compte-desactive/); await c.close();
+  await fiche(page, email).getByRole("button", { name: /Réactiver/ }).click(); await expect(fiche(page, email).getByText("Actif", { exact: true })).toBeVisible();
 });

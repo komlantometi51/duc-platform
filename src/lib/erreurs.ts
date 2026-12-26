@@ -4,9 +4,9 @@ export function traduire(e: ErreurBase): string {
   if (e.hint === "LIMITE") return e.message;
   switch (e.code) {
     case "42501": return /row-level security|permission denied/.test(e.message) ? "Vous n'avez pas le droit de faire cette action." : e.message;
-    case "23503": return "Impossible : cet élément est encore utilisé ailleurs (chantier, contrat ou facture).";
+    case "23503": return "Impossible : cet élément est encore utilisé ailleurs (chantier, contrat, document ou facture).";
     case "23P01": return "Ce bien a déjà un contrat ou un bail actif sur cette période. Terminez l'ancien avant d'en créer un autre.";
-    case "23505": return "Cet élément existe déjà.";
+    case "23505": return /interventions_une_ouverte/.test(e.message) ? "Cette machine a déjà une panne ou un entretien en cours. Terminez-le d'abord." : "Cet élément existe déjà.";
     case "23514": return /violates check constraint/.test(e.message) ? "Une valeur saisie n'est pas acceptée. Vérifiez les champs obligatoires." : e.message;
     case "P0001": return e.message;
     default: return "L'enregistrement a échoué. Vérifiez votre connexion et réessayez.";

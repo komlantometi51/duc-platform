@@ -563,6 +563,15 @@ begin
   return null;
 end $$;
 
+-- La secrétaire ne peut pas non plus effacer directement le fichier d'un autre dans le stockage.
+drop policy duc_supprimer on storage.objects;
+create policy duc_supprimer on storage.objects for delete to authenticated using (
+  (bucket_id = 'vitrine' and (select private.gere_immo()))
+  or (bucket_id = 'photos-chantier' and private.gere_projet(private.dossier_fichier(name)))
+  or (bucket_id = 'documents' and exists (select 1 from public.documents d where d.chemin = objects.name
+    and ((private.gere_dossier(d.dossier) and not (select private.est_secretaire()))
+      or (d.depose_par = (select auth.uid()) and (d.statut = 'EN_ATTENTE' or (select private.est_secretaire())))))));
+
 -- Journal, droits de table et d'exécution
 do $$ declare t text[]; begin
   foreach t slice 1 in array array[['mouvements_stock','Mouvement de stock'],['interventions_machine','Panne ou entretien']] loop
