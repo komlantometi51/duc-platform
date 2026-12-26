@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LienBouton } from "@/components/ui/base";
-import { lireParametres } from "@/lib/supabase/public";
+import { lireParametres, temoinVisible } from "@/lib/supabase/public";
 
 export const metadata: Metadata = { title: "Services", description: "Génie civil, bureau d'études, vente, location et gestion immobilière à Lomé.", alternates: { canonical: "/services" } };
 const SERVICES = [
@@ -19,7 +19,7 @@ export default async function Services() {
       <div className="mt-10 space-y-16">
         {SERVICES.map((s) => (
           <section key={s.id} id={s.id} className="grid scroll-mt-28 gap-6 border-t-4 border-nuit pt-6 lg:grid-cols-2 lg:gap-16">
-            <div><h2 className="text-3xl">{s.titre}</h2><p className="mt-3 max-w-prose text-lg text-ardoise-fonce">{s.texte}</p><div className="mt-6 flex flex-wrap gap-3"><LienBouton href={s.lien[0]} variante="secondaire">{s.lien[1]}</LienBouton>{s.visite && p.maison_temoin && <LienBouton href={s.visite[0]} variante="secondaire">{s.visite[1]}</LienBouton>}</div></div>
+            <div><h2 className="text-3xl">{s.titre}</h2><p className="mt-3 max-w-prose text-lg text-ardoise-fonce">{s.texte}</p><div className="mt-6 flex flex-wrap gap-3"><LienBouton href={s.lien[0]} variante="secondaire">{s.lien[1]}</LienBouton>{s.visite && temoinVisible(p) && <LienBouton href={s.visite[0]} variante="secondaire">{s.visite[1]}</LienBouton>}</div></div>
             <ul className="divide-y divide-trait self-start bg-white px-5">{s.points.map((p) => <li key={p} className="py-3.5 text-lg">{p}</li>)}</ul>
           </section>
         ))}

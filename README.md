@@ -1,9 +1,11 @@
 # DUC Ingénierie
 
-Plateforme de DUC Ingénierie (génie civil, bureau d'études, immobilier) à Lomé : site public, suivi de chantier, agence immobilière, finances, messagerie.
+Plateforme de DUC Ingénierie (génie civil, bureau d'études, immobilier) à Lomé : site public, suivi de chantier, agence immobilière, finances, messagerie, visite virtuelle en 3D. Trois espaces séparés : administrateur, équipe, client.
 
 - **Utiliser la plateforme** : [GUIDE.md](GUIDE.md)
 - **Fonctionnalités et droits de chaque rôle** : [PLAN.md](PLAN.md)
+- **Remettre le site au propriétaire** : [docs/TRANSFERT.md](docs/TRANSFERT.md)
+- **Modèles 3D et licences** : [public/3d/SOURCES.md](public/3d/SOURCES.md)
 - **État des anciens dépôts** : [AUDIT.md](AUDIT.md)
 
 ## Technique
@@ -22,7 +24,7 @@ npx supabase start            # base locale (Docker)
 npm run test:droits           # droits de chaque rôle
 npm run build && npm run test:e2e   # parcours complets : Chrome, Edge, téléphone, tablette
 ```
-Les tests n'utilisent que la base locale, jamais les vraies données.
+Les tests n'utilisent que la base locale, jamais les vraies données. Le dernier parcours, `remise`, efface et transfère cette base locale.
 
 ## Mise en ligne
 Chaque envoi sur `main` met le site à jour sur Vercel. Une modification de la base s'ajoute dans `supabase/migrations`, puis s'applique au projet Supabase.

@@ -4,7 +4,7 @@ import { CarteBien, lieuBien, prixBien } from "@/components/public/carte-bien";
 import { Bouton, LienBouton, Vide } from "@/components/ui/base";
 import { CarteLieux } from "@/components/ui/carte-lieux";
 import { MODES, TYPES_BIEN } from "@/lib/libelles";
-import { COLONNES_BIEN, lireParametres, supabasePublic } from "@/lib/supabase/public";
+import { COLONNES_BIEN, lireParametres, supabasePublic, temoinVisible } from "@/lib/supabase/public";
 
 export const metadata: Metadata = { title: "Immobilier", description: "Maisons, appartements, terrains et locaux à vendre ou à louer à Lomé et au Togo.", alternates: { canonical: "/immobilier" } };
 const PAR_PAGE = 12;
@@ -23,7 +23,7 @@ export default async function Immobilier({ searchParams }: { searchParams: Promi
   if (lieu) q = q.or(`ville.ilike.*${lieu}*,zone.ilike.*${lieu}*`);
   if (max) q = mode ? q.lte(mode === "LOCATION" ? "loyer_mensuel" : "prix_vente", max) : q.or(`and(mode.eq.LOCATION,loyer_mensuel.lte.${max}),and(mode.eq.VENTE,prix_vente.lte.${max})`);
   const { data, count } = await (carte ? q.not("latitude", "is", null).not("longitude", "is", null).limit(300) : q.range((page - 1) * PAR_PAGE, page * PAR_PAGE - 1));
-  const biens = data ?? [], temoin = (await lireParametres()).maison_temoin, pages = Math.ceil((count ?? 0) / PAR_PAGE);
+  const biens = data ?? [], temoin = temoinVisible(await lireParametres()), pages = Math.ceil((count ?? 0) / PAR_PAGE);
   const adresse = (m: Partial<Recherche>) => `/immobilier?${new URLSearchParams(Object.entries({ ...r, ...m }).filter(([, v]) => v) as [string, string][])}`;
   const filtre = mode || type || lieu || max;
   return (

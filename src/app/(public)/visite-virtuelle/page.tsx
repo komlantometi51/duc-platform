@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { VisiteMaison } from "@/components/visite/visite-maison";
-import { lireParametres } from "@/lib/supabase/public";
+import { lireParametres, temoinVisible } from "@/lib/supabase/public";
 
 export const metadata: Metadata = { title: "Visite virtuelle d'une maison témoin", description: "Promenez-vous dans une maison témoin en 3D : salon, chambre, cuisine et douche. Changez les murs, les sols et les meubles, puis demandez un devis ou une visite.", alternates: { canonical: "/visite-virtuelle" } };
 export default async function Page({ searchParams }: { searchParams: Promise<{ pour?: string; choix?: string }> }) {
-  const [{ pour, choix }, p] = await Promise.all([searchParams, lireParametres()]); if (!p.maison_temoin) notFound();
+  const [{ pour, choix }, p] = await Promise.all([searchParams, lireParametres()]); if (!temoinVisible(p)) notFound();
   const but = pour === "location" ? "location" : "construction";
   return (
     <>
