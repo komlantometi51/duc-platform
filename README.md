@@ -7,7 +7,7 @@ Plateforme de DUC Ingénierie (génie civil, bureau d'études, immobilier) à Lo
 - **État des anciens dépôts** : [AUDIT.md](AUDIT.md)
 
 ## Technique
-Next.js 16, TypeScript, Tailwind CSS 4, Supabase (base, comptes, fichiers, temps réel, fonction Edge), Vercel.
+Next.js 16, TypeScript, Tailwind CSS 4, Supabase (base, comptes, fichiers, temps réel, fonctions Edge), Vercel.
 
 ```bash
 npm install

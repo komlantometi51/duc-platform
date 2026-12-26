@@ -32,7 +32,7 @@ export default async function Messages({ searchParams }: Recherche) {
     <>
       <EnTetePage titre="Messagerie" />
       <div className="grid border border-trait bg-white lg:h-[calc(100dvh-10rem)] lg:min-h-[30rem] lg:grid-cols-[21rem_1fr]">
-        <div className={`min-w-0 overflow-y-auto border-trait lg:border-r ${fil ? "max-lg:hidden" : ""}`} tabIndex={0} role="region" aria-label="Liste des conversations">
+        <div className={`relative min-w-0 overflow-y-auto border-trait lg:border-r ${fil ? "max-lg:hidden" : ""}`} tabIndex={0} role="region" aria-label="Liste des conversations">
           {personnes.length > 0 && <form className="space-y-2 border-b border-trait p-4"><label className="block">Écrire à une personne<select name="avec" required defaultValue="" className="champ mt-1"><option value="" disabled>Choisir</option>{(Object.keys(RUBRIQUES) as (keyof typeof RUBRIQUES)[]).map((c) => { const l = personnes.filter((p) => p.categorie === c); return l.length > 0 && <optgroup key={c} label={d.client ? "L'équipe DUC" : RUBRIQUES[c]}>{l.map((p) => <option key={p.id} value={p.id}>{p.nom}{p.role !== "CLIENT" && `, ${ROLES[p.role].toLowerCase()}`}</option>)}</optgroup>; })}</select></label><button className="min-h-11 w-full border border-ardoise px-4 font-semibold hover:bg-ivoire/50">Ouvrir la conversation</button></form>}
           <FilsParRubrique fils={fils} actif={fil?.id} client={d.client} />
         </div>

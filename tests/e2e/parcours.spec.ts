@@ -144,7 +144,7 @@ test("l'administrateur crée un compte, le désactive, et ne peut pas changer so
   // La personne ouvre le lien reçu et choisit elle-même son mot de passe.
   const c = await browser.newContext(), p = await c.newPage(); await p.goto(lien); await p.getByRole("link", { name: "Choisir mon mot de passe" }).click(); await p.waitForURL(/nouveau-mot-de-passe/);
   for (const x of await p.locator("input[type=password]").all()) await x.fill("Mon-choix-2026"); await p.getByRole("button", { name: /Enregistrer|Changer/ }).click(); await p.waitForURL(/\/espace/);
-  await expect(p.getByRole("link", { name: "Parc immobilier" })).toBeAttached();
+  await p.goto("/espace/biens"); await expect(p.getByRole("heading", { level: 1, name: "Parc immobilier" })).toBeVisible();
   await page.goto(`/espace/comptes?q=${email}`); await fiche(page, email).getByRole("button", { name: /Désactiver/ }).click(); await enregistre(page, "Désactiver le compte"); await expect(fiche(page, email).getByText("Désactivé")).toBeVisible();
   await p.goto("/espace/biens"); await expect(p).toHaveURL(/compte-desactive/); await c.close();
   await fiche(page, email).getByRole("button", { name: /Réactiver/ }).click(); await expect(fiche(page, email).getByText("Actif", { exact: true })).toBeVisible();

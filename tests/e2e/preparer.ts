@@ -47,5 +47,5 @@ export default async function preparer() {
   await creer(chef, "messages", { conversation_id: await fil(chantier), contenu: "Les fondations sont terminées." });
   mkdirSync("test-results", { recursive: true });
   const e = (c: Compte) => c.email;
-  writeFileSync("tests/e2e/.donnees.json", JSON.stringify({ admin: e(admin), btp: e(btp), immo: e(immo), chef: e(chef), secretaire: e(secretaire), ouvrier: e(ouvrier), chantier2, client: e(client), locataire: e(locataire), proprio: e(proprio), acheteur: e(acheteur), autre: e(autre), chantier, maison }, null, 1));
+  writeFileSync("tests/e2e/.donnees.json", JSON.stringify({ admin: e(admin), btp: e(btp), immo: e(immo), chef: e(chef), secretaire: e(secretaire), ouvrier: e(ouvrier), chantier2, appartement, secretaireId: secretaire.id, client: e(client), locataire: e(locataire), proprio: e(proprio), acheteur: e(acheteur), autre: e(autre), chantier, maison }, null, 1));
 }

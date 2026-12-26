@@ -30,7 +30,7 @@ test("messagerie : pièces jointes et groupe de chantier, invisibles des autres"
   test.setTimeout(120000);
   const texte = unique("Voici l'état des lieux"), photo = await sharp({ create: { width: 40, height: 40, channels: 3, background: "#536574" } }).png().toBuffer();
   await connecter(page, "locataire", "/espace/messages");
-  await page.getByLabel("Écrire à une personne").selectOption({ label: "Sena Test, secrétaire" }); await page.getByRole("button", { name: "Ouvrir la conversation" }).click();
+  await page.getByLabel("Écrire à une personne").selectOption(donnees().secretaireId); await page.getByRole("button", { name: "Ouvrir la conversation" }).click();
   await expect(page.getByRole("log")).toBeVisible();
   await page.getByLabel("Fichiers à joindre").setInputFiles({ name: "piege.pdf", mimeType: "application/pdf", buffer: Buffer.from("MZ faux") }); await page.getByRole("button", { name: "Envoyer", exact: true }).click();
   await expect(page.getByText(/Il a été refusé/)).toBeVisible(); await page.getByRole("button", { name: "Retirer piege.pdf" }).click();
@@ -43,8 +43,8 @@ test("messagerie : pièces jointes et groupe de chantier, invisibles des autres"
   for (const qui of ["admin", "ouvrier", "client"]) { const x = await autre(browser, qui); await x.p.goto(fil); await expect(x.p.getByRole("heading", { level: 1 })).toBeVisible(); await expect(x.p.getByText(texte)).toHaveCount(0); expect((await x.p.request.get(piece)).status()).toBe(404); await x.c.close(); }
   await page.getByRole("log").getByRole("article").filter({ hasText: texte }).getByRole("button", { name: "Supprimer" }).click(); await expect(page.getByRole("log").getByText(texte)).toHaveCount(0);
   const equipe = unique("Livraison de sable à 9 h"), o = await autre(browser, "ouvrier", "/espace/mon-travail");
-  await o.p.getByRole("link", { name: "Groupe du chantier" }).first().click(); await o.p.getByLabel("Votre message").fill(equipe); await o.p.getByRole("button", { name: "Envoyer", exact: true }).click(); await expect(o.p.getByRole("log").getByText(equipe)).toBeVisible(); await o.c.close();
-  const a = await autre(browser, "admin", "/espace/messages"); await a.p.locator("details").filter({ hasText: "Équipes de chantier" }).getByRole("link", { name: /Villa d'essai/ }).click(); await expect(a.p.getByRole("log").getByText(equipe)).toBeVisible(); await a.c.close();
+  await o.p.getByRole("link", { name: "Groupe du chantier" }).first().click(); await o.p.getByLabel("Votre message").fill(equipe); await o.p.getByRole("button", { name: "Envoyer", exact: true }).click(); await expect(o.p.getByRole("log").getByText(equipe)).toBeVisible(); const groupe = new URL(o.p.url()).searchParams.get("fil"); expect(groupe).toBeTruthy(); await o.c.close();
+  const a = await autre(browser, "admin", "/espace/messages"); await a.p.locator("details").filter({ hasText: "Équipes de chantier" }).locator(`a[href*="${groupe}"]`).click(); await expect(a.p.getByRole("log").getByText(equipe)).toBeVisible(); await a.c.close();
   const c = await autre(browser, "client", "/espace/messages"); await expect(c.p.getByText(equipe)).toHaveCount(0); await c.c.close();
 });
 test("annonce de la secrétaire : pour tout le monde par défaut, avec accusés de lecture", async ({ page, browser }) => {
@@ -60,7 +60,7 @@ test("documents : dossier d'un bien, personnes autorisées, nouvelle version", a
   test.setTimeout(90000);
   const nom = unique("Plan de l'appartement");
   await connecter(page, "secretaire", "/espace/documents");
-  await page.getByRole("button", { name: "Déposer un document" }).click(); await boite(page).getByLabel("Dossier").selectOption({ label: "Bien : Appartement lumineux à Bè, Bè" });
+  await page.getByRole("button", { name: "Déposer un document" }).click(); await boite(page).getByLabel("Dossier").selectOption(`bien:${donnees().appartement}`);
   await boite(page).getByLabel("Fichier").setInputFiles({ name: "plan.pdf", mimeType: "application/pdf", buffer: PDF() }); await boite(page).getByLabel(/Nom/).fill(nom); await boite(page).getByLabel("Type").selectOption("ARCHITECTURE"); await boite(page).getByLabel("Locataire ou acheteur").check(); await valider(page, "Déposer");
   await expect(ligne(page, nom).getByText(/Ouvert à : locataire/)).toBeVisible(); await expect(ligne(page, nom).getByRole("button", { name: /Supprimer/ })).toBeVisible();
   await ligne(page, nom).getByRole("button", { name: "Nouvelle version" }).click(); await boite(page).getByLabel("Fichier").setInputFiles({ name: "plan2.pdf", mimeType: "application/pdf", buffer: PDF("v2") }); await valider(page, "Déposer");

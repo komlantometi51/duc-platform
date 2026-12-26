@@ -54,7 +54,7 @@ export function ListeFils({ fils, actif }: { fils: Fil[]; actif?: string }) {
     <ul className="divide-y divide-trait">{fils.map((f) => (
       <li key={f.id}><Link href={`/espace/messages?fil=${f.id}`} aria-current={f.id === actif ? "true" : undefined} className={`block border-l-4 px-4 py-3 ${f.id === actif ? "border-or bg-fond" : "border-transparent hover:bg-fond"}`}>
         <span className="flex items-baseline justify-between gap-3"><span className="min-w-0 truncate font-semibold">{f.titre}</span>{f.nonLus > 0 && <span className="bg-or px-1.5 text-sm font-semibold tabular-nums">{f.nonLus}<span className="sr-only"> non lus</span></span>}</span>
-        <span className="block truncate text-ardoise-fonce">{f.dernier ?? f.detail}</span>{f.genre === "SUIVI" && f.dernier && <span className="block text-sm text-ardoise-fonce">{f.detail}</span>}
+        <span className="block truncate text-ardoise-fonce">{f.dernier ?? f.detail}</span>{f.genre !== "PRIVEE" && f.dernier && <span className="block text-sm text-ardoise-fonce">{f.detail}</span>}
       </Link></li>))}</ul>
   );
 }

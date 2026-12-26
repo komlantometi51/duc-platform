@@ -120,6 +120,6 @@ export function Onglets({ base, actif, onglets, cle = "onglet" }: { base: string
   );
 }
 export function Chiffre({ titre, valeur, detail, href }: { titre: string; valeur: ReactNode; detail?: ReactNode; href?: string }) {
-  const contenu = <><dt className="text-ardoise-fonce">{titre}</dt><dd className="mt-1 text-2xl font-semibold tabular-nums">{valeur}{href && <Link href={href} className="absolute inset-0"><span className="sr-only">Voir : {titre}</span></Link>}</dd>{detail && <dd className="text-sm text-ardoise-fonce">{detail}</dd>}</>;
+  const contenu = <><dt className="text-ardoise-fonce">{titre}</dt><dd className={`mt-1 font-semibold tabular-nums [overflow-wrap:anywhere] ${typeof valeur === "string" && valeur.length > 9 ? "text-base sm:text-xl xl:text-2xl" : "text-2xl"}`}>{valeur}{href && <Link href={href} className="absolute inset-0"><span className="sr-only">Voir : {titre}</span></Link>}</dd>{detail && <dd className="text-sm text-ardoise-fonce">{detail}</dd>}</>;
   return <div className="relative min-w-0 border-l-4 border-or bg-white py-3 pr-3 pl-4">{contenu}</div>;
 }

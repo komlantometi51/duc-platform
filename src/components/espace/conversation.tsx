@@ -77,7 +77,7 @@ export function Conversation({ fil, moi, modere, initiaux, brouillon }: { fil: {
   return (
     <section aria-label={`Conversation : ${fil.titre}`} className="flex min-h-0 min-w-0 flex-col max-lg:h-[calc(100dvh-13rem)] max-lg:min-h-96">
       <div className="border-b border-trait px-5 py-3"><Link href="/espace/messages" className="text-ardoise-fonce underline underline-offset-4 lg:hidden">Toutes les conversations</Link><h2 className="text-lg">{fil.titre}</h2><p className="text-sm text-ardoise-fonce">{fil.detail}</p></div>
-      <div className="flex-1 space-y-4 overflow-y-auto bg-fond p-5" tabIndex={0} role="log" aria-label="Messages">
+      <div className="relative flex-1 space-y-4 overflow-y-auto bg-fond p-5" tabIndex={0} role="log" aria-label="Messages">
         {!messages.length && <p className="text-ardoise-fonce">Aucun message. Écrivez le premier.</p>}
         {messages.map((m) => { const mien = m.auteur_id === moi, discret = mien ? "text-[#d5dce3]" : "text-ardoise-fonce"; return (
           <article key={m.id} className={`w-fit max-w-[min(34rem,92%)] px-4 py-2.5 ${mien ? "ml-auto bg-nuit text-white" : "mr-auto border border-trait bg-white"}`}>
@@ -91,7 +91,7 @@ export function Conversation({ fil, moi, modere, initiaux, brouillon }: { fil: {
           </article>); })}
         <div ref={fin} />
       </div>
-      <form className="border-t border-trait p-3" onSubmit={(e) => { e.preventDefault(); void envoyer(); }}>
+      <form className="relative border-t border-trait p-3" onSubmit={(e) => { e.preventDefault(); void envoyer(); }}>
         {fichiers.length > 0 && <ul className="mb-2 flex flex-wrap gap-2">{fichiers.map((f, i) => <li key={`${f.name}-${i}`} className="flex max-w-full items-center gap-1 bg-ivoire pl-3 text-sm"><span className="truncate">{f.name}</span><button type="button" className="grid size-9 shrink-0 place-items-center" aria-label={`Retirer ${f.name}`} disabled={enCours} onClick={() => setFichiers((l) => l.filter((_, j) => j !== i))}><X aria-hidden className="size-4" /></button></li>)}</ul>}
         <div className="flex items-end gap-2">
           <input ref={choisir} type="file" multiple accept={ACCEPTES} className="sr-only" tabIndex={-1} aria-label="Fichiers à joindre" onChange={(e) => ajouter(e.target.files)} />

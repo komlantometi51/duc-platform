@@ -13,7 +13,7 @@ Le PDF est prioritaire pour les fonctionnalités. Sa partie III (25 questions d'
 | Partie du PDF | Réalisation |
 |---|---|
 | I.1 Tableau de bord | documents classés et contrôlés, tâches par chantier et par agent, finances centralisées, correction et annulation avec motif et historique |
-| I.2 Messagerie | annonces au personnel, annonce automatique à chaque affectation, fils privés direction et chefs, direction et clients, fil par chantier |
+| I.2 Messagerie | annonces au personnel, annonce automatique à chaque affectation, groupe par chantier, suivi avec le client, conversations privées à deux, pièces jointes |
 | I.3 Registres | employés et ouvriers, clients BTP, locataires, propriétaires et acheteurs, avec solvabilité, baux et biens |
 | II Tables | toutes, avec les tables et champs manquants |
 | IV Maquette | tableau de bord en quatre blocs, avec les vraies données seulement |
@@ -27,21 +27,26 @@ Le PDF est prioritaire pour les fonctionnalités. Sa partie III (25 questions d'
 - **Annonces d'affectation** : visibles par le personnel seulement.
 - **Chiffres de la maquette** : jamais affichés.
 
+## Espace administrateur (demande du propriétaire, en complément du PDF)
+Tableau de bord, chantiers, localisation, personnel, affectations et transferts, annonces avec accusés de lecture, messagerie, immobilier, finances avec export, documents avec versions, stocks et machines, tâches et calendrier, comptes. Les personnes ne sont jamais localisées.
+
 ## Qui voit quoi
-| Donnée | Administrateur | Chef de département BTP | Chef de département immobilier | Chef de chantier | Employé | Client |
-|---|---|---|---|---|---|---|
-| Chantiers, jalons, dépenses, rapports | gère tout | gère tout | non | gère les siens | non | lit les siens |
-| Ouvriers et affectations | gère | gère | non | lit | lit les siennes | non |
-| Stock et machines | gère | gère | non | lit | non | non |
-| Tâches | gère | celles du BTP | celles de l'immobilier | celles de ses chantiers | avance les siennes | non |
-| Biens, contrats, baux, ventes | gère | non | gère | non | non | ceux qui le concernent |
-| Clients | tous | maîtres d'ouvrage | tous | ceux de ses chantiers | non | sa fiche |
-| Solvabilité | gère | non | gère | non | non | non |
-| Devis et factures | gère | lit | non | lit ceux de ses chantiers | non | lit, répond aux devis |
-| Paiements | gère | non | loyers, ventes, commissions | non | non | les siens |
-| Paies | gère | non | non | non | lit les siennes | non |
-| Messages privés | tous | avec la direction | avec la direction | avec la direction | non | avec la direction |
-| Annonces du personnel | gère | publie | publie | lit | lit | non |
-| Comptes et rôles, journal, paramètres | gère, sauf son propre rôle | non | non | non | non | non |
+| Donnée | Administrateur | Chef de département BTP | Chef de département immobilier | Chef de chantier | Secrétaire | Employé | Client |
+|---|---|---|---|---|---|---|---|
+| Chantiers, jalons, dépenses, rapports | gère tout | gère tout | non | gère les siens | nom et référence | non | lit les siens |
+| Ouvriers et affectations | gère | gère | non | lit | non | lit les siennes | non |
+| Stock et machines | gère | gère | non | lit, note ses sorties et ses pannes | non | non | non |
+| Tâches | gère | celles du BTP | celles de l'immobilier | celles de ses chantiers | non | avance les siennes | non |
+| Biens, contrats, baux, ventes | gère | non | gère | non | lit biens, baux, ventes | non | ceux qui le concernent |
+| Clients | tous | maîtres d'ouvrage | tous | ceux de ses chantiers | lit | non | sa fiche |
+| Solvabilité | gère | non | gère | non | non | non | non |
+| Devis et factures | gère | lit | non | lit ceux de ses chantiers | lit ceux envoyés | non | lit, répond aux devis |
+| Paiements | gère | non | loyers, ventes, commissions | non | saisit et lit | non | les siens |
+| Paies | gère | non | non | non | non | lit les siennes | non |
+| Messages privés | les siens | les siens | les siens | les siens | les siens | les siens | les siens |
+| Annonces du personnel | gère | publie | publie | lit | publie | lit | non |
+| Groupe de chantier | tous | tous | non | les siens | non | ses chantiers en cours | non |
+| Documents | gère tout | ceux des chantiers | clients et biens | ceux de ses chantiers | gère, n'efface que les siens | ceux partagés avec l'équipe | ceux partagés avec lui |
+| Comptes et rôles, journal, paramètres | gère, sauf son propre rôle | non | non | non | non | non | non |
 
 Un client peut être à la fois maître d'ouvrage, propriétaire, locataire et acheteur : son espace réunit alors toutes ses informations.

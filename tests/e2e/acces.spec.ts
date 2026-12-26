@@ -14,7 +14,10 @@ const ROLES: Record<string, { oui: string[]; non: string[] }> = {
   client: { oui: [...TOUTES, "/chantiers", "/chantiers/ID", "/chantiers/ID?onglet=rapports", "/factures", "/documents", "/paiements"], non: ["/taches", "/equipes", "/moyens", "/finances", "/biens", "/clients", "/comptes", "/journal"] },
   proprio: { oui: [...TOUTES, "/mon-immobilier", "/paiements"], non: ["/finances", "/contrats"] },
 };
-for (const [role, { oui, non }] of Object.entries(ROLES)) test(`${role} : pages autorisées accessibles, pages interdites fermées`, async ({ page }) => {
+// Douze pages par test : ils tournent en parallèle et une panne se repère plus vite.
+test.describe.configure({ mode: "parallel" });
+const LOTS = Object.entries(ROLES).flatMap(([role, { oui, non }]) => Array.from({ length: Math.ceil(oui.length / 12) }, (_, i) => ({ role, partie: i + 1, oui: oui.slice(i * 12, i * 12 + 12), non: i ? [] : non })));
+for (const { role, partie, oui, non } of LOTS) test(`${role} (${partie}) : pages autorisées accessibles, pages interdites fermées`, async ({ page }) => {
   test.setTimeout(100000);
   const erreurs = surveiller(page), problemes: string[] = [];
   await connecter(page, role);
@@ -23,6 +26,7 @@ for (const [role, { oui, non }] of Object.entries(ROLES)) test(`${role} : pages 
     expect.soft((await page.goto(url))?.status(), url).toBe(200);
     expect.soft(new URL(page.url()).pathname, url).toBe(url.split("?")[0]);
     await expect.soft(page.getByRole("heading", { level: 1 }), url).toHaveCount(1);
+    await expect.soft(page, url).toHaveTitle(/DUC/);
     await sansDebordement(page);
     const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     problemes.push(...r.violations.map((v) => `${url} ${v.id} : ${v.nodes.slice(0, 2).map((n) => n.target).join(" | ")}`));
