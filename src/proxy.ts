@@ -11,7 +11,7 @@ function politique(nonce: string) {
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' blob: data: ${SUPABASE_URL} https://tile.openstreetmap.org`,
     "font-src 'self'",
-    `connect-src 'self' ${SUPABASE_URL} ${temps}`,
+    `connect-src 'self' blob: ${SUPABASE_URL} ${temps}`,
     "worker-src 'self'", "manifest-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
     ...(SUPABASE_URL.startsWith("https") ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
@@ -56,7 +56,7 @@ export async function proxy(requete: NextRequest) {
 
 export const config = {
   matcher: [{
-    source: "/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|opengraph-image|sw.js|manifest.webmanifest|robots.txt|sitemap.xml|logo/|images/|icone-).*)",
+    source: "/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|opengraph-image|sw.js|manifest.webmanifest|robots.txt|sitemap.xml|logo/|images/|3d/|icone-).*)",
     missing: [{ type: "header", key: "next-router-prefetch" }, { type: "header", key: "purpose", value: "prefetch" }],
   }],
 };

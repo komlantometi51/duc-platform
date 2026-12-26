@@ -125,14 +125,14 @@ isOneToOne: true
                   ]
                 },"contacts": {
                   Row: {
-                    "created_at": string,"email": string,"id": string,"message": string,"nom": string,"statut": Database["public"]['Enums']["statut_demande"],"sujet": string,"telephone": string | null
+                    "choix_maison": string | null,"created_at": string,"email": string,"id": string,"message": string,"nom": string,"statut": Database["public"]['Enums']["statut_demande"],"sujet": string,"telephone": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"email": string,"id"?: string,"message": string,"nom": string,"statut"?: Database["public"]['Enums']["statut_demande"],"sujet": string,"telephone"?: string | null
+                    "choix_maison"?: string | null,"created_at"?: string,"email": string,"id"?: string,"message": string,"nom": string,"statut"?: Database["public"]['Enums']["statut_demande"],"sujet": string,"telephone"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"email"?: string,"id"?: string,"message"?: string,"nom"?: string,"statut"?: Database["public"]['Enums']["statut_demande"],"sujet"?: string,"telephone"?: string | null
+                    "choix_maison"?: string | null,"created_at"?: string,"email"?: string,"id"?: string,"message"?: string,"nom"?: string,"statut"?: Database["public"]['Enums']["statut_demande"],"sujet"?: string,"telephone"?: string | null
                   }
                   Relationships: [
                     
@@ -669,14 +669,14 @@ isOneToOne: false
                   ]
                 },"parametres": {
                   Row: {
-                    "adresse": string | null,"capital": string | null,"coordonnees_bancaires": string | null,"delegue_donnees": string | null,"directeur_publication": string | null,"email": string | null,"forme_juridique": string | null,"horaires": string | null,"id": boolean,"latitude": number | null,"longitude": number | null,"nif": string | null,"raison_sociale": string | null,"rccm": string | null,"telephone": string | null,"tva_taux": number | null,"updated_at": string,"whatsapp": string | null
+                    "adresse": string | null,"capital": string | null,"coordonnees_bancaires": string | null,"delegue_donnees": string | null,"directeur_publication": string | null,"email": string | null,"forme_juridique": string | null,"horaires": string | null,"id": boolean,"latitude": number | null,"longitude": number | null,"maison_temoin": boolean,"nif": string | null,"raison_sociale": string | null,"rccm": string | null,"telephone": string | null,"tva_taux": number | null,"updated_at": string,"whatsapp": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "adresse"?: string | null,"capital"?: string | null,"coordonnees_bancaires"?: string | null,"delegue_donnees"?: string | null,"directeur_publication"?: string | null,"email"?: string | null,"forme_juridique"?: string | null,"horaires"?: string | null,"id"?: boolean,"latitude"?: number | null,"longitude"?: number | null,"nif"?: string | null,"raison_sociale"?: string | null,"rccm"?: string | null,"telephone"?: string | null,"tva_taux"?: number | null,"updated_at"?: string,"whatsapp"?: string | null
+                    "adresse"?: string | null,"capital"?: string | null,"coordonnees_bancaires"?: string | null,"delegue_donnees"?: string | null,"directeur_publication"?: string | null,"email"?: string | null,"forme_juridique"?: string | null,"horaires"?: string | null,"id"?: boolean,"latitude"?: number | null,"longitude"?: number | null,"maison_temoin"?: boolean,"nif"?: string | null,"raison_sociale"?: string | null,"rccm"?: string | null,"telephone"?: string | null,"tva_taux"?: number | null,"updated_at"?: string,"whatsapp"?: string | null
                   }
                   Update: {
-                    "adresse"?: string | null,"capital"?: string | null,"coordonnees_bancaires"?: string | null,"delegue_donnees"?: string | null,"directeur_publication"?: string | null,"email"?: string | null,"forme_juridique"?: string | null,"horaires"?: string | null,"id"?: boolean,"latitude"?: number | null,"longitude"?: number | null,"nif"?: string | null,"raison_sociale"?: string | null,"rccm"?: string | null,"telephone"?: string | null,"tva_taux"?: number | null,"updated_at"?: string,"whatsapp"?: string | null
+                    "adresse"?: string | null,"capital"?: string | null,"coordonnees_bancaires"?: string | null,"delegue_donnees"?: string | null,"directeur_publication"?: string | null,"email"?: string | null,"forme_juridique"?: string | null,"horaires"?: string | null,"id"?: boolean,"latitude"?: number | null,"longitude"?: number | null,"maison_temoin"?: boolean,"nif"?: string | null,"raison_sociale"?: string | null,"rccm"?: string | null,"telephone"?: string | null,"tva_taux"?: number | null,"updated_at"?: string,"whatsapp"?: string | null
                   }
                   Relationships: [
                     
@@ -899,6 +899,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"visites": {
+                  Row: {
+                    "bien_id": string | null,"created_at": string,"genre": Database["public"]['Enums']["genre_visite"],"id": string,"projet_id": string | null,"publie": boolean,"realisation_id": string | null,"reel": boolean,"scenes": NonNullable<Json>,"titre": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bien_id"?: string | null,"created_at"?: string,"genre": Database["public"]['Enums']["genre_visite"],"id"?: string,"projet_id"?: string | null,"publie"?: boolean,"realisation_id"?: string | null,"reel"?: boolean,"scenes"?: NonNullable<Json>,"titre": string
+                  }
+                  Update: {
+                    "bien_id"?: string | null,"created_at"?: string,"genre"?: Database["public"]['Enums']["genre_visite"],"id"?: string,"projet_id"?: string | null,"publie"?: boolean,"realisation_id"?: string | null,"reel"?: boolean,"scenes"?: NonNullable<Json>,"titre"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "visites_bien_id_fkey"
+      columns: ["bien_id"]
+isOneToOne: false
+      referencedRelation: "biens"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visites_projet_id_fkey"
+      columns: ["projet_id"]
+isOneToOne: false
+      referencedRelation: "projets"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visites_realisation_id_fkey"
+      columns: ["realisation_id"]
+isOneToOne: false
+      referencedRelation: "realisations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -946,7 +978,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "audience": "TOUS"|"CLIENTS"|"PERSONNEL","departement": "BTP"|"IMMOBILIER","disponibilite": "DISPONIBLE"|"EN_MISSION"|"CONGE","etat_machine": "FONCTIONNEL"|"EN_PANNE"|"MAINTENANCE","genre_conversation": "EQUIPE"|"SUIVI"|"PRIVEE","genre_intervention": "PANNE"|"ENTRETIEN","lecteur_document": "CLIENT"|"EQUIPE"|"PROPRIETAIRE"|"LOCATAIRE","mode_paiement": "VIREMENT"|"ESPECES"|"MOBILE_MONEY"|"CHEQUE","mode_transaction": "LOCATION"|"VENTE","nature_paiement": "LOYER"|"ACHAT"|"ACOMPTE_CHANTIER"|"FACTURE"|"COMMISSION"|"AUTRE","priorite": "BASSE"|"NORMALE"|"HAUTE","role_utilisateur": "ADMIN"|"CHEF_DEPARTEMENT"|"CHEF_CHANTIER"|"SECRETAIRE"|"EMPLOYE"|"CLIENT","sens_mouvement": "ENTREE"|"SORTIE"|"INVENTAIRE","solvabilite": "NON_EVALUEE"|"BONNE"|"MOYENNE"|"FAIBLE","statut_bien": "DISPONIBLE"|"RESERVE"|"LOUE"|"VENDU","statut_contrat": "ACTIF"|"RESILIE","statut_demande": "NOUVELLE"|"TRAITEE","statut_document": "EN_ATTENTE"|"APPROUVE"|"REJETE","statut_facture": "BROUILLON"|"EN_ATTENTE"|"ACCEPTE"|"REFUSE"|"PAYE"|"ANNULE","statut_jalon": "A_VENIR"|"EN_COURS"|"TERMINE","statut_materiau": "COMMANDE"|"RECU"|"MANQUANT","statut_projet": "NOUVELLE_DEMANDE"|"EN_ETUDE"|"EN_COURS"|"EN_PAUSE"|"TERMINE"|"ANNULE","statut_tache": "A_FAIRE"|"EN_COURS"|"TERMINEE"|"ANNULEE","statut_transaction": "VALIDE"|"ANNULE","statut_vente": "EN_COURS"|"CONCLUE"|"ANNULEE","type_annonce": "GENERALE"|"AFFECTATION","type_bien": "MAISON"|"APPARTEMENT"|"TERRAIN"|"LOCAL_COMMERCIAL","type_client": "MAITRE_OUVRAGE"|"PROPRIETAIRE"|"LOCATAIRE"|"ACHETEUR","type_document": "PLAN"|"ARCHITECTURE"|"CONTRAT"|"BAIL"|"DEVIS"|"FACTURE"|"COMPTE_RENDU"|"RECU"|"PIECE_IDENTITE"|"PHOTO"|"AUTRE","type_facture": "DEVIS"|"FACTURE"
+            "audience": "TOUS"|"CLIENTS"|"PERSONNEL","departement": "BTP"|"IMMOBILIER","disponibilite": "DISPONIBLE"|"EN_MISSION"|"CONGE","etat_machine": "FONCTIONNEL"|"EN_PANNE"|"MAINTENANCE","genre_conversation": "EQUIPE"|"SUIVI"|"PRIVEE","genre_intervention": "PANNE"|"ENTRETIEN","genre_visite": "MODELE_3D"|"PHOTOS_360","lecteur_document": "CLIENT"|"EQUIPE"|"PROPRIETAIRE"|"LOCATAIRE","mode_paiement": "VIREMENT"|"ESPECES"|"MOBILE_MONEY"|"CHEQUE","mode_transaction": "LOCATION"|"VENTE","nature_paiement": "LOYER"|"ACHAT"|"ACOMPTE_CHANTIER"|"FACTURE"|"COMMISSION"|"AUTRE","priorite": "BASSE"|"NORMALE"|"HAUTE","role_utilisateur": "ADMIN"|"CHEF_DEPARTEMENT"|"CHEF_CHANTIER"|"SECRETAIRE"|"EMPLOYE"|"CLIENT","sens_mouvement": "ENTREE"|"SORTIE"|"INVENTAIRE","solvabilite": "NON_EVALUEE"|"BONNE"|"MOYENNE"|"FAIBLE","statut_bien": "DISPONIBLE"|"RESERVE"|"LOUE"|"VENDU","statut_contrat": "ACTIF"|"RESILIE","statut_demande": "NOUVELLE"|"TRAITEE","statut_document": "EN_ATTENTE"|"APPROUVE"|"REJETE","statut_facture": "BROUILLON"|"EN_ATTENTE"|"ACCEPTE"|"REFUSE"|"PAYE"|"ANNULE","statut_jalon": "A_VENIR"|"EN_COURS"|"TERMINE","statut_materiau": "COMMANDE"|"RECU"|"MANQUANT","statut_projet": "NOUVELLE_DEMANDE"|"EN_ETUDE"|"EN_COURS"|"EN_PAUSE"|"TERMINE"|"ANNULE","statut_tache": "A_FAIRE"|"EN_COURS"|"TERMINEE"|"ANNULEE","statut_transaction": "VALIDE"|"ANNULE","statut_vente": "EN_COURS"|"CONCLUE"|"ANNULEE","type_annonce": "GENERALE"|"AFFECTATION","type_bien": "MAISON"|"APPARTEMENT"|"TERRAIN"|"LOCAL_COMMERCIAL","type_client": "MAITRE_OUVRAGE"|"PROPRIETAIRE"|"LOCATAIRE"|"ACHETEUR","type_document": "PLAN"|"ARCHITECTURE"|"CONTRAT"|"BAIL"|"DEVIS"|"FACTURE"|"COMPTE_RENDU"|"RECU"|"PIECE_IDENTITE"|"PHOTO"|"AUTRE","type_facture": "DEVIS"|"FACTURE"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1062,7 +1094,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "audience": ["TOUS", "CLIENTS", "PERSONNEL"],"departement": ["BTP", "IMMOBILIER"],"disponibilite": ["DISPONIBLE", "EN_MISSION", "CONGE"],"etat_machine": ["FONCTIONNEL", "EN_PANNE", "MAINTENANCE"],"genre_conversation": ["EQUIPE", "SUIVI", "PRIVEE"],"genre_intervention": ["PANNE", "ENTRETIEN"],"lecteur_document": ["CLIENT", "EQUIPE", "PROPRIETAIRE", "LOCATAIRE"],"mode_paiement": ["VIREMENT", "ESPECES", "MOBILE_MONEY", "CHEQUE"],"mode_transaction": ["LOCATION", "VENTE"],"nature_paiement": ["LOYER", "ACHAT", "ACOMPTE_CHANTIER", "FACTURE", "COMMISSION", "AUTRE"],"priorite": ["BASSE", "NORMALE", "HAUTE"],"role_utilisateur": ["ADMIN", "CHEF_DEPARTEMENT", "CHEF_CHANTIER", "SECRETAIRE", "EMPLOYE", "CLIENT"],"sens_mouvement": ["ENTREE", "SORTIE", "INVENTAIRE"],"solvabilite": ["NON_EVALUEE", "BONNE", "MOYENNE", "FAIBLE"],"statut_bien": ["DISPONIBLE", "RESERVE", "LOUE", "VENDU"],"statut_contrat": ["ACTIF", "RESILIE"],"statut_demande": ["NOUVELLE", "TRAITEE"],"statut_document": ["EN_ATTENTE", "APPROUVE", "REJETE"],"statut_facture": ["BROUILLON", "EN_ATTENTE", "ACCEPTE", "REFUSE", "PAYE", "ANNULE"],"statut_jalon": ["A_VENIR", "EN_COURS", "TERMINE"],"statut_materiau": ["COMMANDE", "RECU", "MANQUANT"],"statut_projet": ["NOUVELLE_DEMANDE", "EN_ETUDE", "EN_COURS", "EN_PAUSE", "TERMINE", "ANNULE"],"statut_tache": ["A_FAIRE", "EN_COURS", "TERMINEE", "ANNULEE"],"statut_transaction": ["VALIDE", "ANNULE"],"statut_vente": ["EN_COURS", "CONCLUE", "ANNULEE"],"type_annonce": ["GENERALE", "AFFECTATION"],"type_bien": ["MAISON", "APPARTEMENT", "TERRAIN", "LOCAL_COMMERCIAL"],"type_client": ["MAITRE_OUVRAGE", "PROPRIETAIRE", "LOCATAIRE", "ACHETEUR"],"type_document": ["PLAN", "ARCHITECTURE", "CONTRAT", "BAIL", "DEVIS", "FACTURE", "COMPTE_RENDU", "RECU", "PIECE_IDENTITE", "PHOTO", "AUTRE"],"type_facture": ["DEVIS", "FACTURE"]
+            "audience": ["TOUS", "CLIENTS", "PERSONNEL"],"departement": ["BTP", "IMMOBILIER"],"disponibilite": ["DISPONIBLE", "EN_MISSION", "CONGE"],"etat_machine": ["FONCTIONNEL", "EN_PANNE", "MAINTENANCE"],"genre_conversation": ["EQUIPE", "SUIVI", "PRIVEE"],"genre_intervention": ["PANNE", "ENTRETIEN"],"genre_visite": ["MODELE_3D", "PHOTOS_360"],"lecteur_document": ["CLIENT", "EQUIPE", "PROPRIETAIRE", "LOCATAIRE"],"mode_paiement": ["VIREMENT", "ESPECES", "MOBILE_MONEY", "CHEQUE"],"mode_transaction": ["LOCATION", "VENTE"],"nature_paiement": ["LOYER", "ACHAT", "ACOMPTE_CHANTIER", "FACTURE", "COMMISSION", "AUTRE"],"priorite": ["BASSE", "NORMALE", "HAUTE"],"role_utilisateur": ["ADMIN", "CHEF_DEPARTEMENT", "CHEF_CHANTIER", "SECRETAIRE", "EMPLOYE", "CLIENT"],"sens_mouvement": ["ENTREE", "SORTIE", "INVENTAIRE"],"solvabilite": ["NON_EVALUEE", "BONNE", "MOYENNE", "FAIBLE"],"statut_bien": ["DISPONIBLE", "RESERVE", "LOUE", "VENDU"],"statut_contrat": ["ACTIF", "RESILIE"],"statut_demande": ["NOUVELLE", "TRAITEE"],"statut_document": ["EN_ATTENTE", "APPROUVE", "REJETE"],"statut_facture": ["BROUILLON", "EN_ATTENTE", "ACCEPTE", "REFUSE", "PAYE", "ANNULE"],"statut_jalon": ["A_VENIR", "EN_COURS", "TERMINE"],"statut_materiau": ["COMMANDE", "RECU", "MANQUANT"],"statut_projet": ["NOUVELLE_DEMANDE", "EN_ETUDE", "EN_COURS", "EN_PAUSE", "TERMINE", "ANNULE"],"statut_tache": ["A_FAIRE", "EN_COURS", "TERMINEE", "ANNULEE"],"statut_transaction": ["VALIDE", "ANNULE"],"statut_vente": ["EN_COURS", "CONCLUE", "ANNULEE"],"type_annonce": ["GENERALE", "AFFECTATION"],"type_bien": ["MAISON", "APPARTEMENT", "TERRAIN", "LOCAL_COMMERCIAL"],"type_client": ["MAITRE_OUVRAGE", "PROPRIETAIRE", "LOCATAIRE", "ACHETEUR"],"type_document": ["PLAN", "ARCHITECTURE", "CONTRAT", "BAIL", "DEVIS", "FACTURE", "COMPTE_RENDU", "RECU", "PIECE_IDENTITE", "PHOTO", "AUTRE"],"type_facture": ["DEVIS", "FACTURE"]
           }
         }
 } as const
