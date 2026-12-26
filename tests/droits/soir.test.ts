@@ -152,9 +152,9 @@ describe("visites virtuelles", () => {
     expect([await vu(visiteur()), await vu(autre.c), await vu(client.c), await vu(ouvrier.c)]).toEqual([0, 0, 1, 1]);
   });
   it("une demande de devis garde les finitions choisies, jamais autre chose", async () => {
-    const v = { nom: `Devis ${crypto.randomUUID()}`, email: "devis@test.local", sujet: "Devis", message: "Je veux cette maison." };
-    expect((await visiteur().from("contacts").insert({ ...v, choix_maison: "1-abc_def-012" })).error).toBeNull();
+    const v = { nom: `Devis ${crypto.randomUUID()}`, email: "devis@test.local", sujet: "Devis", message: "Je veux cette maison." }, v1 = visiteur(`essai-${crypto.randomUUID()}`);
+    expect((await v1.from("contacts").insert({ ...v, choix_maison: "1-abc_def-012" })).error).toBeNull();
     expect((await admin.c.from("contacts").select("choix_maison").eq("nom", v.nom).single()).data).toEqual({ choix_maison: "1-abc_def-012" });
-    for (const x of ["<script>", "2-abc", `1-${"a".repeat(1600)}`]) expect((await visiteur().from("contacts").insert({ ...v, choix_maison: x })).error).toBeTruthy();
+    for (const x of ["<script>", "2-abc", `1-${"a".repeat(1600)}`]) expect((await v1.from("contacts").insert({ ...v, choix_maison: x })).error?.code).toBe("23514");
   });
 });

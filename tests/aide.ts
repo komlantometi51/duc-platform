@@ -15,7 +15,8 @@ export function local(): Etat {
 }
 const options = { auth: { persistSession: false, autoRefreshToken: false } };
 export const service = () => createClient(local().API_URL, local().SECRET_KEY, options);
-export const visiteur = () => createClient(local().API_URL, local().PUBLISHABLE_KEY, options);
+/** `adresse` : adresse réseau simulée, pour ne pas dépendre des envois des autres tests (l'antispam compte par adresse). */
+export const visiteur = (adresse?: string) => createClient(local().API_URL, local().PUBLISHABLE_KEY, adresse ? { ...options, global: { headers: { "cf-connecting-ip": adresse } } } : options);
 
 export const MOT_DE_PASSE = "Essai-local-2026";
 export type Role = "ADMIN" | "CHEF_DEPARTEMENT" | "CHEF_CHANTIER" | "SECRETAIRE" | "EMPLOYE" | "CLIENT";

@@ -27,6 +27,7 @@
 - Le reste d'un matériau n'est jamais écrit à la main : `releves_stock` recalcule toute la suite. Un client lit `rapports_client`, jamais `rapports_soir` ni `main_oeuvre`.
 - Rapport hors réseau : `src/lib/hors-ligne.ts` et `public/sw.js`.
 - `supabase/migrations` : seule source de vérité de la base. Toute table a la RLS activée.
+- Dans une règle de lecture ou une liste, comparer à une liste calculée une fois (`projet_id = any ((select private.projets_diriges())::uuid[])`), jamais une fonction appelée pour chaque ligne : sinon la page dépasse la limite de temps.
 - Les droits sont appliqués par la base (RLS et déclencheurs du schéma `private`), l'interface ne fait que les refléter.
 - La clé `service_role` n'est jamais utilisée par le site.
 - Les fichiers vont du navigateur au stockage Supabase, puis la fonction Edge `verifier-fichier` contrôle leur contenu (documents et pièces jointes).
