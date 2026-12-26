@@ -7,6 +7,7 @@ import { exiger, maFiche } from "@/lib/session";
 import { RESSOURCES, erreursParChamp, type NomRessource } from "@/lib/ressources";
 import { traduire } from "@/lib/erreurs";
 import type { Database } from "@/lib/base.types";
+import type { SceneVisite } from "@/lib/visite/glb";
 
 export type Resultat = { ok: true; message: string; id?: string } | { ok: false; message: string; erreurs?: Record<string, string> };
 type Table = keyof Database["public"]["Tables"];
@@ -19,7 +20,7 @@ const TABLES: Partial<Record<NomRessource, Table>> = { comptes: "profils", suivi
 const MODIFIABLES_SEULEMENT: NomRessource[] = ["profils", "comptes", "parametres", "suivi", "documents", "correction_depense", "correction_paiement", "correction_paie", "compte_employe", "fiche_stock", "fin_intervention"];
 // Ni paiement, ni paie, ni dépense : une transaction s'annule, elle ne s'efface pas.
 const SUPPRIMABLES: Table[] = ["realisations", "biens", "clients", "contrats_gestion", "baux", "ventes", "taches", "projets", "jalons", "materiaux", "stock", "interventions_machine",
-  "rapports", "documents", "machines", "employes", "affectations", "factures", "lignes_facture", "messages", "annonces", "contacts", "demandes_immo", "invitations", "notifications"];
+  "rapports", "documents", "machines", "employes", "affectations", "factures", "lignes_facture", "messages", "annonces", "contacts", "demandes_immo", "invitations", "notifications", "visites"];
 
 /** Crée ou modifie une ligne. Les droits sont ceux de la personne connectée, contrôlés par la base. */
 export async function enregistrer(ressource: NomRessource, id: string | null, donnees: FormData): Promise<Resultat> {
@@ -65,6 +66,10 @@ export async function supprimer(table: string, id: string): Promise<Resultat> {
   if (table === "documents") {
     const { data: doc } = await s.from("documents").select("chemin").eq("id", id).maybeSingle();
     if (doc) await s.storage.from("documents").remove([doc.chemin]);
+  }
+  if (table === "visites") {
+    const { data: v } = await s.from("visites").select("scenes").eq("id", id).maybeSingle();
+    if (v) await s.storage.from("visites").remove((v.scenes as SceneVisite[]).map((x) => x.chemin));
   }
   if (table === "biens" || table === "realisations" || table === "rapports") {
     const { data: ligne } = await s.from(table).select("photos").eq("id", id).maybeSingle();
@@ -174,4 +179,42 @@ export async function toutMarquerLu(): Promise<Resultat> {
   if (error) return { ok: false, message: traduire(error) };
   revalidatePath("/espace", "layout");
   return { ok: true, message: "Tout est lu." };
+}
+
+const cibleVisite = z.string().regex(/^(bien|projet|realisation):[0-9a-f-]{36}$/, "Choisissez un bien, un chantier ou une réalisation.");
+/** Visite virtuelle : les fichiers sont déjà dans le stockage, sous le dossier de la visite. */
+export async function enregistrerVisite(id: string, nouvelle: boolean, donnees: FormData): Promise<Resultat> {
+  await exiger("ADMIN");
+  let scenes: unknown = null; try { scenes = JSON.parse(String(donnees.get("scenes"))); } catch { /* refusé ci-dessous */ }
+  const v = z.object({
+    titre: z.string().trim().min(2, "Donnez un titre.").max(150), genre: z.enum(["MODELE_3D", "PHOTOS_360"]), cible: cibleVisite,
+    scenes: z.array(z.object({ chemin: z.string().regex(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(glb|webp)$/), titre: z.string().trim().min(1, "Donnez un nom à chaque pièce.").max(60) })).min(1, "Ajoutez un fichier.").max(12),
+  }).safeParse({ titre: donnees.get("titre"), genre: donnees.get("genre"), cible: donnees.get("cible"), scenes });
+  if (!v.success) return { ok: false, message: v.error.issues[0]?.message ?? "Corrigez les champs." };
+  if (!uuid.safeParse(id).success || v.data.scenes.some((x) => !x.chemin.startsWith(`${id}/`))) return { ok: false, message: "Fichier inconnu." };
+  const [t, sur] = v.data.cible.split(":"), s = await supabaseServeur();
+  const valeurs = { titre: v.data.titre, genre: v.data.genre, scenes: v.data.scenes, reel: donnees.get("reel") === "on", publie: donnees.get("publie") === "on", bien_id: t === "bien" ? sur : null, projet_id: t === "projet" ? sur : null, realisation_id: t === "realisation" ? sur : null };
+  const avant = nouvelle ? null : (await s.from("visites").select("scenes").eq("id", id).maybeSingle()).data;
+  const { data, error } = nouvelle ? await s.from("visites").insert({ id, ...valeurs }).select("id") : await s.from("visites").update(valeurs).eq("id", id).select("id");
+  if (error) return { ok: false, message: traduire(error) };
+  if (!data.length) return { ok: false, message: "Vous n'avez pas le droit de faire cette action." };
+  const retires = ((avant?.scenes ?? []) as SceneVisite[]).map((x) => x.chemin).filter((c) => !valeurs.scenes.some((x) => x.chemin === c));
+  if (retires.length) await s.storage.from("visites").remove(retires);
+  revalidatePath("/", "layout");
+  return { ok: true, message: valeurs.publie ? "Visite publiée." : "Visite enregistrée, pas encore publiée." };
+}
+export async function publierVisite(id: string, publie: boolean): Promise<Resultat> {
+  await exiger("ADMIN");
+  if (!uuid.safeParse(id).success) return { ok: false, message: "Élément inconnu." };
+  const { data, error } = await (await supabaseServeur()).from("visites").update({ publie: publie === true }).eq("id", id).select("id");
+  if (error || !data.length) return { ok: false, message: error ? traduire(error) : "Vous n'avez pas le droit de faire cette action." };
+  revalidatePath("/", "layout");
+  return { ok: true, message: publie ? "Visite publiée." : "Visite retirée." };
+}
+export async function basculerMaisonTemoin(visible: boolean): Promise<Resultat> {
+  await exiger("ADMIN");
+  const { data, error } = await (await supabaseServeur()).from("parametres").update({ maison_temoin: visible === true }).eq("id", true).select("id");
+  if (error || !data.length) return { ok: false, message: error ? traduire(error) : "Vous n'avez pas le droit de faire cette action." };
+  revalidatePath("/", "layout");
+  return { ok: true, message: visible ? "Maison témoin publiée." : "Maison témoin retirée du site." };
 }

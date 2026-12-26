@@ -71,6 +71,13 @@ export default async function Accueil() {
         </div>
       </section>
 
+      {p.maison_temoin && (
+        <section className="cadre grid items-center gap-8 py-16 lg:grid-cols-[1.35fr_1fr] lg:gap-14 lg:py-24">
+          <Link href="/visite-virtuelle" className="relative block aspect-[8/5] overflow-hidden"><Image src="/images/visite/salon-jour.webp" alt="Salon de la maison témoin en 3D" fill sizes="(min-width: 1024px) 44rem, 100vw" className="object-cover" /><span className="absolute top-3 left-3 rounded-champ bg-or px-3 py-1.5 text-sm font-semibold text-nuit">Modèle de démonstration</span></Link>
+          <div><h2 className="text-3xl sm:text-4xl">Entrez dans une maison avant qu&apos;elle existe</h2><p className="mt-4 max-w-prose text-lg text-ardoise-fonce">Marchez de pièce en pièce, allumez les lampes, changez les murs, les sols et la place des meubles. Vos choix partent avec votre demande de devis.</p><LienBouton href="/visite-virtuelle" className="mt-7">Visiter la maison témoin</LienBouton></div>
+        </section>
+      )}
+
       {!!biens?.length && (
         <section className="cadre py-12 lg:py-16">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4"><h2 className="text-3xl sm:text-4xl">Derniers biens publiés</h2><Link href="/immobilier" className="font-semibold underline underline-offset-4">Tous les biens</Link></div>

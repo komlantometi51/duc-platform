@@ -8,7 +8,7 @@ export default async function Public({ children }: { children: React.ReactNode }
   const p = await lireParametres();
   return (
     <div className="flex min-h-dvh flex-col">
-      <EnTete />
+      <EnTete visite={!!p.maison_temoin} />
       <main id="contenu" tabIndex={-1} className="flex-1 outline-none">{children}</main>
       <footer className="bg-nuit text-white">
         <div className="cadre grid gap-10 py-12 md:grid-cols-[1.2fr_1fr_1fr]">

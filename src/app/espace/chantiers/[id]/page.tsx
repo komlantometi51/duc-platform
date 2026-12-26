@@ -5,6 +5,7 @@ import { DeposerDocument, ListeDocuments } from "@/components/espace/documents";
 import { BoutonTransferer } from "@/components/espace/comptes";
 import { Itineraire, Lien, ListeTaches } from "@/components/espace/morceaux";
 import { PhotosPrivees } from "@/components/espace/photos-privees";
+import { lireVisites, Visites } from "@/components/visite/visites-de";
 import { Bloc, Chiffre, EnTetePage, Fiche, Jauge, LienBouton, Onglets, Statut, Tableau, Vide } from "@/components/ui/base";
 import { CarteLieux } from "@/components/ui/carte-lieux";
 import { BoutonAnnulerTransaction, BoutonFormulaire, BoutonSupprimer, ChoixStatut } from "@/components/ui/formulaire";
@@ -43,15 +44,15 @@ export default async function Chantier({ params, searchParams }: Recherche & { p
       </dl>
       <Onglets base={`/espace/chantiers/${id}`} actif={onglet} onglets={rubriques} />
       {onglet === "suivi" && await (async () => {
-        const jalons = lignes(await s.from("jalons").select("*").eq("projet_id", id).order("ordre").order("created_at"));
-        return <div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
+        const [r, visites] = await Promise.all([s.from("jalons").select("*").eq("projet_id", id).order("ordre").order("created_at"), lireVisites(s, "projet_id", id)]), jalons = lignes(r);
+        return <div className="space-y-6"><Visites visites={visites} /><div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
           <Bloc titre="Étapes" action={gere && <BoutonFormulaire petit ressource="jalons" fixes={fixe} champs={C.champsJalon} valeurs={{ ordre: jalons.length + 1 }} titre="Nouvelle étape">Ajouter une étape</BoutonFormulaire>}>
             <Tableau legende="Étapes du chantier" lignes={jalons} vide="Aucune étape n'est encore définie." colonnes={[{ titre: "Étape", cellule: (j) => j.nom }, { titre: "Date prévue", cellule: (j) => formaterDate(j.date_prevue) }, { titre: "État", cellule: (j) => gere ? <ChoixStatut table="jalons" id={j.id} valeur={j.statut} options={L.STATUTS_JALON} label={`État de ${j.nom}`} /> : <Statut code={j.statut} libelles={L.STATUTS_JALON} /> }]}
               actions={gere ? (j) => <><BoutonFormulaire petit variante="secondaire" ressource="jalons" id={j.id} fixes={fixe} champs={C.champsJalon} valeurs={j} titre="Modifier l'étape">Modifier</BoutonFormulaire><BoutonSupprimer table="jalons" id={j.id} nom={j.nom} /></> : undefined} />
           </Bloc>
           <div className="space-y-6"><Bloc titre="Informations"><div className="p-5"><Fiche className="sm:grid-cols-1!" lignes={[["Maître d'ouvrage", p.clients ? (d.btp ? <Lien href={`/espace/clients/${p.clients.id}`}>{nomDe(p.clients)}</Lien> : nomDe(p.clients)) : "Sans client"], ["Chef de chantier", nomDe(p.profils, "À désigner")], ["Type d'ouvrage", p.type_projet], ["Début", formaterDate(p.date_debut)], ["Livraison prévue", formaterDate(p.date_livraison)], ["Description", p.description && <span className="font-normal whitespace-pre-line">{p.description}</span>]]} /></div></Bloc>
             {p.latitude !== null && p.longitude !== null && <CarteLieux className="h-64" label="Emplacement du chantier" points={[{ id, latitude: p.latitude, longitude: p.longitude, titre: p.nom }]} />}</div>
-        </div>;
+        </div></div>;
       })()}
       {onglet === "budget" && <Bloc titre="Dépenses du chantier" action={gere && <BoutonFormulaire petit ressource="depenses" fixes={fixe} champs={C.champsDepense} titre="Nouvelle dépense">Ajouter une dépense</BoutonFormulaire>}>
         <Tableau legende="Dépenses" lignes={lignes(await s.from("depenses").select("*").eq("projet_id", id).order("date_depense", { ascending: false }).limit(500))} vide="Aucune dépense enregistrée." colonnes={[

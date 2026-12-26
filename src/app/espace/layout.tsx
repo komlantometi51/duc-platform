@@ -22,7 +22,7 @@ export default async function Espace({ children }: { children: React.ReactNode }
     groupe("Chantiers", [[d.encadreBtp || d.client, "/chantiers", d.client ? "Mes chantiers" : "Chantiers"], [d.encadreBtp, "/equipes", "Personnel et affectations"], [d.encadreBtp, "/moyens", "Stocks et machines"], [d.encadreBtp, "/carte", "Localisation"]]),
     groupe("Immobilier", [[d.immo, "/biens", "Parc immobilier"], [d.immo, "/contrats", "Contrats, baux et ventes"], [d.immo, "/demandes", "Demandes reçues"], [d.client && !!fiche?.types.some((t) => t !== "MAITRE_OUVRAGE"), "/mon-immobilier", "Mes biens et mon bail"]]),
     groupe("Gestion", [[d.btp || d.immo, "/clients", "Registre des clients"], [d.immo || d.secretaire, "/finances", d.secretaire ? "Paiements" : "Finances"], [d.client, "/paiements", "Mes paiements"], [d.encadreBtp || d.client, "/factures", "Devis et factures"], [true, "/documents", "Documents"]]),
-    groupe("Administration", [[d.admin, "/realisations", "Réalisations publiées"], [d.admin, "/comptes", "Comptes et rôles"], [d.admin, "/journal", "Journal des actions"], [d.admin, "/parametres", "Paramètres"]]),
+    groupe("Administration", [[d.admin, "/realisations", "Réalisations publiées"], [d.admin, "/visites", "Visites virtuelles"], [d.admin, "/comptes", "Comptes et rôles"], [d.admin, "/journal", "Journal des actions"], [d.admin, "/parametres", "Paramètres"]]),
   ].filter((g) => g.liens.length);
   const role = ROLES[profil.role] + (profil.departement ? `, ${DEPARTEMENTS[profil.departement]}` : "");
   return (
