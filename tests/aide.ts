@@ -44,7 +44,9 @@ async function administrateur(etiquette: string): Promise<Compte> {
     const a = adminLocal(), c = visiteur(), r = await c.auth.signInWithPassword({ email: a.email, password: MOT_DE_PASSE }); if (r.error) throw r.error;
     const v = await c.auth.mfa.challengeAndVerify({ factorId: r.data.user.factors![0].id, code: codeTotp(a.secret) }); if (v.error) throw v.error;
     await s.from("profils").update({ prenom: etiquette, nom: "Test" }).eq("id", a.id);
-    return { id: a.id, email: a.email, fiche: (await s.from("clients").select("id").eq("profil_id", a.id).single()).data!.id, c };
+    // L'effacement des essais retire aussi cette fiche : elle est alors refaite.
+    const fiche = (await s.from("clients").select("id").eq("profil_id", a.id).maybeSingle()).data ?? (await s.from("clients").insert({ prenom: etiquette, nom: "Test", email: a.email, profil_id: a.id }).select("id").single()).data!;
+    return { id: a.id, email: a.email, fiche: fiche.id, c };
   }
   if (actuel) await s.from("profils").update({ role: "CLIENT" }).eq("id", actuel.id);
   const a = await compte(etiquette, "CLIENT"), r = await s.from("profils").update({ role: "ADMIN" }).eq("id", a.id); if (r.error) throw r.error;

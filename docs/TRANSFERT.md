@@ -34,7 +34,7 @@ S'il a déjà un compte sur le site, le message lui demande seulement de se conn
 ## 4. Vérifier ensemble
 - Il voit **Espace administrateur** et tous les chantiers.
 - Dans **Journal**, il voit « Transfert préparé », puis « Transfert terminé », avec la date et les deux noms.
-- De votre côté, le site vous déconnecte. Si vous vous reconnectez, vous arrivez dans un espace client vide.
+- De votre côté, vos pages d'administrateur se ferment tout de suite : vous arrivez dans un espace client vide.
 - Il ouvre **Mon profil**, **Double authentification**, et relie un **deuxième téléphone** de secours.
 - Il peut ensuite désactiver votre ancien compte dans **Comptes et rôles**.
 
