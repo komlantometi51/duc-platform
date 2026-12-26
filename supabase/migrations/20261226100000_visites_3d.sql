@@ -43,4 +43,4 @@ grant execute on function private.dossier_fichier(text) to anon;
 
 -- Maison témoin du site : l'administrateur peut la retirer. Ses finitions choisies accompagnent la demande de devis.
 alter table public.parametres add maison_temoin boolean not null default true;
-alter table public.contacts add choix_maison text check (choix_maison ~ '^1-[a-z0-9_-]{1,1500}$');
+alter table public.contacts add choix_maison text check (choix_maison ~ '^1-[a-z0-9_-]+$' and char_length(choix_maison) <= 1500);

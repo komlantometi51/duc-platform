@@ -31,7 +31,7 @@ test("chantier : création, étape, dépense corrigée puis annulée, rapport av
   await page.getByRole("button", { name: /^Annuler/ }).click();
   await boite(page).getByLabel("Motif de l'annulation").fill("Livraison refusée"); await enregistre(page, "Annuler la transaction");
   await expect(page.getByText("Reste 9 000 000 FCFA")).toBeVisible(); await expect(page.getByText("Livraison refusée")).toBeVisible();
-  await page.getByRole("link", { name: "Rapports", exact: true }).click();
+  await page.getByRole("link", { name: "Rapports de visite", exact: true }).click();
   await page.getByRole("button", { name: "Écrire un rapport" }).click();
   await boite(page).getByLabel("Compte-rendu").fill("Visite de contrôle : tout est conforme.");
   await boite(page).locator("input[type=file]").setInputFiles({ name: "chantier.png", mimeType: "image/png", buffer: await sharp({ create: { width: 2400, height: 1600, channels: 3, background: "#536574" } }).png().toBuffer() });
@@ -92,7 +92,8 @@ test("devis : brouillon, envoi, acceptation par le client, facture payée", asyn
     await page.getByRole("button", { name: "Ajouter une ligne" }).click(); await boite(page).getByLabel("Désignation").fill("Peinture intérieure"); await boite(page).getByLabel("Prix unitaire").fill("100000"); await enregistre(page);
     await page.getByRole("button", { name: type === "DEVIS" ? "Envoyer le devis" : "Émettre la facture" }).click();
     await expect(page.getByRole("heading", { level: 1, name: type === "DEVIS" ? /^DEV-/ : /^FAC-/ })).toBeVisible();
-    return page.url();
+    // Même dossier pour chacun : l'adresse commune mène à l'espace de la personne.
+    return page.url().replace("/admin/", "/espace/");
   };
   const devis = await creer("DEVIS");
   const c = await browser.newContext(), client = await c.newPage();
@@ -126,7 +127,7 @@ test("documents : dépôt, faux PDF refusé, téléchargement", async ({ page })
 test("demande de projet et demande de visite arrivent à l'équipe", async ({ page, browser }) => {
   const nom = unique("Ma villa");
   await connecter(page, "acheteur");
-  await page.getByRole("button", { name: "Nouveau projet" }).click(); await boite(page).getByLabel("Nom de votre projet").fill(nom); await boite(page).getByLabel("Type d'ouvrage").fill("Villa"); await boite(page).getByLabel("Lieu").fill("Lomé"); await boite(page).getByLabel("Budget prévu").fill("20000000"); await boite(page).getByLabel("Vos besoins").fill("Une villa de quatre chambres."); await enregistre(page, "Demander la visite");
+  await page.getByRole("button", { name: "Nouveau projet" }).click(); await boite(page).getByLabel("Nom de votre projet").fill(nom); await boite(page).getByLabel("Type d'ouvrage").fill("Villa"); await boite(page).getByLabel("Lieu").fill("Lomé"); await boite(page).getByLabel("Budget prévu").fill("20000000"); await boite(page).getByLabel("Vos besoins").fill("Une villa de quatre chambres."); await enregistre(page, "Envoyer ma demande");
   await expect(page.getByRole("heading", { level: 1, name: nom })).toBeVisible();
   await page.goto(`/immobilier/${donnees().maison}`); await page.getByRole("button", { name: "Demander la visite" }).click(); await expect(page.getByText("Votre demande est envoyée.")).toBeVisible();
   const c = await browser.newContext(), a = await c.newPage(); await connecter(a, "admin", "/espace/chantiers?onglet=demandes"); await expect(a.getByRole("link", { name: nom })).toBeVisible();

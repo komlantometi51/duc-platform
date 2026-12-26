@@ -37,7 +37,7 @@ test("messagerie : pièces jointes et groupe de chantier, invisibles des autres"
   await page.getByLabel("Fichiers à joindre").setInputFiles([{ name: "etat.pdf", mimeType: "application/pdf", buffer: PDF() }, { name: "salon.png", mimeType: "image/png", buffer: photo }]);
   await page.getByLabel("Votre message").fill(texte); await page.getByRole("button", { name: "Envoyer", exact: true }).click();
   await expect(page.getByRole("log").getByText(texte)).toBeVisible(); await expect(page.getByRole("log").getByAltText("salon.png").last()).toBeVisible();
-  const fil = page.url(), piece = (await page.getByRole("log").getByRole("link", { name: "etat.pdf" }).last().getAttribute("href"))!;
+  const fil = page.url().replace(/\/(admin|equipe|client)\//, "/espace/"), piece = (await page.getByRole("log").getByRole("link", { name: "etat.pdf" }).last().getAttribute("href"))!;
   expect((await page.request.get(piece)).status()).toBe(200);
   const s = await autre(browser, "secretaire", "/espace/messages"); await s.p.locator("details").filter({ hasText: "Locataires" }).getByRole("link", { name: /Luc Test/ }).click(); await expect(s.p.getByRole("log").getByText(texte)).toBeVisible(); expect((await s.p.request.get(piece)).status()).toBe(200); await s.c.close();
   for (const qui of ["admin", "ouvrier", "client"]) { const x = await autre(browser, qui); await x.p.goto(fil); await expect(x.p.getByRole("heading", { level: 1 })).toBeVisible(); await expect(x.p.getByText(texte)).toHaveCount(0); expect((await x.p.request.get(piece)).status()).toBe(404); await x.c.close(); }

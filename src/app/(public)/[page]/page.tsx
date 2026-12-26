@@ -18,7 +18,7 @@ const PAGES: Record<string, { titre: string; sections: (p: Partial<Parametres>) 
     ]; } },
   confidentialite: { titre: "Confidentialité", sections: (p) => [
     ["Qui utilise vos données", <>{p.raison_sociale || A_COMPLETER} est responsable de vos données. Personne à contacter : {p.delegue_donnees || p.email || A_COMPLETER}.</>],
-    ["Ce que nous enregistrons", <ul key="d"><li>Compte : nom, prénom, e-mail, téléphone.</li><li>Dossier : chantiers, biens, baux, paiements, documents déposés, messages.</li><li>Location : les éléments utiles pour évaluer un dossier (profession, revenus, garant).</li><li>Formulaire de contact : ce que vous y écrivez.</li></ul>],
+    ["Ce que nous enregistrons", <ul key="d"><li>Compte : nom, prénom, e-mail ou identifiant, téléphone.</li><li>Dossier : chantiers, biens, baux, paiements, documents déposés, messages.</li><li>Location : les éléments utiles pour évaluer un dossier (profession, revenus, garant).</li><li>Chantier : rapports du soir, ouvriers présents, matériaux et photos.</li><li>Formulaire de contact : ce que vous y écrivez, et les finitions choisies dans la maison témoin.</li></ul>],
     ["Pourquoi", "Pour répondre à vos demandes, exécuter nos contrats, tenir la comptabilité et protéger les comptes. Vos données ne sont ni vendues, ni utilisées pour de la publicité."],
     ["Qui peut les voir", "Seulement les personnes de l'équipe qui en ont besoin pour votre dossier. Un client ne voit jamais le dossier d'un autre. Nos hébergeurs, Vercel et Supabase, stockent les données pour notre compte."],
     ["Combien de temps", <>Pendant la durée du contrat, puis pendant la durée exigée par la loi pour les pièces comptables et contractuelles. Durée retenue : {A_COMPLETER}.</>],
@@ -34,6 +34,7 @@ const PAGES: Record<string, { titre: string; sections: (p: Partial<Parametres>) 
   ] },
   cookies: { titre: "Cookies", sections: () => [
     ["Ce que le site dépose", "Un seul type de cookie : celui qui garde votre session ouverte quand vous êtes connecté. Il est indispensable et disparaît quand vous vous déconnectez."],
+    ["Ce qui reste sur votre appareil", "Vos choix dans la maison témoin. Pour les équipes : le brouillon et les photos du rapport du soir, effacés dès que le rapport est envoyé. Rien de cela ne sert à vous suivre."],
     ["Ce que le site ne fait pas", "Aucun cookie publicitaire, aucune mesure d'audience, aucun suivi d'un site à l'autre. C'est pourquoi aucun bandeau ne vous est présenté."],
     ["Cartes", "Les pages avec une carte chargent des images depuis OpenStreetMap, qui reçoit alors votre adresse IP."],
   ] },

@@ -30,12 +30,25 @@ Le PDF est prioritaire pour les fonctionnalités. Sa partie III (25 questions d'
 ## Espace administrateur (demande du propriétaire, en complément du PDF)
 Tableau de bord, chantiers, localisation, personnel, affectations et transferts, annonces avec accusés de lecture, messagerie, immobilier, finances avec export, documents avec versions, stocks et machines, tâches et calendrier, comptes. Les personnes ne sont jamais localisées.
 
+## Trois espaces séparés (demande du propriétaire)
+- `/admin` : un seul compte, double authentification obligatoire. `/equipe` : tout le personnel. `/client` : maîtres d'ouvrage, propriétaires, locataires, acheteurs.
+- Une page absente d'un espace n'y existe pas. La base refuse aussi les données : la séparation ne dépend pas de l'affichage.
+- Comptes du personnel avec ou sans e-mail, mot de passe temporaire à changer, réinitialisation, désactivation qui ferme les sessions.
+- Transfert de l'administration et effacement des essais : `docs/TRANSFERT.md`.
+- Rapport du soir : un par chantier et par jour, brouillon hors réseau, stock recalculé, écarts, relecture, copie choisie envoyée au client avec PDF.
+- La main-d'œuvre est comptée à part des dépenses : un client ne peut pas déduire les salaires.
+- Visites virtuelles : maison témoin en 3D, modèles GLB et photos à 360° par bien, chantier ou réalisation.
+
 ## Qui voit quoi
 | Donnée | Administrateur | Chef de département BTP | Chef de département immobilier | Chef de chantier | Secrétaire | Employé | Client |
 |---|---|---|---|---|---|---|---|
 | Chantiers, jalons, dépenses, rapports | gère tout | gère tout | non | gère les siens | nom et référence | non | lit les siens |
 | Ouvriers et affectations | gère | gère | non | lit | non | lit les siennes | non |
-| Stock et machines | gère | gère | non | lit, note ses sorties et ses pannes | non | non | non |
+| Dépôt et machines | gère | gère | non | lit, note ses sorties et ses pannes | non | non | non |
+| Stock du chantier, demandes de matériaux | gère | gère | non | gère les siens | non | lit et signale sur ses chantiers | non |
+| Rapport du soir | relit, envoie au client | lit | non | lit, rédige s'il est responsable | non | rédige s'il est responsable | la copie envoyée |
+| Main-d'œuvre du chantier | lit | lit | non | lit le total | non | non | non |
+| Visites virtuelles | gère | celles publiées | celles publiées | celles publiées | celles publiées | celles de ses chantiers | celles publiées |
 | Tâches | gère | celles du BTP | celles de l'immobilier | celles de ses chantiers | non | avance les siennes | non |
 | Biens, contrats, baux, ventes | gère | non | gère | non | lit biens, baux, ventes | non | ceux qui le concernent |
 | Clients | tous | maîtres d'ouvrage | tous | ceux de ses chantiers | lit | non | sa fiche |
@@ -47,6 +60,6 @@ Tableau de bord, chantiers, localisation, personnel, affectations et transferts,
 | Annonces du personnel | gère | publie | publie | lit | publie | lit | non |
 | Groupe de chantier | tous | tous | non | les siens | non | ses chantiers en cours | non |
 | Documents | gère tout | ceux des chantiers | clients et biens | ceux de ses chantiers | gère, n'efface que les siens | ceux partagés avec l'équipe | ceux partagés avec lui |
-| Comptes et rôles, journal, paramètres | gère, sauf son propre rôle | non | non | non | non | non | non |
+| Comptes et rôles, journal, paramètres | gère, sauf son propre rôle ; administrateur unique | non | non | non | non | non | non |
 
 Un client peut être à la fois maître d'ouvrage, propriétaire, locataire et acheteur : son espace réunit alors toutes ses informations.

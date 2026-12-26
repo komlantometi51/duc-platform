@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { connecter, donnees, ESPACES, sansDebordement, surveiller } from "./outils";
+import { MOT_DE_PASSE } from "../aide";
 
 const TOUTES = ["", "/messages", "/annonces", "/notifications", "/profil"];
 const ROLES: Record<string, { oui: string[]; non: string[] }> = {
@@ -38,8 +39,8 @@ for (const { role, partie, oui, non } of LOTS) test(`${role} (${partie}) : pages
   expect.soft(erreurs).toEqual([]);
   // Une page interdite n'existe pas dans l'espace de la personne, ou la renvoie à son accueil. Les liens « /espace » sont aiguillés de la même façon.
   for (const p of non) {
-    const r = await page.goto(`${chez}${adresse(p)}`); if (r?.status() !== 404) await expect.soft(page, p).toHaveURL(new RegExp(`${chez}$`));
-    await page.goto(`/espace${adresse(p)}`); await expect.soft(page, p).toHaveURL(new RegExp(`${chez}$`));
+    const r = await page.goto(`${chez}${adresse(p)}`); if (r?.status() !== 404) await expect.soft(page, p).toHaveURL(new RegExp(`${chez}(/mon-chantier)?$`));
+    await page.goto(`/espace${adresse(p)}`); await expect.soft(page, p).toHaveURL(new RegExp(`${chez}(/mon-chantier)?$`));
   }
   expect(problemes).toEqual([]);
 });
@@ -64,4 +65,12 @@ test("sans connexion, l'espace et les fichiers sont fermés", async ({ page, req
   await page.goto("/espace/finances"); await expect(page).toHaveURL(/connexion\?suite=%2Fespace%2Ffinances/);
   for (const e of ["/admin", "/equipe", "/client", "/transfert"]) { await page.goto(e); await expect(page).toHaveURL(new RegExp(`connexion\\?suite=%2F${e.slice(1)}`)); }
   for (const u of [`/api/rapports-soir/${donnees().soir}/pdf`, `/api/rapports-client/${donnees().soir}/pdf`, `/api/chantiers/${donnees().chantier}/zip`, `/api/factures/${donnees().chantier}/pdf`, `/api/documents/${donnees().chantier}`, `/api/pieces/${donnees().chantier}`, `/api/paies/${donnees().chantier}/pdf`, "/api/export/paiements?mois=2026-01"]) expect((await request.get(u)).status()).toBe(401);
+});
+test("administrateur : une connexion restée sans code est fermée dès qu'un autre appareil valide le sien", async ({ page, browser }) => {
+  const d = donnees();
+  await page.goto("/connexion?suite=/admin/journal"); await page.getByLabel("E-mail ou identifiant").fill(d.admin); await page.getByLabel("Mot de passe", { exact: true }).fill(MOT_DE_PASSE); await page.getByRole("button", { name: "Se connecter" }).click();
+  await page.getByLabel("Code à 6 chiffres").waitFor();
+  const c = await browser.newContext(); await connecter(await c.newPage(), "admin"); await c.close();
+  await page.getByLabel("Code à 6 chiffres").fill("123456"); await page.getByRole("button", { name: "Vérifier le code" }).click();
+  await expect(page.getByText("Par sécurité, reconnectez-vous ici.")).toBeVisible(); expect(new URL(page.url()).searchParams.get("suite")).toBe("/admin/journal");
 });

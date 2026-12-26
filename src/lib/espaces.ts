@@ -14,7 +14,8 @@ const estEspace = (s: string | undefined): s is Espace => s === "admin" || s ===
 /** Les liens du code et des notifications commencent par « /espace » : ils mènent à la même page dans l'espace où l'on se trouve. */
 export function dansEspace(href: string, chemin: string) {
   const ici = chemin.split("/")[1];
-  return estEspace(ici) ? href.replace(/^\/espace(?=[/?#]|$)/, `/${ici}`) : href;
+  // Les notifications d'avant les trois espaces gardent l'ancien nom de la page.
+  return estEspace(ici) ? href.replace("/espace/mon-travail", "/espace/mon-chantier").replace(/^\/espace(?=[/?#]|$)/, `/${ici}`) : href;
 }
 /** Adresse « /espace/… » vers l'espace de la personne. Une page absente de son espace mène à son accueil. */
 export function aiguiller(espace: Espace, morceaux: string[]) {

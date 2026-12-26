@@ -8,21 +8,27 @@ import { traduireAuth } from "@/lib/erreurs";
 import { supabaseNavigateur } from "@/lib/supabase/navigateur";
 
 type Etat = { etape: "lecture" | "presentation" } | { etape: "code"; facteurs: string[] } | { etape: "installation"; facteur: string; qr: string; secret: string } | { etape: "panne" };
+/** Dès qu'un appareil valide son code, le serveur ferme les connexions du compte restées sans code : il faut alors se reconnecter. */
+const fermee = (e: { code?: string; name?: string } | null, suite: string) => {
+  if (!e || !(e.code === "session_not_found" || e.name === "AuthSessionMissingError")) return false;
+  window.location.replace(`/auth/sortir?suite=${encodeURIComponent(suite)}`); return true;
+};
 /** Première fois : relier une application au compte. Ensuite : saisir le code qu'elle affiche. */
 export function DoubleAuthentification({ suite, ajouter, obligatoire }: { suite: string; ajouter: boolean; obligatoire: boolean }) {
   const [etat, setEtat] = useState<Etat>({ etape: "lecture" }), routeur = useRouter();
   useEffect(() => {
     let actif = true;
     void supabaseNavigateur().auth.mfa.listFactors().then(({ data, error }) => {
-      if (!actif) return;
+      if (!actif || fermee(error, suite)) return;
       setEtat(error ? { etape: "panne" } : data.totp.length && !ajouter ? { etape: "code", facteurs: data.totp.map((f) => f.id) } : { etape: "presentation" });
     });
     return () => { actif = false; };
-  }, [ajouter]);
+  }, [ajouter, suite]);
   const creation = useEnvoi(async () => {
     const { mfa } = supabaseNavigateur().auth, { data: liste } = await mfa.listFactors();
     for (const f of liste?.all ?? []) if (f.status === "unverified") await mfa.unenroll({ factorId: f.id });
     const { data, error } = await mfa.enroll({ factorType: "totp", issuer: "DUC Ingénierie", friendlyName: `Téléphone ajouté le ${new Date().toLocaleString("fr-FR")}` });
+    if (fermee(error, suite)) return null;
     if (error) return traduireAuth(error);
     setEtat({ etape: "installation", facteur: data.id, qr: data.totp.qr_code, secret: data.totp.secret });
     return null;
@@ -36,6 +42,7 @@ export function DoubleAuthentification({ suite, ajouter, obligatoire }: { suite:
     for (const factorId of facteurs) {
       const { error } = await supabaseNavigateur().auth.mfa.challengeAndVerify({ factorId, code });
       if (!error) { routeur.replace(suite); routeur.refresh(); return null; }
+      if (fermee(error, suite)) return null;
       derniere = traduireAuth(error);
     }
     return derniere;

@@ -83,7 +83,7 @@ test("inscription, confirmation par e-mail, déconnexion, mot de passe oublié",
 test("mauvais mot de passe et redirection piégée refusés", async ({ page }) => {
   await page.goto("/connexion?suite=//site-pirate.example");
   await page.getByLabel("E-mail").fill(donnees().client); await page.getByLabel("Mot de passe", { exact: true }).fill("Mauvais-mot-1"); await page.getByRole("button", { name: "Se connecter" }).click();
-  await expect(page.getByText("E-mail ou mot de passe incorrect.")).toBeVisible();
+  await expect(page.getByText("Identifiant ou mot de passe incorrect.")).toBeVisible();
   await page.getByLabel("Mot de passe", { exact: true }).fill("Essai-local-2026"); await page.getByRole("button", { name: "Se connecter" }).click();
   await expect(page).toHaveURL(/localhost:3100\/espace$/);
 });

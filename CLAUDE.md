@@ -14,15 +14,23 @@
 - Les annonces d'affectation sont visibles par le personnel seulement.
 - Une conversation privée n'est visible que par ses deux participants, même pour l'administrateur, qui voit en plus les groupes de chantier.
 - Les chantiers sont localisés, jamais les personnes.
+- Trois espaces séparés : admin, équipe (tout le personnel), client. Personne n'ouvre une page d'un autre espace.
+- Un seul administrateur, avec double authentification. Ce rôle ne s'attribue jamais : il se transfère (`docs/TRANSFERT.md`). Aucune adresse e-mail en dur dans le code.
+- Le client ne voit que les rapports envoyés par l'administrateur, sans notes internes, noms ni salaires.
+- L'effacement des données de test se fait seulement avec l'accord du propriétaire, avant la mise en service.
 - Couleurs : #536574, #D6B36A, #F2E5C2, #3D3024, #0F172A.
 
 ## Repères techniques
-- `src/app/(public)` : vitrine. `src/app/(compte)` : connexion et inscription. `src/app/espace` : espace connecté (tous rôles).
+- `src/app/(public)` : vitrine. `src/app/(compte)` : connexion et inscription. `src/app/{admin,equipe,client}` : pages fines des trois espaces, contenu dans `src/ecrans`. Liste des pages par espace : `src/lib/espaces.ts`.
+- Les liens s'écrivent `/espace/…` (code et notifications) : `components/ui/lien.tsx` et `src/app/espace/[[...chemin]]` les mènent à l'espace de la personne.
+- `private.mon_role()` renvoie `null` pour un compte inactif, un mot de passe temporaire ou un administrateur sans code (aal2) : tous les droits en dépendent.
+- Le reste d'un matériau n'est jamais écrit à la main : `releves_stock` recalcule toute la suite. Un client lit `rapports_client`, jamais `rapports_soir` ni `main_oeuvre`.
+- Rapport hors réseau : `src/lib/hors-ligne.ts` et `public/sw.js`.
 - `supabase/migrations` : seule source de vérité de la base. Toute table a la RLS activée.
 - Les droits sont appliqués par la base (RLS et déclencheurs du schéma `private`), l'interface ne fait que les refléter.
 - La clé `service_role` n'est jamais utilisée par le site.
 - Les fichiers vont du navigateur au stockage Supabase, puis la fonction Edge `verifier-fichier` contrôle leur contenu (documents et pièces jointes).
-- La fonction Edge `creer-compte` donne à l'administrateur un lien d'activation. Elle ne fixe jamais de mot de passe et refuse un compte déjà activé.
+- La fonction Edge `creer-compte` donne un lien d'activation, ou un identifiant avec un mot de passe temporaire pour le personnel sans e-mail. Elle exige l'administrateur avec son code.
 - Le stock change seulement par `mouvements_stock`, l'état d'une machine par `interventions_machine`.
 - Les informations de l'entreprise sont dans la table `parametres`, modifiable dans Espace > Paramètres.
 - Next.js 16 : le fichier d'interception s'appelle `src/proxy.ts`.
@@ -31,4 +39,4 @@
 - `npm run dev`, `npm run build`, `npm run lint`, `npm run typecheck`
 - `npm test` : tests unitaires
 - `npx supabase start` puis `npm run test:droits` : droits de chaque rôle sur une base locale
-- `npm run test:e2e` : parcours Playwright (base locale démarrée)
+- `npm run test:e2e` : parcours Playwright (base locale démarrée). Le projet `remise` efface et transfère la base locale : il passe en dernier.
