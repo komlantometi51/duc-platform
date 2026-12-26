@@ -13,7 +13,10 @@ const role: Champ[] = [
   { nom: "role", label: "Rôle", type: "liste", requis: true, options: o(L.ROLES_ATTRIBUABLES), defaut: "CLIENT" },
   { nom: "departement", label: "Département", type: "liste", requis: true, options: o(L.DEPARTEMENTS), si: { champ: "role", valeurs: ["CHEF_DEPARTEMENT"] } },
 ];
-export const champsCompte: Champ[] = [...role, { nom: "actif", label: "Compte actif", type: "oui" }];
+export const champsCompte: Champ[] = [...role,
+  { nom: "espace_client", label: "Espace client (chantiers, achats, biens possédés)", type: "oui", si: { champ: "role", valeurs: ["CLIENT"] } },
+  { nom: "espace_location", label: "Espace location (logements, bail, loyers)", type: "oui", si: { champ: "role", valeurs: ["CLIENT"] }, aide: "À cocher quand le dossier est validé. Un bail enregistré l'ouvre tout seul." },
+  { nom: "actif", label: "Compte actif", type: "oui" }];
 export const champsInvitation: Champ[] = [{ nom: "email", label: "E-mail de la personne", type: "email", requis: true, large: true }, ...champsProfil.map((c) => ({ ...c, auto: undefined })), ...role];
 
 export const champsEquipe: Champ[] = [...champsProfil.map((c) => ({ ...c, auto: undefined })), { ...role[0], options: o(L.ROLES_EQUIPE), defaut: "EMPLOYE" }, role[1]];

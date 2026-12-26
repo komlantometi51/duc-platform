@@ -42,7 +42,7 @@ const reference = facultatif(100);
 
 export const RESSOURCES = {
   profils: z.object({ prenom: texte(1, 80), nom: texte(1, 80), telephone }),
-  comptes: avecDepartement(z.object({ role: cles(L.ROLES_ATTRIBUABLES), departement: nullable(cles(L.DEPARTEMENTS)), actif: oui })),
+  comptes: avecDepartement(z.object({ role: cles(L.ROLES_ATTRIBUABLES), departement: nullable(cles(L.DEPARTEMENTS)), espace_client: oui, espace_location: oui, actif: oui })),
   invitations: avecDepartement(z.object({ email, role: cles(L.ROLES_ATTRIBUABLES), departement: nullable(cles(L.DEPARTEMENTS)), prenom: texte(1, 80), nom: texte(1, 80), telephone })),
   compte_equipe: avecDepartement(z.object({ role: cles(L.ROLES_EQUIPE), departement: nullable(cles(L.DEPARTEMENTS)), prenom: texte(1, 80), nom: texte(1, 80), telephone })),
   transfert_admin: z.object({ email, prenom: texteVide(80), nom: texteVide(80) }),

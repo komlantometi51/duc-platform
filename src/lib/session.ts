@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createElement, type ComponentType } from "react";
-import { espaceDuRole, type Espace } from "@/lib/espaces";
+import { espacesDe, type Espace } from "@/lib/espaces";
 import { supabaseServeur } from "@/lib/supabase/serveur";
 import type { Database } from "@/lib/base.types";
 
@@ -34,8 +34,8 @@ export async function exiger(...roles: Role[]): Promise<Profil> {
 }
 /** Une personne qui ouvre la page d'un autre espace est ramenée dans le sien. */
 export async function exigerEspace(espace: Espace) {
-  const profil = await exiger(), sien = espaceDuRole(profil.role);
-  if (sien !== espace) redirect(`/${sien}`);
+  const profil = await exiger(), miens = espacesDe(profil);
+  if (!miens.includes(espace)) redirect(`/${miens[0]}`);
   return profil;
 }
 /** Chaque page contrôle elle-même l'espace : le cadre autour d'elle n'est pas recalculé à chaque visite. */

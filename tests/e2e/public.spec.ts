@@ -62,6 +62,9 @@ test("inscription, confirmation par e-mail, déconnexion, mot de passe oublié",
     throw new Error("e-mail absent");
   };
   await page.goto("/inscription");
+  // L'inscription commence par un choix ; le personnel n'y figure pas.
+  await expect(page.getByText("Votre compte est créé par l'administrateur")).toBeVisible();
+  await page.getByRole("link", { name: "Location", exact: false }).first().click();
   await page.getByLabel("Prénom").fill("Nadia"); await page.getByLabel("Nom", { exact: true }).fill("Essai"); await page.getByLabel("E-mail").fill(email); await page.getByLabel("Mot de passe", { exact: true }).fill("court");
   await page.getByRole("button", { name: "Créer mon espace" }).click();
   await expect(page.getByText("Au moins 10 caractères.")).toBeVisible();
@@ -69,7 +72,11 @@ test("inscription, confirmation par e-mail, déconnexion, mot de passe oublié",
   await page.getByRole("button", { name: "Créer mon espace" }).click();
   await expect(page.getByRole("heading", { name: "Ouvrez votre boîte e-mail" })).toBeVisible();
   await page.goto(await lien(/confirm/i));
+  // Le bouton « Location » n'ouvre que l'espace location : l'espace client reste fermé.
+  await expect(page).toHaveURL(/\/location$/);
   await expect(page.getByRole("heading", { name: "Bonjour Nadia" })).toBeVisible();
+  await page.goto("/client"); await expect(page).toHaveURL(/\/location$/);
+  await page.goto("/location/logements"); await expect(page.getByRole("heading", { name: "Logements à louer" })).toBeVisible();
   await page.goto("/espace/profil");
   await page.getByRole("main").getByRole("button", { name: "Se déconnecter" }).click();
   await page.waitForURL(/connexion/);
@@ -82,7 +89,7 @@ test("inscription, confirmation par e-mail, déconnexion, mot de passe oublié",
   await expect(page.getByRole("heading", { name: "Bonjour Nadia" })).toBeVisible();
 });
 test("mauvais mot de passe et redirection piégée refusés", async ({ page }) => {
-  await page.goto("/connexion?suite=//site-pirate.example");
+  await page.goto("/connexion?profil=client&suite=//site-pirate.example");
   await page.getByLabel("E-mail").fill(donnees().client); await page.getByLabel("Mot de passe", { exact: true }).fill("Mauvais-mot-1"); await page.getByRole("button", { name: "Se connecter" }).click();
   await expect(page.getByText("Identifiant ou mot de passe incorrect.")).toBeVisible();
   await page.getByLabel("Mot de passe", { exact: true }).fill("Essai-local-2026"); await page.getByRole("button", { name: "Se connecter" }).click();

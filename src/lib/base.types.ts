@@ -761,14 +761,14 @@ isOneToOne: false
                   ]
                 },"profils": {
                   Row: {
-                    "actif": boolean,"created_at": string,"departement": Database["public"]['Enums']["departement"] | null,"email": string,"id": string,"identifiant": string | null,"mot_de_passe_temporaire": boolean,"nom": string,"prenom": string,"role": Database["public"]['Enums']["role_utilisateur"],"telephone": string | null
+                    "actif": boolean,"created_at": string,"departement": Database["public"]['Enums']["departement"] | null,"email": string,"id": string,"espace_client": boolean,"espace_location": boolean,"identifiant": string | null,"mot_de_passe_temporaire": boolean,"nom": string,"prenom": string,"role": Database["public"]['Enums']["role_utilisateur"],"telephone": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "actif"?: boolean,"created_at"?: string,"departement"?: Database["public"]['Enums']["departement"] | null,"email": string,"id": string,"identifiant"?: string | null,"mot_de_passe_temporaire"?: boolean,"nom"?: string,"prenom"?: string,"role"?: Database["public"]['Enums']["role_utilisateur"],"telephone"?: string | null
+                    "actif"?: boolean,"created_at"?: string,"departement"?: Database["public"]['Enums']["departement"] | null,"email": string,"id": string,"espace_client"?: boolean,"espace_location"?: boolean,"identifiant"?: string | null,"mot_de_passe_temporaire"?: boolean,"nom"?: string,"prenom"?: string,"role"?: Database["public"]['Enums']["role_utilisateur"],"telephone"?: string | null
                   }
                   Update: {
-                    "actif"?: boolean,"created_at"?: string,"departement"?: Database["public"]['Enums']["departement"] | null,"email"?: string,"id"?: string,"identifiant"?: string | null,"mot_de_passe_temporaire"?: boolean,"nom"?: string,"prenom"?: string,"role"?: Database["public"]['Enums']["role_utilisateur"],"telephone"?: string | null
+                    "actif"?: boolean,"created_at"?: string,"departement"?: Database["public"]['Enums']["departement"] | null,"email"?: string,"id"?: string,"espace_client"?: boolean,"espace_location"?: boolean,"identifiant"?: string | null,"mot_de_passe_temporaire"?: boolean,"nom"?: string,"prenom"?: string,"role"?: Database["public"]['Enums']["role_utilisateur"],"telephone"?: string | null
                   }
                   Relationships: [
                     

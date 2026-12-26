@@ -21,7 +21,7 @@ function Liens({ groupes, chemin, accueil }: { groupes: Groupe[]; chemin: string
     </div>
   ));
 }
-export function Navigation({ accueil, espace, groupes, moi, nom, role, notifications }: { accueil: string; espace: string; groupes: Groupe[]; moi: string; nom: string; role: string; notifications: number }) {
+export function Navigation({ accueil, espace, groupes, moi, nom, role, notifications, autre }: { accueil: string; espace: string; groupes: Groupe[]; moi: string; nom: string; role: string; notifications: number; autre?: { href: string; label: string } }) {
   const chemin = usePathname(), routeur = useRouter();
   const [ouvertSur, setOuvertSur] = useState<string | null>(null);
   const ouvert = ouvertSur === chemin;
@@ -42,7 +42,7 @@ export function Navigation({ accueil, espace, groupes, moi, nom, role, notificat
     return () => removeEventListener("keydown", echap);
   }, [ouvert]);
   const cloche = <Link href="/espace/notifications" className="relative grid size-11 place-items-center" aria-label={`Notifications${notifications ? `, ${notifications > 99 ? "99+" : notifications} non lues` : ""}`}><Bell aria-hidden />{notifications > 0 && <span aria-hidden className="absolute top-0.5 right-0 min-w-5 bg-or px-1 text-center text-xs leading-5 font-bold text-nuit">{notifications > 99 ? "99+" : notifications}</span>}</Link>;
-  const pied = <div className="border-t border-white/20 px-3 pt-4"><Link href="/espace/profil" className="block font-semibold break-words underline-offset-4 hover:underline">{nom}</Link><p className="text-sm text-[#b7c2cd]">{role}</p><div className="mt-3 flex flex-wrap gap-x-5"><Link href="/" className="py-1 underline underline-offset-4">Site public</Link><BoutonDeconnexion className="py-1 underline underline-offset-4" /></div></div>;
+  const pied = <div className="border-t border-white/20 px-3 pt-4">{autre && <Link href={autre.href} className="mb-3 block font-semibold text-or underline underline-offset-4">{autre.label}</Link>}<Link href="/espace/profil" className="block font-semibold break-words underline-offset-4 hover:underline">{nom}</Link><p className="text-sm text-[#b7c2cd]">{role}</p><div className="mt-3 flex flex-wrap gap-x-5"><Link href="/" className="py-1 underline underline-offset-4">Site public</Link><BoutonDeconnexion className="py-1 underline underline-offset-4" /></div></div>;
   return (
     <>
       <header className="sticky top-0 z-[1000] flex h-16 items-center justify-between bg-nuit px-4 text-white lg:hidden">

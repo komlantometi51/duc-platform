@@ -17,8 +17,8 @@ function politique(nonce: string) {
   ].join("; ");
 }
 
-/** Les trois espaces et les pages qui demandent d'être connecté. */
-const PRIVE = /^\/(espace|admin|equipe|client|transfert|double-authentification)(\/|$)/;
+/** Les espaces et les pages qui demandent d'être connecté. */
+const PRIVE = /^\/(espace|admin|equipe|client|location|transfert|double-authentification)(\/|$)/;
 
 export async function proxy(requete: NextRequest) {
   const nonce = btoa(crypto.randomUUID());

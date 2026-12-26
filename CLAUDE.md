@@ -14,18 +14,18 @@
 - Les annonces d'affectation sont visibles par le personnel seulement.
 - Une conversation privée n'est visible que par ses deux participants, même pour l'administrateur, qui voit en plus les groupes de chantier.
 - Les chantiers sont localisés, jamais les personnes.
-- Trois espaces séparés : admin, équipe (tout le personnel), client. Personne n'ouvre une page d'un autre espace.
+- Quatre espaces séparés : admin, équipe (tout le personnel), client (construction, achat, propriété) et location (logement loué). Personne n'ouvre une page d'un autre espace. Une même personne peut avoir client et location avec un seul compte : colonnes `espace_client` et `espace_location` de `profils`, que seul l'administrateur modifie, jamais la personne elle-même. Le bouton choisi à la connexion ou à l'inscription ne donne aucun droit.
 - Un seul administrateur, avec double authentification. Ce rôle ne s'attribue jamais : il se transfère (`docs/TRANSFERT.md`). Aucune adresse e-mail en dur dans le code.
 - Le client ne voit que les rapports envoyés par l'administrateur, sans notes internes, noms ni salaires.
 - L'effacement des données de test se fait seulement avec l'accord du propriétaire, avant la mise en service.
 - Couleurs : #536574, #D6B36A, #F2E5C2, #3D3024, #0F172A.
 
 ## Repères techniques
-- `src/app/(public)` : vitrine. `src/app/(compte)` : connexion et inscription. `src/app/{admin,equipe,client}` : pages fines des trois espaces, contenu dans `src/ecrans`. Liste des pages par espace : `src/lib/espaces.ts`.
+- `src/app/(public)` : vitrine. `src/app/(compte)` : connexion et inscription (trois choix : client, location, employé ; le personnel ne s'inscrit pas). `src/app/{admin,equipe,client,location}` : pages fines des quatre espaces, contenu dans `src/ecrans`. Liste des pages par espace : `src/lib/espaces.ts`.
 - Les liens s'écrivent `/espace/…` (code et notifications) : `components/ui/lien.tsx` et `src/app/espace/[[...chemin]]` les mènent à l'espace de la personne.
 - `private.mon_role()` renvoie `null` pour un compte inactif, un mot de passe temporaire ou un administrateur sans code (aal2) : tous les droits en dépendent.
 - Le reste d'un matériau n'est jamais écrit à la main : `releves_stock` recalcule toute la suite. Un client lit `rapports_client`, jamais `rapports_soir` ni `main_oeuvre`.
-- Animations : `src/components/effets`. Halo (`data-halo`), inclinaison (`data-incliner`), apparition (`.reveler`) et curseur : pages publiques seulement. Les trois espaces n'ont que le court enfoncement des boutons et « Retour en haut ».
+- Animations : `src/components/effets`. Halo (`data-halo`), inclinaison (`data-incliner`), apparition (`.reveler`) et curseur : pages publiques seulement. Les espaces privés n'ont que le court enfoncement des boutons et « Retour en haut ».
 - Rapport hors réseau : `src/lib/hors-ligne.ts` et `public/sw.js`.
 - `supabase/migrations` : seule source de vérité de la base. Toute table a la RLS activée.
 - Dans une règle de lecture ou une liste, comparer à une liste calculée une fois (`projet_id = any ((select private.projets_diriges())::uuid[])`), jamais une fonction appelée pour chaque ligne : sinon la page dépasse la limite de temps.

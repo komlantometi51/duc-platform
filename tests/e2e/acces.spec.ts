@@ -14,6 +14,7 @@ const ROLES: Record<string, { oui: string[]; non: string[] }> = {
   locataire: { oui: [...TOUTES, "/mon-immobilier", "/paiements", "/documents"], non: ["/finances", "/contrats", "/biens", "/clients", "/calendrier", "/taches", "/comptes"] },
   client: { oui: [...TOUTES, "/rapports", "/chantiers", "/chantiers/ID", "/chantiers/ID?onglet=rapports", "/factures", "/documents", "/paiements"], non: ["/taches", "/mon-chantier", "/rapport-du-soir", "/equipes", "/moyens", "/finances", "/biens", "/clients", "/comptes", "/journal"] },
   proprio: { oui: [...TOUTES, "/mon-immobilier", "/paiements"], non: ["/finances", "/contrats"] },
+  candidat: { oui: [...TOUTES, "/logements", "/visites", "/mon-bail", "/loyers", "/documents"], non: ["/chantiers", "/rapports", "/factures", "/paiements", "/mon-immobilier", "/taches", "/calendrier", "/mon-chantier", "/finances", "/biens", "/contrats", "/clients", "/comptes", "/journal"] },
 };
 // Douze pages par test : ils tournent en parallèle et une panne se repère plus vite.
 /** Tout le code HTML reçu : une donnée cachée à l'écran compte aussi. */
@@ -46,10 +47,10 @@ for (const { role, partie, oui, non } of LOTS) test(`${role} (${partie}) : pages
   }
   expect(problemes).toEqual([]);
 });
-for (const qui of ["admin", "btp", "immo", "chef", "secretaire", "ouvrier", "client", "proprio"]) test(`${qui} n'ouvre aucune page des deux autres espaces`, async ({ page }) => {
+for (const qui of ["admin", "btp", "immo", "chef", "secretaire", "ouvrier", "client", "proprio", "candidat"]) test(`${qui} n'ouvre aucune page des autres espaces`, async ({ page }) => {
   const chez = ESPACES[qui] ?? "/client", id = donnees().chantier, textes = surveillerTextes(page);
   await connecter(page, qui);
-  const PAGES: Record<string, string[]> = { "/admin": ["", "/finances", "/comptes", "/journal", "/remise", "/parametres", `/rapports/${donnees().soir}`, `/chantiers/${id}`, "/messages"], "/equipe": ["", "/mon-chantier", "/taches", `/chantiers/${id}`, "/rapport-du-soir", "/finances"], "/client": ["", "/paiements", "/rapports", `/chantiers/${id}`, "/mon-immobilier"] };
+  const PAGES: Record<string, string[]> = { "/admin": ["", "/finances", "/comptes", "/journal", "/remise", "/parametres", `/rapports/${donnees().soir}`, `/chantiers/${id}`, "/messages"], "/equipe": ["", "/mon-chantier", "/taches", `/chantiers/${id}`, "/rapport-du-soir", "/finances"], "/client": ["", "/paiements", "/rapports", `/chantiers/${id}`, "/mon-immobilier"], "/location": ["", "/logements", "/visites", "/mon-bail", "/loyers"] };
   for (const [espace, pages] of Object.entries(PAGES)) if (espace !== chez) for (const p of pages) { await page.goto(espace + p); await expect.soft(page, espace + p).toHaveURL(new RegExp(`^http://[^/]+${chez}(/|$|\\?)`)); }
   if (!["admin", "btp", "chef"].includes(qui)) { expect((await page.request.get(`/api/rapports-soir/${donnees().soir}/pdf`)).status()).toBe(404); expect(textes().join()).not.toContain("Prévoir une prime"); }
 });
@@ -65,12 +66,12 @@ test("un client ne voit jamais le dossier d'un autre, même avec l'adresse exact
 });
 test("sans connexion, l'espace et les fichiers sont fermés", async ({ page, request }) => {
   await page.goto("/espace/finances"); await expect(page).toHaveURL(/connexion\?suite=%2Fespace%2Ffinances/);
-  for (const e of ["/admin", "/equipe", "/client", "/transfert"]) { await page.goto(e); await expect(page).toHaveURL(new RegExp(`connexion\\?suite=%2F${e.slice(1)}`)); }
+  for (const e of ["/admin", "/equipe", "/client", "/location", "/transfert"]) { await page.goto(e); await expect(page).toHaveURL(new RegExp(`connexion\\?suite=%2F${e.slice(1)}`)); }
   for (const u of [`/api/rapports-soir/${donnees().soir}/pdf`, `/api/rapports-client/${donnees().soir}/pdf`, `/api/chantiers/${donnees().chantier}/zip`, `/api/factures/${donnees().chantier}/pdf`, `/api/documents/${donnees().chantier}`, `/api/pieces/${donnees().chantier}`, `/api/paies/${donnees().chantier}/pdf`, "/api/export/paiements?mois=2026-01"]) expect((await request.get(u)).status()).toBe(401);
 });
 test("administrateur : une connexion restée sans code est fermée dès qu'un autre appareil valide le sien", async ({ page, browser }) => {
   const d = donnees();
-  await page.goto("/connexion?suite=/admin/journal"); await page.getByLabel("E-mail ou identifiant").fill(d.admin); await page.getByLabel("Mot de passe", { exact: true }).fill(MOT_DE_PASSE); await page.getByRole("button", { name: "Se connecter" }).click();
+  await page.goto("/connexion?profil=employe&suite=/admin/journal"); await page.getByLabel("E-mail ou identifiant").fill(d.admin); await page.getByLabel("Mot de passe", { exact: true }).fill(MOT_DE_PASSE); await page.getByRole("button", { name: "Se connecter" }).click();
   await page.getByLabel("Code à 6 chiffres").waitFor();
   const c = await browser.newContext(); await connecter(await c.newPage(), "admin"); await c.close();
   await page.getByLabel("Code à 6 chiffres").fill("123456"); await page.getByRole("button", { name: "Vérifier le code" }).click();

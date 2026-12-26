@@ -6,10 +6,10 @@ import { NATURES_PAIEMENT, STATUTS_TRANSACTION } from "@/lib/libelles";
 import { avoir, maFiche } from "@/lib/session";
 import { supabaseServeur } from "@/lib/supabase/serveur";
 export const metadata: Metadata = { title: "Mes paiements" };
-export default async function MesPaiements() {
+export default async function MesPaiements({ location = false }: { location?: boolean } = {}) {
   await avoir("client");
   const fiche = await maFiche(), l = lignes(await (await supabaseServeur()).from("paiements").select("*, baux(biens(titre)), ventes(biens(titre)), projets(nom)").order("date_paiement", { ascending: false }).limit(300));
   const miens = l.filter((x) => x.client_id === fiche?.id), loyers = l.filter((x) => x.client_id !== fiche?.id);
   const tableau = (x: typeof l, vide: string) => <Tableau legende="Paiements" lignes={x} vide={vide} colonnes={[{ titre: "Reçu", cellule: (p) => p.numero }, { titre: "Type", cellule: (p) => <>{NATURES_PAIEMENT[p.nature]}<span className="block text-sm text-ardoise-fonce">{[p.baux?.biens?.titre ?? p.ventes?.biens?.titre ?? p.projets?.nom, p.periode && formaterDate(p.periode).replace(/^1 /, "")].filter(Boolean).join(", ")}</span></> }, { titre: "Date", cellule: (p) => formaterDate(p.date_paiement) }, { titre: "État", cellule: (p) => <><Statut code={p.statut} libelles={STATUTS_TRANSACTION} />{p.motif && <span className="block text-sm">{p.motif}</span>}</> }, { titre: "Montant", nombre: true, cellule: (p) => fcfa(p.montant) }]} actions={(p) => <LienBouton petit variante="secondaire" href={`/api/paiements/${p.id}/pdf`} prefetch={false}>Reçu PDF</LienBouton>} />;
-  return <><EnTetePage titre="Mes paiements" texte="Les versements enregistrés par l'agence. Une erreur ? Écrivez à la direction." /><div className="space-y-6"><Bloc titre="Mes versements">{tableau(miens, "Aucun versement enregistré.")}</Bloc>{loyers.length > 0 && <Bloc titre="Loyers reçus pour mes biens">{tableau(loyers, "")}</Bloc>}</div></>;
+  return <><EnTetePage titre={location ? "Mes loyers" : "Mes paiements"} texte="Les versements enregistrés par l'agence. Une erreur ? Écrivez à la direction." /><div className="space-y-6"><Bloc titre={location ? "Mes loyers versés" : "Mes versements"}>{tableau(miens, "Aucun versement enregistré.")}</Bloc>{loyers.length > 0 && <Bloc titre="Loyers reçus pour mes biens">{tableau(loyers, "")}</Bloc>}</div></>;
 }

@@ -48,10 +48,14 @@ export default async function preparer() {
     await creer(admin, "lignes_facture", { facture_id: f, designation: "Fourniture et pose", quantite: 1, prix_unitaire: 2500000, ordre: 1 });
     const { error } = await admin.c.from("factures").update({ statut: "EN_ATTENTE" }).eq("id", f); if (error) throw error;
   }
+  // Un candidat à la location : il s'est inscrit par le bouton « Location », il n'a pas encore de bail.
+  const candidat = await compte("Rita", "CLIENT");
+  { const { error } = await s.from("profils").update({ espace_client: false, espace_location: true }).eq("id", candidat.id); if (error) throw error; }
+  await creer(candidat, "demandes_immo", { bien_id: maison, utilisateur_id: candidat.id, message: "Bonjour, je souhaite visiter la maison familiale à Adidogomé." });
   await creer(admin, "annonces", { titre: "Réunion de chantier", contenu: "Rendez-vous lundi à 8 h au bureau.", audience: "PERSONNEL" });
   await creer(admin, "messages", { conversation_id: await filPrive(admin, client), contenu: "Bonjour, votre devis est disponible." });
   await creer(chef, "messages", { conversation_id: await fil(chantier), contenu: "Les fondations sont terminées." });
   mkdirSync("test-results", { recursive: true });
   const e = (c: Compte) => c.email;
-  writeFileSync("tests/e2e/.donnees.json", JSON.stringify({ admin: e(admin), btp: e(btp), immo: e(immo), chef: e(chef), secretaire: e(secretaire), ouvrier: e(ouvrier), chantier2, appartement, secretaireId: secretaire.id, client: e(client), locataire: e(locataire), proprio: e(proprio), acheteur: e(acheteur), autre: e(autre), chantier, maison, soir: soir.data }, null, 1));
+  writeFileSync("tests/e2e/.donnees.json", JSON.stringify({ admin: e(admin), btp: e(btp), immo: e(immo), chef: e(chef), secretaire: e(secretaire), ouvrier: e(ouvrier), chantier2, appartement, secretaireId: secretaire.id, client: e(client), candidat: e(candidat), locataire: e(locataire), proprio: e(proprio), acheteur: e(acheteur), autre: e(autre), chantier, maison, soir: soir.data }, null, 1));
 }

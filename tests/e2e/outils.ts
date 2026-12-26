@@ -2,12 +2,15 @@ import { mkdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 import { adminLocal, codeTotp, MOT_DE_PASSE } from "../aide";
 export const donnees = () => JSON.parse(readFileSync("tests/e2e/.donnees.json", "utf8")) as Record<string, string>;
-export const ESPACES: Record<string, string> = { admin: "/admin", btp: "/equipe", immo: "/equipe", chef: "/equipe", secretaire: "/equipe", ouvrier: "/equipe" };
+export const ESPACES: Record<string, string> = { admin: "/admin", btp: "/equipe", immo: "/equipe", chef: "/equipe", secretaire: "/equipe", ouvrier: "/equipe", candidat: "/location" };
 export async function connecter(page: Page, qui: string, suite?: string) {
   const chez = ESPACES[qui] ?? (suite?.startsWith("/equipe") ? "/equipe" : "/client"), vers = (suite ?? chez).replace(/^\/espace(?=[/?]|$)/, chez).replace("/mon-travail", "/mon-chantier");
   const entrer = async () => {
+    // La connexion commence par les trois portes : le personnel passe par la sienne, les autres par « Client ».
+    const personnel = ESPACES[qui] === "/equipe" || qui === "admin";
     await page.goto(`/connexion?suite=${encodeURIComponent(vers)}`);
-    await page.getByLabel("E-mail ou identifiant").fill(donnees()[qui] ?? qui);
+    await page.getByRole("link", { name: personnel ? "Employé / Ouvrier" : "Client", exact: false }).first().click();
+    await page.getByLabel(personnel ? "E-mail ou identifiant" : "E-mail", { exact: true }).fill(donnees()[qui] ?? qui);
     await page.getByLabel("Mot de passe", { exact: true }).fill(MOT_DE_PASSE);
     await page.getByRole("button", { name: "Se connecter" }).click();
     if (qui === "admin") { await page.getByLabel("Code à 6 chiffres").fill(codeTotp(adminLocal().secret)); await page.getByRole("button", { name: "Vérifier le code" }).click(); }

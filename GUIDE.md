@@ -7,14 +7,21 @@
 4. Créez les comptes (partie 2).
 5. Ajoutez vos **Réalisations** et vos **biens** avec leurs photos.
 
-## 2. Les trois espaces et les comptes
+## 2. Les quatre espaces et les comptes
 | Espace | Pour qui | Adresse |
 |---|---|---|
 | Administrateur | vous seul | `/admin` |
 | Équipe | chefs de département, chefs de chantier, secrétaire, employés et ouvriers | `/equipe` |
-| Client | constructions, propriétaires, locataires, acheteurs | `/client` |
+| Client | constructions, achats, propriétaires | `/client` |
+| Location | logements à louer, visites, bail, loyers | `/location` |
 
-Tout le monde utilise la même page de connexion. Chacun arrive dans son espace et ne peut pas ouvrir les deux autres. Il n'y a qu'un seul administrateur : ce rôle ne se donne pas, il se transmet (voir `docs/TRANSFERT.md`).
+La page de connexion propose trois portes : **Client**, **Location** et **Employé / Ouvrier**. La porte choisie ne donne aucun droit : le site regarde le compte et envoie la personne dans son espace. Vous, vous entrez par la porte « Employé / Ouvrier », avec votre code à 6 chiffres, et vous arrivez directement sur votre tableau de bord.
+
+- **Client** et **Location** créent eux-mêmes leur compte, et confirment leur e-mail.
+- **Employé ou ouvrier** ne s'inscrit jamais : vous créez son compte (voir plus bas).
+- Une même personne peut avoir **les deux espaces, client et location, avec un seul compte** : un lien en bas du menu passe de l'un à l'autre. Vous ouvrez ou fermez un espace dans **Comptes et rôles**, **Changer le rôle**. Un bail enregistré ouvre l'espace location tout seul : la personne ne devient locataire qu'après votre validation.
+
+Chacun arrive dans son espace et ne peut pas ouvrir ceux des autres. Il n'y a qu'un seul administrateur : ce rôle ne se donne pas, il se transmet (voir `docs/TRANSFERT.md`).
 
 - **La personne a un e-mail** : **Comptes et rôles**, **Créer un compte avec e-mail**. Envoyez-lui le lien. Elle choisit son mot de passe. Le lien expire au bout d'une heure environ : **Nouveau lien** en refait un.
 - **Elle n'a pas d'e-mail** : ouvrez sa fiche dans **Personnel et affectations**, puis **Créer son accès**. Le site affiche un identifiant et un mot de passe temporaire, une seule fois. Remettez-les en main propre. Elle doit choisir un nouveau mot de passe à la première connexion.

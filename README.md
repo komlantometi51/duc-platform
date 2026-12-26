@@ -1,6 +1,6 @@
 # DUC Ingénierie
 
-Plateforme de DUC Ingénierie (génie civil, bureau d'études, immobilier) à Lomé : site public, suivi de chantier, agence immobilière, finances, messagerie, visite virtuelle en 3D. Trois espaces séparés : administrateur, équipe, client.
+Plateforme de DUC Ingénierie (génie civil, bureau d'études, immobilier) à Lomé : site public, suivi de chantier, agence immobilière, finances, messagerie, visite virtuelle en 3D. Quatre espaces séparés : administrateur, équipe, client et location.
 
 - **Utiliser la plateforme** : [GUIDE.md](GUIDE.md)
 - **Fonctionnalités et droits de chaque rôle** : [PLAN.md](PLAN.md)
