@@ -28,3 +28,5 @@ Les tests n'utilisent que la base locale, jamais les vraies données. Le dernier
 
 ## Mise en ligne
 Chaque envoi sur `main` met le site à jour sur Vercel. Une modification de la base s'ajoute dans `supabase/migrations`, puis s'applique au projet Supabase.
+
+E-mails d'inscription et de mot de passe oublié : `docs/EMAILS.md`.

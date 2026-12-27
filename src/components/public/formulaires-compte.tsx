@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useState, type ComponentProps, type FormEvent } from "react";
+import { useEffect, useId, useState, type ComponentProps, type FormEvent } from "react";
 import { z } from "zod";
 import { Bouton, LienBouton } from "@/components/ui/base";
-import { traduireAuth } from "@/lib/erreurs";
+import { attenteAuth, delai, traduireAuth, type Attente } from "@/lib/erreurs";
 import { cheminInterne } from "@/lib/format";
 import { versAdresse } from "@/lib/identifiants";
 import { PROFILS, type NomProfil } from "@/lib/profils-compte";
@@ -28,17 +28,53 @@ export function Saisie({ label, erreur, aide, secret, ...r }: ComponentProps<"in
 }
 export const Alerte = ({ children }: { children: React.ReactNode }) => <p role="alert" className="border-l-4 border-danger bg-[#f7dfdb] px-4 py-3">{children}</p>;
 
-export function useEnvoi(action: (d: Record<string, string>) => Promise<string | Record<string, string> | null>) {
+/** Compte à rebours en secondes. Il suit l'horloge : un onglet en veille ne le retarde pas. */
+function useDecompte(depart = 0) {
+  const [fin, setFin] = useState(0), [reste, setReste] = useState(depart);
+  useEffect(() => {
+    const limite = fin || Date.now() + depart * 1000;
+    const t = setInterval(() => { const r = Math.max(0, Math.ceil((limite - Date.now()) / 1000)); setReste(r); if (!r) clearInterval(t); }, 500);
+    return () => clearInterval(t);
+  }, [fin, depart]);
+  return [reste, (secondes: number) => { setReste(secondes); setFin(Date.now() + secondes * 1000); }] as const;
+}
+/** Le délai défile à l'écran, mais un lecteur d'écran ne l'annonce qu'une fois. */
+export const AlerteAttente = ({ attente, reste }: { attente: Attente; reste: number }) => (
+  <div className="border-l-4 border-or bg-white px-4 py-3"><p role="alert">{attente.texte} <span className="sr-only">{delai(attente.secondes)}</span></p><p aria-hidden className="mt-1 font-semibold" data-delai>{delai(reste)}</p></div>
+);
+const refus = (e: { code?: string; status?: number; message: string }) => attenteAuth(e) ?? traduireAuth(e);
+
+export function useEnvoi(action: (d: Record<string, string>) => Promise<string | Attente | Record<string, string> | null>) {
   const [erreurs, setErreurs] = useState<Record<string, string>>({}), [alerte, setAlerte] = useState<string | null>(null), [enCours, setEnCours] = useState(false);
+  const [attente, setAttente] = useState<Attente | null>(null), [reste, attendre] = useDecompte();
   const soumettre = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setEnCours(true); setErreurs({}); setAlerte(null);
+    setEnCours(true); setErreurs({}); setAlerte(null); setAttente(null);
     const r = await action(Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>).catch(() => "La connexion a été coupée. Réessayez.");
-    if (typeof r === "string") setAlerte(r); else if (r) setErreurs(r);
+    if (typeof r === "string") setAlerte(r);
+    else if (r && typeof r.secondes === "number") { attendre(r.secondes); setAttente(r as Attente); }
+    else if (r) setErreurs(r as Record<string, string>);
     setEnCours(false);
   };
-  return { erreurs, alerte, enCours, soumettre };
+  // Pour un délai court et exact, le bouton attend aussi : un essai de plus serait refusé.
+  return { erreurs, alerte, enCours, soumettre, bloque: enCours || (!!attente && attente.secondes <= 120 && reste > 0), avis: attente && <AlerteAttente attente={attente} reste={reste} /> };
 }
+/** Renvoie un e-mail, une fois par minute au plus (réglage de Supabase). */
+function Renvoi({ libelle, depart, envoyer }: { libelle: string; depart: number; envoyer: () => Promise<{ error: { code?: string; status?: number; message: string } | null }> }) {
+  const [reste, attendre] = useDecompte(depart), [etat, setEtat] = useState<string | null>(null), [enCours, setEnCours] = useState(false);
+  const renvoyer = async () => {
+    setEnCours(true); setEtat(null);
+    const { error } = await envoyer().catch(() => ({ error: { message: "" } })), a = error && attenteAuth(error);
+    if (a?.cause === "adresse") attendre(a.secondes);
+    else if (error) setEtat(traduireAuth(error));
+    else { attendre(60); setEtat("C'est envoyé. Regardez aussi les courriers indésirables."); }
+    setEnCours(false);
+  };
+  return <div className="mt-6"><Bouton type="button" variante="secondaire" disabled={enCours || reste > 0} onClick={renvoyer}>{reste > 0 ? `${libelle} (dans ${reste} s)` : libelle}</Bouton><p role="status" className="mt-2">{etat}</p></div>;
+}
+const versConfirmer = (suite: string) => `${location.origin}/auth/confirmer?suite=${suite}`;
+const renvoyerConfirmation = (email: string) => supabaseNavigateur().auth.resend({ type: "signup", email, options: { emailRedirectTo: versConfirmer("/espace") } });
+const demanderMotDePasse = (email: string) => supabaseNavigateur().auth.resetPasswordForEmail(email, { redirectTo: versConfirmer("/nouveau-mot-de-passe") });
 
 const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 /**
@@ -58,9 +94,12 @@ async function seConnecter(email: string, password: string, prevenir: (texte: st
 export function Connexion({ suite, message, profil }: { suite: string; message?: string; profil: NomProfil }) {
   const routeur = useRouter(), [patience, setPatience] = useState<string | null>(null);
   const personnel = profil === "employe";
-  const { alerte, enCours, soumettre } = useEnvoi(async (d) => {
+  const [aConfirmer, setAConfirmer] = useState<string | null>(null);
+  const { alerte, avis, enCours, bloque, soumettre } = useEnvoi(async (d) => {
+    setAConfirmer(null);
     const error = await seConnecter(versAdresse(d.email), d.mot_de_passe, setPatience);
-    if (error) return traduireAuth(error);
+    if (error?.code === "email_not_confirmed") setAConfirmer(versAdresse(d.email));
+    if (error) return refus(error);
     const { data: niveau } = await supabaseNavigateur().auth.mfa.getAuthenticatorAssuranceLevel(), vers = cheminInterne(suite);
     routeur.replace(niveau?.nextLevel === "aal2" && niveau.currentLevel !== "aal2" ? `/double-authentification?suite=${encodeURIComponent(vers)}` : vers); routeur.refresh();
     return null;
@@ -73,10 +112,11 @@ export function Connexion({ suite, message, profil }: { suite: string; message?:
       <form onSubmit={soumettre} className="mt-6 space-y-5">
         <Saisie label={personnel ? "E-mail ou identifiant" : "E-mail"} name="email" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required aide={personnel ? "Sans e-mail : l'identifiant remis par l'administrateur." : undefined} />
         <Saisie label="Mot de passe" name="mot_de_passe" secret autoComplete="current-password" required />
-        {alerte && <Alerte>{alerte}</Alerte>}
+        {alerte && <Alerte>{alerte}</Alerte>}{avis}
         <p role="status" className={patience ? "border-l-4 border-or bg-white px-4 py-3" : "sr-only"}>{patience}</p>
-        <Bouton type="submit" disabled={enCours} className="w-full">{enCours ? "Connexion en cours" : "Se connecter"}</Bouton>
+        <Bouton type="submit" disabled={bloque} className="w-full">{enCours ? "Connexion en cours" : "Se connecter"}</Bouton>
       </form>
+      {aConfirmer && <Renvoi key={aConfirmer} libelle="Renvoyer le lien de confirmation" depart={0} envoyer={() => renvoyerConfirmation(aConfirmer)} />}
       <p className="mt-6"><Link href="/mot-de-passe-oublie" className="underline underline-offset-4">Mot de passe oublié</Link></p>
       {PROFILS[profil].inscription
         ? <p className="mt-2">Pas encore de compte ? <Link href={`/inscription?profil=${profil}`} className="font-semibold underline underline-offset-4">Créer mon espace</Link></p>
@@ -87,17 +127,17 @@ export function Connexion({ suite, message, profil }: { suite: string; message?:
 export function Inscription({ profil }: { profil: "client" | "location" }) {
   const [envoye, setEnvoye] = useState<string | null>(null);
   const routeur = useRouter();
-  const { erreurs, alerte, enCours, soumettre } = useEnvoi(async (d) => {
+  const { erreurs, alerte, avis, enCours, bloque, soumettre } = useEnvoi(async (d) => {
     const v = inscription.safeParse(d);
     if (!v.success) return erreursParChamp(v.error);
     const { mot_de_passe, email, ...reste } = v.data;
     // « profil » n'est qu'une demande : la base met le rôle CLIENT et ouvre l'espace correspondant.
-    const { data, error } = await supabaseNavigateur().auth.signUp({ email, password: mot_de_passe, options: { data: { ...reste, profil }, emailRedirectTo: `${location.origin}/auth/confirmer?suite=/espace` } });
-    if (error) return traduireAuth(error);
+    const { data, error } = await supabaseNavigateur().auth.signUp({ email, password: mot_de_passe, options: { data: { ...reste, profil }, emailRedirectTo: versConfirmer("/espace") } });
+    if (error) return refus(error);
     if (data.session) { routeur.replace("/espace"); routeur.refresh(); } else setEnvoye(email);
     return null;
   });
-  if (envoye) return <div role="status"><h1 className="text-3xl">Ouvrez votre boîte e-mail</h1><p className="mt-4 text-lg">Un lien de confirmation est parti vers <strong className="break-all">{envoye}</strong>. Ouvrez-le pour activer votre compte. Pensez à regarder les courriers indésirables.</p><p className="mt-4 text-ardoise-fonce">Vous avez déjà un compte avec cette adresse ? Connectez-vous ou demandez un nouveau mot de passe.</p><LienBouton href={`/connexion?profil=${profil}`} variante="secondaire" className="mt-6">Aller à la connexion</LienBouton></div>;
+  if (envoye) return <div role="status"><h1 className="text-3xl">Ouvrez votre boîte e-mail</h1><p className="mt-4 text-lg">Un lien de confirmation est parti vers <strong className="break-all">{envoye}</strong>. Ouvrez-le pour activer votre compte. Pensez à regarder les courriers indésirables.</p><p className="mt-4 text-ardoise-fonce">Vous avez déjà un compte avec cette adresse ? Connectez-vous ou demandez un nouveau mot de passe.</p><Renvoi libelle="Renvoyer l'e-mail" depart={60} envoyer={() => renvoyerConfirmation(envoye)} /><LienBouton href={`/connexion?profil=${profil}`} variante="secondaire" className="mt-6">Aller à la connexion</LienBouton></div>;
   return (
     <>
       <h1 className="text-3xl">Créer mon espace</h1>
@@ -108,29 +148,30 @@ export function Inscription({ profil }: { profil: "client" | "location" }) {
         <Saisie label="Téléphone (facultatif)" name="telephone" type="tel" autoComplete="tel" erreur={erreurs.telephone} />
         <Saisie label="E-mail" name="email" type="email" autoComplete="email" required erreur={erreurs.email} />
         <Saisie label="Mot de passe" name="mot_de_passe" secret autoComplete="new-password" required aide="10 caractères au moins, avec une lettre et un chiffre." erreur={erreurs.mot_de_passe} />
-        {alerte && <Alerte>{alerte}</Alerte>}
+        {alerte && <Alerte>{alerte}</Alerte>}{avis}
         <p className="text-sm text-ardoise-fonce">En créant votre espace, vous acceptez les <Link href="/conditions" className="underline">conditions d&apos;utilisation</Link>. Vos données sont décrites dans la page <Link href="/confidentialite" className="underline">Confidentialité</Link>.</p>
-        <Bouton type="submit" disabled={enCours} className="w-full">{enCours ? "Création en cours" : "Créer mon espace"}</Bouton>
+        <Bouton type="submit" disabled={bloque} className="w-full">{enCours ? "Création en cours" : "Créer mon espace"}</Bouton>
       </form>
       <p className="mt-6">Déjà un compte ? <Link href={`/connexion?profil=${profil}`} className="font-semibold underline underline-offset-4">Se connecter</Link></p>
     </>
   );
 }
 export function MotDePasseOublie() {
-  const [envoye, setEnvoye] = useState(false);
-  const { erreurs, alerte, enCours, soumettre } = useEnvoi(async (d) => {
+  const [envoye, setEnvoye] = useState<{ email: string; secondes: number } | null>(null);
+  const { erreurs, alerte, avis, bloque, soumettre } = useEnvoi(async (d) => {
     if (!d.email.includes("@")) return { email: "Sans e-mail, demandez un nouveau mot de passe à l'administrateur." };
     const v = z.object({ email: z.string().trim().pipe(z.email("Adresse e-mail invalide.")) }).safeParse(d);
     if (!v.success) return erreursParChamp(v.error);
-    const { error } = await supabaseNavigateur().auth.resetPasswordForEmail(v.data.email, { redirectTo: `${location.origin}/auth/confirmer?suite=/nouveau-mot-de-passe` });
-    if (error) return traduireAuth(error);
-    setEnvoye(true);
+    const { error } = await demanderMotDePasse(v.data.email), attente = error && attenteAuth(error);
+    // Un lien parti il y a moins d'une minute : même écran que d'habitude, pour ne pas révéler que le compte existe.
+    if (error && attente?.cause !== "adresse") return refus(error);
+    setEnvoye({ email: v.data.email, secondes: attente?.secondes ?? 60 });
     return null;
   });
-  if (envoye) return <div role="status"><h1 className="text-3xl">Regardez votre boîte e-mail</h1><p className="mt-4 text-lg">Si un compte existe avec cette adresse, un lien pour choisir un nouveau mot de passe vient de partir.</p><LienBouton href="/connexion" variante="secondaire" className="mt-6">Retour à la connexion</LienBouton></div>;
+  if (envoye) return <div role="status"><h1 className="text-3xl">Regardez votre boîte e-mail</h1><p className="mt-4 text-lg">Si un compte existe avec cette adresse, un lien pour choisir un nouveau mot de passe vient de partir. Pensez à regarder les courriers indésirables.</p><Renvoi libelle="Renvoyer le lien" depart={envoye.secondes} envoyer={() => demanderMotDePasse(envoye.email)} /><LienBouton href="/connexion" variante="secondaire" className="mt-6">Retour à la connexion</LienBouton></div>;
   return (
     <><h1 className="text-3xl">Mot de passe oublié</h1><p className="mt-2 text-ardoise-fonce">Nous vous envoyons un lien pour en choisir un nouveau.</p>
-      <form onSubmit={soumettre} noValidate className="mt-6 space-y-5"><Saisie label="E-mail" name="email" type="email" autoComplete="email" required erreur={erreurs.email} />{alerte && <Alerte>{alerte}</Alerte>}<Bouton type="submit" disabled={enCours} className="w-full">Recevoir le lien</Bouton></form>
+      <form onSubmit={soumettre} noValidate className="mt-6 space-y-5"><Saisie label="E-mail" name="email" type="email" autoComplete="email" required erreur={erreurs.email} />{alerte && <Alerte>{alerte}</Alerte>}{avis}<Bouton type="submit" disabled={bloque} className="w-full">Recevoir le lien</Bouton></form>
       <p className="mt-6"><Link href="/connexion" className="underline underline-offset-4">Retour à la connexion</Link></p></>
   );
 }

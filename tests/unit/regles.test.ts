@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { traduire, traduireAuth } from "@/lib/erreurs";
+import { attenteAuth, delai, traduire, traduireAuth } from "@/lib/erreurs";
 import { cheminInterne, fcfa, formaterDate, formaterTaille, nomFichier } from "@/lib/format";
 import { TONS } from "@/lib/libelles";
 import { erreursParChamp, motDePasse, RESSOURCES } from "@/lib/ressources";
@@ -33,5 +33,17 @@ describe("droits affichés", () => {
 });
 describe("messages d'erreur", () => {
   it("restent en français et sans détail technique", () => { expect(traduire({ code: "42501", message: "new row violates row-level security policy" })).toMatch(/pas le droit/); expect(traduire({ code: "23P01", message: "conflicting key" })).toMatch(/déjà un contrat/); expect(traduire({ code: "XX000", message: "secret interne" })).not.toContain("secret"); expect(traduireAuth({ code: "invalid_credentials", message: "" })).toBe("Identifiant ou mot de passe incorrect."); });
+  // Messages exacts renvoyés par Supabase, relevés en ligne et sur la base locale.
+  it("distingue les trois limites et donne le bon délai", () => {
+    expect(attenteAuth({ code: "over_email_send_rate_limit", status: 429, message: "email rate limit exceeded" })).toMatchObject({ cause: "courriers", secondes: 3600 });
+    expect(attenteAuth({ code: "over_email_send_rate_limit", status: 429, message: "For security purposes, you can only request this after 47 seconds." })).toMatchObject({ cause: "adresse", secondes: 47 });
+    expect(attenteAuth({ code: "over_request_rate_limit", status: 429, message: "Request rate limit reached" })).toMatchObject({ cause: "connexion", secondes: 60 });
+    expect(attenteAuth({ code: "invalid_credentials", status: 400, message: "" })).toBeNull();
+    expect(traduireAuth({ code: "over_request_rate_limit", status: 429, message: "" })).toContain("60 secondes");
+  });
+  it("écrit un délai court en secondes et un délai long avec l'heure", () => {
+    expect(delai(1)).toBe("Nouvel essai possible dans 1 seconde."); expect(delai(0)).toBe("Vous pouvez réessayer maintenant.");
+    expect(delai(3600, new Date(2026, 0, 1, 14, 20))).toBe("Réessayez dans 1 heure au plus, vers 15\u00a0h\u00a020."); expect(delai(3000, new Date(2026, 0, 1, 14, 20))).toContain("50 minutes au plus");
+  });
   it("connaît la couleur des statuts", () => { for (const c of ["DISPONIBLE", "RESERVE", "LOUE", "VENDU", "VALIDE", "ANNULE"]) expect(TONS[c]).toBeDefined(); });
 });

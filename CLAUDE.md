@@ -32,6 +32,7 @@
 - Les droits sont appliqués par la base (RLS et déclencheurs du schéma `private`), l'interface ne fait que les refléter.
 - La clé `service_role` n'est jamais utilisée par le site.
 - Les fichiers vont du navigateur au stockage Supabase, puis la fonction Edge `verifier-fichier` contrôle leur contenu (documents et pièces jointes).
+- E-mails (inscription, mot de passe oublié) : envoyés par Supabase, réglages et textes dans `docs/EMAILS.md` et `supabase/templates`. Les liens passent par `/activer#…`, valables sur tout appareil. Les trois limites d'envoi sont distinguées par `attenteAuth` (`src/lib/erreurs.ts`).
 - La fonction Edge `creer-compte` donne un lien d'activation, ou un identifiant avec un mot de passe temporaire pour le personnel sans e-mail. Elle exige l'administrateur avec son code.
 - Le stock change seulement par `mouvements_stock`, l'état d'une machine par `interventions_machine`.
 - Les informations de l'entreprise sont dans la table `parametres`, modifiable dans Espace > Paramètres.

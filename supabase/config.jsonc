@@ -229,7 +229,8 @@
     // ATTENTION : les limites ci-dessous sont celles de la BASE LOCALE, relevées exprès pour que les
     // tests automatiques passent. Ne jamais les envoyer en ligne (pas de « supabase config push »).
     // En ligne, garder les valeurs d'origine de Supabase : 30 connexions / inscriptions par
-    // 5 minutes et par adresse, et 30 courriers par heure.
+    // 5 minutes et par adresse. E-mails : 2 par heure pour tout le site avec le service d'origine de
+    // Supabase, 30 par heure avec un service d'envoi à soi (docs/EMAILS.md).
     "rate_limit": {
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
       "email_sent": 1000,
@@ -286,13 +287,11 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Les mêmes textes sont à coller en ligne : voir docs/EMAILS.md.
+      "template": {
+        "confirmation": { "subject": "Confirmez votre adresse e-mail", "content_path": "./supabase/templates/confirmation.html" },
+        "recovery": { "subject": "Choisissez un nouveau mot de passe", "content_path": "./supabase/templates/mot-de-passe.html" }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
