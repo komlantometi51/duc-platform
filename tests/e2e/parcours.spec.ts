@@ -158,6 +158,8 @@ test("demande de projet et demande de visite arrivent à l'équipe", async ({ pa
 test("l'administrateur crée un compte, le désactive, et ne peut pas changer son propre rôle", async ({ page, browser }) => {
   test.setTimeout(90000);
   await connecter(page, "admin", "/espace/comptes");
+  // La liste est affichée page par page : on cherche le compte par son adresse.
+  await page.goto(`/espace/comptes?q=${encodeURIComponent(donnees().admin)}`);
   await expect(fiche(page, donnees().admin).getByText("Votre compte")).toBeVisible(); await expect(fiche(page, donnees().admin).getByRole("button")).toHaveCount(0);
   const email = `${unique("chef").replace(" ", "-")}@test.local`;
   await page.getByRole("button", { name: "Créer un compte avec e-mail" }).click(); await boite(page).getByLabel("E-mail de la personne").fill(email); await boite(page).getByLabel("Prénom").fill("Mawuli"); await boite(page).getByLabel("Nom", { exact: true }).fill("Essai"); await boite(page).getByLabel("Rôle").selectOption("CHEF_DEPARTEMENT"); await boite(page).getByLabel("Département").selectOption("IMMOBILIER");

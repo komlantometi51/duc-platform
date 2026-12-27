@@ -17,7 +17,7 @@ export default async function Contrats({ searchParams }: Recherche) {
   const [biens, clients] = await Promise.all([optionsBiens(), optionsClients()]);
   const etat = (x: { statut: string; date_fin: string | null }) => x.statut === "ACTIF" && x.date_fin && x.date_fin < jour ? <Statut code="RESILIE" libelles={{ RESILIE: "Expiré" }} /> : <Statut code={x.statut} libelles={STATUTS_CONTRAT} />;
   const cB = champsBail(biens, clients), cC = champsContrat(biens), cV = champsVente(biens, clients), effacer = "Supprimez seulement une erreur de saisie. Sinon, changez le statut pour garder l'historique.";
-  // La recherche porte sur le nom du bien. Sans recherche, une fiche sans bien visible reste affichée.
+  // La recherche porte sur le nom du bien. Chaque contrat a un bien, et l'agence les voit tous : aucun contrat n'est écarté.
   const bien = q ? `%${q}%` : "%";
   const baux = decouper(vue === "baux" ? lignes(await s.from("baux").select("*, biens!inner(titre, zone, ville), clients(id, prenom, nom)").ilike("biens.titre", bien).order("statut").order("date_debut", { ascending: false }).order("id").range(...bornes(page))) : []);
   const gestion = decouper(vue === "gestion" ? lignes(await s.from("contrats_gestion").select("*, biens!inner(titre, clients(id, prenom, nom))").ilike("biens.titre", bien).order("statut").order("date_debut", { ascending: false }).order("id").range(...bornes(page))) : []);
