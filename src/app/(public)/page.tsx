@@ -6,7 +6,7 @@ import { Diaporama } from "@/components/public/diaporama";
 import { LienBouton } from "@/components/ui/base";
 import { SITE_URL } from "@/lib/config";
 import { GENRES, ILLUSTRATIONS } from "@/lib/illustrations";
-import { COLONNES_BIEN, lireParametres, photoPublique, supabasePublic, temoinVisible } from "@/lib/supabase/public";
+import { COLONNES_BIEN, lireParametres, photoPublique, publique, supabasePublic, temoinVisible } from "@/lib/supabase/public";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 const METIERS = [
@@ -23,11 +23,12 @@ const ETAPES = [
 
 export default async function Accueil() {
   const s = supabasePublic();
-  const [p, { data: biens }, { data: realisations }] = await Promise.all([
+  const [p, lesBiens, lesRealisations] = await Promise.all([
     lireParametres(),
     s.from("biens").select(COLONNES_BIEN).eq("publie", true).in("statut", ["DISPONIBLE", "RESERVE"]).order("created_at", { ascending: false }).limit(3),
     s.from("realisations").select("id, titre, lieu, categorie, photos").eq("publie", true).order("created_at", { ascending: false }).limit(6),
   ]);
+  const biens = publique(lesBiens), realisations = publique(lesRealisations);
   // Dès que trois vraies réalisations ont une photo, elles remplacent les images d'illustration.
   const vraies = (realisations ?? []).filter((r) => r.photos[0]).map((r) => ({ src: photoPublique(r.photos[0]), alt: r.titre, legende: [r.titre, r.lieu].filter(Boolean).join(", ") }));
   const vues = vraies.length >= 3 ? vraies : ILLUSTRATIONS.slice(0, 8).map((i) => ({ src: i.src, alt: i.alt, legende: `${GENRES[i.genre].titre} (image d'illustration)` }));

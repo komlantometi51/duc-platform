@@ -3,7 +3,7 @@ import { DemandesMateriaux, stockBas } from "@/components/chantier/stock";
 import { FilAnnonces, Itineraire, Lien, ListeFils, ListeTaches } from "@/components/espace/morceaux";
 import { Bloc, Chiffre, EnTetePage, Jauge, LienBouton, Statut, Vide } from "@/components/ui/base";
 import { BoutonFormulaire } from "@/components/ui/formulaire";
-import { lignes, lireFils, moisCourant, nomDe } from "@/lib/donnees";
+import { lignes, lireCompteurs, lireFils, moisCourant, moisSuivant, nomDe } from "@/lib/donnees";
 import { aujourdhui, fcfa, formaterDate, formaterHeure, formaterNombre, ilYA } from "@/lib/format";
 import { AUDIENCES, NATURES_PAIEMENT, STATUTS_PROJET, STATUTS_RAPPORT, options } from "@/lib/libelles";
 import { droits, exiger, maFiche } from "@/lib/session";
@@ -17,7 +17,7 @@ export default async function TableauDeBord() {
   const bonjour = `Bonjour ${profil.prenom || nomDe(profil)}`;
 
   if (d.client) {
-    const [fiche, projets, fils] = await Promise.all([maFiche(), s.from("projets").select("id, nom, reference, statut, avancement").order("created_at", { ascending: false }).limit(6), lireFils()]);
+    const [fiche, projets, fils] = await Promise.all([maFiche(), s.from("projets").select("id, nom, reference, statut, avancement").order("created_at", { ascending: false }).limit(6), lireFils(4)]);
     const p = lignes(projets), immobilier = fiche?.types.some((t) => t !== "MAITRE_OUVRAGE");
     return (
       <>
@@ -34,18 +34,18 @@ export default async function TableauDeBord() {
   const mesChantiers = <ul className="divide-y divide-trait">{miens.map((c) => <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5"><div><h3 className="text-lg">{c.nom}</h3><p className="text-ardoise-fonce">{c.localisation || "Lieu non renseigné"}</p></div><div className="flex flex-wrap gap-2"><Itineraire latitude={c.latitude} longitude={c.longitude} lieu={c.localisation} nom={c.nom} />{c.redige && c.rapport !== "VALIDE" && c.rapport !== "ENVOYE" && <LienBouton petit prefetch={false} variante={c.rapport ? "secondaire" : "principal"} href={`/espace/rapport-du-soir/${c.id}`}>{c.rapport ? "Modifier le rapport" : "Rapport du soir"}</LienBouton>}</div></li>)}</ul>;
   if (d.employe) return (
     <><EnTetePage titre={bonjour} action={<LienBouton href="/espace/mon-chantier">Mon chantier</LienBouton>} />
-      <div className="grid items-start gap-6 lg:grid-cols-2"><Bloc titre={miens.length > 1 ? "Mes chantiers" : "Mon chantier"}>{miens.length ? mesChantiers : <Vide>Vous n&apos;êtes affecté à aucun chantier en ce moment.</Vide>}</Bloc><Bloc titre="Mes tâches"><ListeTaches ouvrier taches={taches} vide="Aucune tâche en cours." /></Bloc><Bloc titre="Annonces"><FilAnnonces annonces={annonces} /></Bloc><Bloc titre="Messages"><ListeFils fils={(await lireFils()).slice(0, 4)} /></Bloc></div></>
+      <div className="grid items-start gap-6 lg:grid-cols-2"><Bloc titre={miens.length > 1 ? "Mes chantiers" : "Mon chantier"}>{miens.length ? mesChantiers : <Vide>Vous n&apos;êtes affecté à aucun chantier en ce moment.</Vide>}</Bloc><Bloc titre="Mes tâches"><ListeTaches ouvrier taches={taches} vide="Aucune tâche en cours." /></Bloc><Bloc titre="Annonces"><FilAnnonces annonces={annonces} /></Bloc><Bloc titre="Messages"><ListeFils fils={await lireFils(4)} /></Bloc></div></>
   );
 
   const jour = aujourdhui(), voitPaiements = d.immo || d.secretaire;
   const hier = ilYA(1);
-  const [fils, projets, stock, impayes, chiffres, recettes, documents, employes, etapes, retardTaches, machines, recents, journal, clients, soirs, demandesMat, stockSites] = await Promise.all([
-    lireFils(),
+  const [compte, fils, projets, stock, impayes, chiffres, recettes, documents, employes, etapes, retardTaches, machines, recents, journal, clients, soirs, demandesMat, stockSites] = await Promise.all([
+    lireCompteurs(), lireFils(20),
     d.encadreBtp ? s.from("projets").select("id, nom, statut, avancement, budget_total, budget_depense, date_livraison, main_oeuvre(montant)").in("statut", ["NOUVELLE_DEMANDE", "EN_ETUDE", "EN_COURS", "EN_PAUSE"]).order("created_at", { ascending: false }).limit(200) : null,
     d.encadreBtp ? s.from("stock").select("id, nom, quantite, unite, seuil_alerte").limit(1000) : null,
     voitPaiements ? s.rpc("loyers_impayes") : null,
     d.immo ? s.rpc("indicateurs_immobilier") : null,
-    voitPaiements ? s.from("paiements").select("nature, montant, commission").eq("statut", "VALIDE").gte("date_paiement", mois).limit(1000) : null,
+    voitPaiements ? s.rpc("totaux_mois", { source: "paiements", debut: mois, fin: moisSuivant(mois) }) : null,
     s.from("documents").select("id", { count: "exact", head: true }).eq("statut", "EN_ATTENTE"),
     d.btp ? s.from("employes").select("id, prenom, nom, specialite").eq("disponibilite", "DISPONIBLE").order("specialite").limit(500) : null,
     d.encadreBtp ? s.from("jalons").select("id, nom, date_prevue, projet_id, projets!inner(nom, statut)").neq("statut", "TERMINE").lt("date_prevue", jour).in("projets.statut", ["EN_ETUDE", "EN_COURS", "EN_PAUSE"]).order("date_prevue").limit(100) : null,
@@ -59,8 +59,8 @@ export default async function TableauDeBord() {
     d.encadreBtp ? s.from("stock_chantier").select("id, nom, unite, quantite, seuil_alerte, projet_id, projets(nom)").limit(1000) : null,
   ]);
   const p = projets ? lignes(projets) : [], bas = (stock ? lignes(stock) : []).filter((x) => Number(x.quantite) <= Number(x.seuil_alerte)), loyers = impayes ? lignes(impayes) : [], libres = employes ? lignes(employes) : [], pannes = machines ? lignes(machines) : [], baux = new Map((clients ? lignes(clients) : []).map((b) => [b.id, b]));
-  const immo = chiffres?.data as unknown as Indicateurs | null, r = recettes ? lignes(recettes) : [];
-  const revenu = r.reduce((n, x) => n + Number(x.commission) + (x.nature === "COMMISSION" ? Number(x.montant) : 0), 0), encaisse = r.reduce((n, x) => n + Number(x.montant), 0), nonLus = fils.reduce((n, f) => n + f.nonLus, 0);
+  const immo = chiffres?.data as unknown as Indicateurs | null, r = recettes ? lignes(recettes)[0] : undefined;
+  const revenu = Number(r?.commission ?? 0) + Number(r?.commissions_directes ?? 0), encaisse = Number(r?.montant ?? 0), nonLus = compte.messages;
   const rapports = soirs ? lignes(soirs) : [], aRelire = rapports.filter((x) => x.statut === "A_RELIRE"), demandesM = demandesMat ? lignes(demandesMat) : [], basSites = (stockSites ? lignes(stockSites) : []).filter(stockBas);
   const enCours = p.filter((x) => x.statut === "EN_COURS"), demandes = p.filter((x) => x.statut === "NOUVELLE_DEMANDE").length;
   const retards = [

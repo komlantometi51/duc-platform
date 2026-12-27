@@ -3,11 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { LienBouton } from "@/components/ui/base";
 import { GENRES, ILLUSTRATIONS } from "@/lib/illustrations";
-import { photoPublique, supabasePublic } from "@/lib/supabase/public";
+import { photoPublique, publique, supabasePublic } from "@/lib/supabase/public";
 
 export const metadata: Metadata = { title: "Réalisations", description: "Les ouvrages construits et étudiés par DUC Ingénierie.", alternates: { canonical: "/realisations" } };
 export default async function Realisations() {
-  const { data } = await supabasePublic().from("realisations").select("id, titre, categorie, lieu, annee, photos").eq("publie", true).order("annee", { ascending: false, nullsFirst: false });
+  const data = publique(await supabasePublic().from("realisations").select("id, titre, categorie, lieu, annee, photos").eq("publie", true).order("annee", { ascending: false, nullsFirst: false }).limit(100));
   return (
     <div className="cadre py-12 lg:py-16">
       <h1 className="text-4xl sm:text-5xl">Réalisations</h1>

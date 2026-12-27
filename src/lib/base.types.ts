@@ -3,25 +3,7 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
   
-  "graphql_public": {
-          Tables: {
-            [_ in never]: never
-          }
-          Views: {
-            [_ in never]: never
-          }
-          Functions: {
-            "graphql":
-{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
-                           }
-          }
-          Enums: {
-            [_ in never]: never
-          }
-          CompositeTypes: {
-            [_ in never]: never
-          }
-        },"public": {
+  "public": {
           Tables: {
             "affectations": {
                   Row: {
@@ -177,14 +159,14 @@ isOneToOne: false
                   ]
                 },"conversations": {
                   Row: {
-                    "created_at": string,"genre": Database["public"]['Enums']["genre_conversation"],"id": string,"personne_a": string | null,"personne_b": string | null,"projet_id": string | null
+                    "created_at": string,"dernier_message": string | null,"genre": Database["public"]['Enums']["genre_conversation"],"id": string,"personne_a": string | null,"personne_b": string | null,"projet_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"genre": Database["public"]['Enums']["genre_conversation"],"id"?: string,"personne_a"?: string | null,"personne_b"?: string | null,"projet_id"?: string | null
+                    "created_at"?: string,"dernier_message"?: string | null,"genre": Database["public"]['Enums']["genre_conversation"],"id"?: string,"personne_a"?: string | null,"personne_b"?: string | null,"projet_id"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"genre"?: Database["public"]['Enums']["genre_conversation"],"id"?: string,"personne_a"?: string | null,"personne_b"?: string | null,"projet_id"?: string | null
+                    "created_at"?: string,"dernier_message"?: string | null,"genre"?: Database["public"]['Enums']["genre_conversation"],"id"?: string,"personne_a"?: string | null,"personne_b"?: string | null,"projet_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -1170,12 +1152,15 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "bilan_annonces":
-{ Args: Record<PropertyKey, never>; Returns: {
+{ Args: { "seulement"?: (string)[] }; Returns: {
               "annonce_id": string,"lus": number,"total": number
             }[]
                            },
+"compteurs":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "contacts_messagerie":
-{ Args: Record<PropertyKey, never>; Returns: {
+{ Args: { "cherche"?: string,"limite"?: number }; Returns: {
               "categorie": string,"id": string,"nom": string,"role": Database["public"]['Enums']["role_utilisateur"]
             }[]
                            },
@@ -1226,7 +1211,7 @@ isOneToOne: false
             }[]
                            },
 "mes_conversations":
-{ Args: Record<PropertyKey, never>; Returns: {
+{ Args: { "cherche"?: string,"limite"?: number,"seule"?: string }; Returns: {
               "categorie": string,"dernier": string,"detail": string,"genre": Database["public"]['Enums']["genre_conversation"],"id": string,"le": string,"non_lus": number,"personne_id": string,"projet_id": string,"titre": string
             }[]
                            },
@@ -1239,6 +1224,11 @@ isOneToOne: false
 "surveillance":
 { Args: Record<PropertyKey, never>; Returns: {
               "dernier": string,"nombre": number,"source": string,"sujet": string
+            }[]
+                           },
+"totaux_mois":
+{ Args: { "debut": string,"fin": string,"source": string }; Returns: {
+              "commission": number,"commissions_directes": number,"montant": number,"nombre": number
             }[]
                            },
 "transferer_ouvrier":
@@ -1360,11 +1350,7 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "graphql_public": {
-          Enums: {
-            
-          }
-        },"public": {
+  "public": {
           Enums: {
             "audience": ["TOUS", "CLIENTS", "PERSONNEL"],"departement": ["BTP", "IMMOBILIER"],"disponibilite": ["DISPONIBLE", "EN_MISSION", "CONGE"],"etat_machine": ["FONCTIONNEL", "EN_PANNE", "MAINTENANCE"],"genre_conversation": ["EQUIPE", "SUIVI", "PRIVEE"],"genre_demande": ["MANQUE", "DEMANDE"],"genre_intervention": ["PANNE", "ENTRETIEN"],"genre_visite": ["MODELE_3D", "PHOTOS_360"],"lecteur_document": ["CLIENT", "EQUIPE", "PROPRIETAIRE", "LOCATAIRE"],"mode_paiement": ["VIREMENT", "ESPECES", "MOBILE_MONEY", "CHEQUE"],"mode_transaction": ["LOCATION", "VENTE"],"nature_paiement": ["LOYER", "ACHAT", "ACOMPTE_CHANTIER", "FACTURE", "COMMISSION", "AUTRE"],"priorite": ["BASSE", "NORMALE", "HAUTE"],"role_utilisateur": ["ADMIN", "CHEF_DEPARTEMENT", "CHEF_CHANTIER", "SECRETAIRE", "EMPLOYE", "CLIENT"],"sens_mouvement": ["ENTREE", "SORTIE", "INVENTAIRE"],"solvabilite": ["NON_EVALUEE", "BONNE", "MOYENNE", "FAIBLE"],"statut_bien": ["DISPONIBLE", "RESERVE", "LOUE", "VENDU"],"statut_contrat": ["ACTIF", "RESILIE"],"statut_demande": ["NOUVELLE", "TRAITEE"],"statut_document": ["EN_ATTENTE", "APPROUVE", "REJETE"],"statut_facture": ["BROUILLON", "EN_ATTENTE", "ACCEPTE", "REFUSE", "PAYE", "ANNULE"],"statut_jalon": ["A_VENIR", "EN_COURS", "TERMINE"],"statut_materiau": ["COMMANDE", "RECU", "MANQUANT"],"statut_materiel": ["NOUVELLE", "COMMANDEE", "LIVREE", "REFUSEE"],"statut_projet": ["NOUVELLE_DEMANDE", "EN_ETUDE", "EN_COURS", "EN_PAUSE", "TERMINE", "ANNULE"],"statut_rapport": ["A_RELIRE", "A_CORRIGER", "VALIDE", "ENVOYE"],"statut_tache": ["A_FAIRE", "EN_COURS", "TERMINEE", "ANNULEE"],"statut_transaction": ["VALIDE", "ANNULE"],"statut_transfert": ["EN_ATTENTE", "TERMINE", "ANNULE"],"statut_vente": ["EN_COURS", "CONCLUE", "ANNULEE"],"type_annonce": ["GENERALE", "AFFECTATION"],"type_bien": ["MAISON", "APPARTEMENT", "TERRAIN", "LOCAL_COMMERCIAL"],"type_client": ["MAITRE_OUVRAGE", "PROPRIETAIRE", "LOCATAIRE", "ACHETEUR"],"type_document": ["PLAN", "ARCHITECTURE", "CONTRAT", "BAIL", "DEVIS", "FACTURE", "COMPTE_RENDU", "RECU", "PIECE_IDENTITE", "PHOTO", "AUTRE"],"type_facture": ["DEVIS", "FACTURE"]
           }

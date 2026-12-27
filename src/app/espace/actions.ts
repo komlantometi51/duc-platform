@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { rafraichir } from "@/lib/rafraichir";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { z } from "zod";
 import { supabaseServeur } from "@/lib/supabase/serveur";
@@ -43,7 +43,7 @@ export async function enregistrer(ressource: NomRessource, id: string | null, do
   if (table === "solvabilites") {
     const { error } = await s.from("solvabilites").upsert(valeurs as never);
     if (error) return { ok: false, message: traduire(error) };
-    revalidatePath("/", "layout");
+    rafraichir(table);
     return { ok: true, message: "Enregistré." };
   }
   // Le nom de table est validé ci-dessus ; le typage générique n'apporte rien ici.
@@ -53,7 +53,7 @@ export async function enregistrer(ressource: NomRessource, id: string | null, do
   const { data, error } = await requete;
   if (error) return { ok: false, message: traduire(error) };
   if (!data?.length) return { ok: false, message: "Vous n'avez pas le droit de faire cette action." };
-  revalidatePath("/", "layout");
+  rafraichir(table);
   return { ok: true, message: "Enregistré.", id: String((data[0] as unknown as Record<string, unknown>)[cle]) };
 }
 
@@ -83,7 +83,7 @@ export async function supprimer(table: string, id: string): Promise<Resultat> {
     if (error) return { ok: false, message: traduire(error) };
     if (!data?.length) return { ok: false, message: "Vous n'avez pas le droit de faire cette action." };
   }
-  revalidatePath("/", "layout");
+  rafraichir(table);
   return { ok: true, message: "Supprimé." };
 }
 
@@ -106,7 +106,7 @@ export async function changerStatut(table: keyof typeof CHANGEMENTS, id: string,
   const { data, error } = await s.from(table).update(lecture.data as never).eq("id", id).select("id");
   if (error) return { ok: false, message: traduire(error) };
   if (!data.length) return { ok: false, message: "Vous n'avez pas le droit de faire cette action." };
-  revalidatePath("/", "layout");
+  rafraichir();
   return { ok: true, message: "Statut mis à jour." };
 }
 
@@ -120,7 +120,7 @@ export async function annulerTransaction(table: string, id: string, donnees: For
   const { data, error } = await s.from(table as "paiements").update({ statut: "ANNULE", motif: lecture.data.motif }).eq("id", id).select("id");
   if (error) return { ok: false, message: traduire(error) };
   if (!data.length) return { ok: false, message: "Vous n'avez pas le droit de faire cette action." };
-  revalidatePath("/", "layout");
+  rafraichir();
   return { ok: true, message: "Transaction annulée. Elle reste visible dans l'historique." };
 }
 
@@ -133,7 +133,7 @@ export async function transferer(affectation: string, donnees: FormData): Promis
   const s = await supabaseServeur(), x = v.data as { projet_id: string; fonction: string; date_debut: string; date_fin: string | null };
   const { error } = await s.rpc("transferer_ouvrier", { affectation, vers: x.projet_id, le: x.date_debut, fonction_: x.fonction, fin: x.date_fin ?? undefined });
   if (error) return { ok: false, message: traduire(error) };
-  revalidatePath("/", "layout");
+  rafraichir();
   return { ok: true, message: "Transfert enregistré. La personne et l'équipe sont prévenues." };
 }
 
@@ -148,7 +148,7 @@ export async function creerCompte(donnees: FormData): Promise<Resultat & { jeton
     const corps = error instanceof FunctionsHttpError ? ((await error.context.json().catch(() => null)) as { erreur?: string } | null) : null;
     return { ok: false, message: corps?.erreur ?? "Création impossible pour le moment. Réessayez." };
   }
-  revalidatePath("/", "layout");
+  rafraichir();
   return { ok: true, message: "Compte créé.", jeton: (data as { jeton: string }).jeton };
 }
 export async function activerCompte(id: string, actif: boolean): Promise<Resultat> {
@@ -157,7 +157,7 @@ export async function activerCompte(id: string, actif: boolean): Promise<Resulta
   const s = await supabaseServeur(), { data, error } = await s.from("profils").update({ actif }).eq("id", id).select("id");
   if (error) return { ok: false, message: traduire(error) };
   if (!data.length) return { ok: false, message: "Vous n'avez pas le droit de faire cette action." };
-  revalidatePath("/", "layout");
+  rafraichir();
   return { ok: true, message: actif ? "Compte réactivé." : "Compte désactivé. Cette personne n'a plus accès à rien." };
 }
 
@@ -168,7 +168,7 @@ export async function repondreDevis(id: string, donnees: FormData): Promise<Resu
   const s = await supabaseServeur();
   const { error } = await s.from("reponses_devis").insert({ facture_id: id, client_id: (await maFiche())?.id ?? "", reponse: v.data.reponse, commentaire: v.data.commentaire || null });
   if (error) return { ok: false, message: traduire(error) };
-  revalidatePath("/", "layout");
+  rafraichir();
   return { ok: true, message: v.data.reponse === "ACCEPTE" ? "Devis accepté." : "Devis refusé." };
 }
 
@@ -177,7 +177,7 @@ export async function toutMarquerLu(): Promise<Resultat> {
   const s = await supabaseServeur();
   const { error } = await s.from("notifications").update({ lu: true }).eq("utilisateur_id", profil.id).eq("lu", false);
   if (error) return { ok: false, message: traduire(error) };
-  revalidatePath("/", "layout");
+  rafraichir();
   return { ok: true, message: "Tout est lu." };
 }
 
@@ -200,7 +200,7 @@ export async function enregistrerVisite(id: string, nouvelle: boolean, donnees: 
   if (!data.length) return { ok: false, message: "Vous n'avez pas le droit de faire cette action." };
   const retires = ((avant?.scenes ?? []) as SceneVisite[]).map((x) => x.chemin).filter((c) => !valeurs.scenes.some((x) => x.chemin === c));
   if (retires.length) await s.storage.from("visites").remove(retires);
-  revalidatePath("/", "layout");
+  rafraichir("visites");
   return { ok: true, message: valeurs.publie ? "Visite publiée." : "Visite enregistrée, pas encore publiée." };
 }
 export async function publierVisite(id: string, publie: boolean): Promise<Resultat> {
@@ -208,13 +208,13 @@ export async function publierVisite(id: string, publie: boolean): Promise<Result
   if (!uuid.safeParse(id).success) return { ok: false, message: "Élément inconnu." };
   const { data, error } = await (await supabaseServeur()).from("visites").update({ publie: publie === true }).eq("id", id).select("id");
   if (error || !data.length) return { ok: false, message: error ? traduire(error) : "Vous n'avez pas le droit de faire cette action." };
-  revalidatePath("/", "layout");
+  rafraichir("visites");
   return { ok: true, message: publie ? "Visite publiée." : "Visite retirée." };
 }
 export async function basculerMaisonTemoin(visible: boolean): Promise<Resultat> {
   await exiger("ADMIN");
   const { data, error } = await (await supabaseServeur()).from("parametres").update({ maison_temoin: visible === true }).eq("id", true).select("id");
   if (error || !data.length) return { ok: false, message: error ? traduire(error) : "Vous n'avez pas le droit de faire cette action." };
-  revalidatePath("/", "layout");
+  rafraichir("parametres");
   return { ok: true, message: visible ? "Maison témoin publiée." : "Maison témoin retirée du site." };
 }

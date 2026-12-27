@@ -18,7 +18,12 @@ test("page 404, en-têtes de sécurité, sitemap et manifeste", async ({ page, r
   expect((await page.goto("/nexiste/pas"))?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Cette page n'existe pas" })).toBeVisible();
   const h = (await request.get("/")).headers();
-  expect(h["content-security-policy"]).toMatch(/script-src 'self' 'nonce-[^']+' 'strict-dynamic';/);
+  // Les pages publiques sont gardées en mémoire par le réseau : même contenu pour tous, sans nonce. Celles où l'on se connecte en exigent un.
+  expect(h["content-security-policy"]).toContain("script-src-attr 'none'"); expect(h["content-security-policy"]).toContain("frame-ancestors 'none'"); expect(h["cache-control"]).toContain("s-maxage=60"); expect(h["set-cookie"]).toBeUndefined();
+  for (const u of ["/connexion", "/mot-de-passe-oublie"]) {
+    const p = (await request.get(u)).headers();
+    expect(p["content-security-policy"], u).toMatch(/script-src 'self' 'nonce-[^']+' 'strict-dynamic';/); expect(p["cache-control"], u).toContain("no-store");
+  }
   expect(h["x-frame-options"]).toBe("DENY"); expect(h["x-content-type-options"]).toBe("nosniff"); expect(h["strict-transport-security"]).toContain("max-age"); expect(h["x-powered-by"]).toBeUndefined();
   expect(await (await request.get("/sitemap.xml")).text()).toContain("/immobilier/");
   expect((await (await request.get("/manifest.webmanifest")).json()).icons.length).toBe(3);

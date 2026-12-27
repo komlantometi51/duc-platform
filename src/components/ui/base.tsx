@@ -123,3 +123,9 @@ export function Chiffre({ titre, valeur, detail, href }: { titre: string; valeur
   const contenu = <><dt className="text-ardoise-fonce">{titre}</dt><dd className={`mt-1 font-semibold tabular-nums [overflow-wrap:anywhere] ${typeof valeur === "string" && valeur.length > 9 ? "text-base sm:text-xl xl:text-2xl" : "text-2xl"}`}>{valeur}{href && <Link href={href} className="absolute inset-0"><span className="sr-only">Voir : {titre}</span></Link>}</dd>{detail && <dd className="text-sm text-ardoise-fonce">{detail}</dd>}</>;
   return <div className="relative min-w-0 border-l-4 border-or bg-white py-3 pr-3 pl-4">{contenu}</div>;
 }
+/** Page suivante et précédente d'une longue liste. `garder` : la recherche et l'onglet en cours. */
+export function Pages({ base, page, suite, garder = {} }: { base: string; page: number; suite: boolean; garder?: Record<string, string | undefined> }) {
+  if (page === 1 && !suite) return null;
+  const lien = (p: number) => `${base}?${new URLSearchParams([...Object.entries(garder).filter((x): x is [string, string] => !!x[1]), ["page", String(p)]])}`;
+  return <nav aria-label="Pages" className="mt-5 flex flex-wrap items-center gap-3">{page > 1 && <LienBouton variante="secondaire" href={lien(page - 1)}>Page précédente</LienBouton>}<span>Page {page}</span>{suite && <LienBouton variante="secondaire" href={lien(page + 1)}>Page suivante</LienBouton>}</nav>;
+}

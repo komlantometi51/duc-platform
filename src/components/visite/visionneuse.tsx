@@ -2,8 +2,15 @@
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Box, Footprints, House, Minus, Plus, Rotate3d } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import type { Moteur, Vue } from "@/components/visite/moteur";
+import { supabaseNavigateur } from "@/lib/supabase/navigateur";
 
-export type VisitePrete = { id: string; titre: string; genre: "MODELE_3D" | "PHOTOS_360"; reel: boolean; scenes: { url: string; titre: string }[] };
+export type VisitePrete = { id: string; titre: string; genre: "MODELE_3D" | "PHOTOS_360"; reel: boolean; scenes: { chemin: string; titre: string }[] };
+/** Lien du fichier, valable une heure, avec les droits de la personne qui regarde. */
+async function lien(chemin: string) {
+  const { data, error } = await supabaseNavigateur().storage.from("visites").createSignedUrl(chemin, 3600);
+  if (error) throw error;
+  return data.signedUrl;
+}
 const TOUCHES: Record<string, string> = { ArrowUp: "avant", KeyW: "avant", ArrowDown: "arriere", KeyS: "arriere", KeyA: "gauche", KeyD: "droite", ArrowLeft: "tourne-g", KeyQ: "tourne-g", ArrowRight: "tourne-d", KeyE: "tourne-d" };
 const BOUTON = "grid size-11 place-items-center rounded-champ bg-white shadow-md hover:bg-ivoire";
 /** Bouton qui agit tant qu'il est tenu, au doigt comme au clavier. */
@@ -18,9 +25,9 @@ export function Visionneuse({ visite: v, photo }: { visite: VisitePrete; photo?:
   useEffect(() => () => moteur.current?.arreter(), []);
   const ouvrir = async () => {
     setEtat("charge"); setPart(0);
-    try { const { demarrer } = await import("@/components/visite/moteur"); moteur.current = await demarrer(boite.current!, v.genre, v.scenes[0].url, setPart); setEtat("pret"); boite.current?.focus({ preventScroll: true }); } catch { setEtat("panne"); }
+    try { const [{ demarrer }, url] = await Promise.all([import("@/components/visite/moteur"), lien(v.scenes[0].chemin)]); moteur.current = await demarrer(boite.current!, v.genre, url, setPart); setEtat("pret"); boite.current?.focus({ preventScroll: true }); } catch { setEtat("panne"); }
   };
-  const aller = async (i: number) => { setEtat("charge"); try { await moteur.current!.ouvrir(v.scenes[i].url); setScene(i); setEtat("pret"); } catch { setEtat("panne"); } };
+  const aller = async (i: number) => { setEtat("charge"); try { await moteur.current!.ouvrir(await lien(v.scenes[i].chemin)); setScene(i); setEtat("pret"); } catch { setEtat("panne"); } };
   const touche = (e: KeyboardEvent, oui: boolean) => { const t = TOUCHES[e.code]; if (!t || e.target !== boite.current || e.ctrlKey || e.metaKey) return; e.preventDefault(); moteur.current?.tenir(t, oui); };
   const modele = v.genre === "MODELE_3D", pret = etat === "pret";
   return (
@@ -41,7 +48,7 @@ export function Visionneuse({ visite: v, photo }: { visite: VisitePrete; photo?:
         </>}
       </div>
       <figcaption className="mt-2 text-ardoise-fonce">{v.titre}{v.scenes.length > 1 && pret ? `, ${v.scenes[scene].titre}` : ""}</figcaption>
-      {v.scenes.length > 1 && (etat === "pret" || etat === "charge") && <ul className="mt-2 flex flex-wrap gap-2">{v.scenes.map((s, i) => <li key={s.url}><button type="button" aria-pressed={i === scene} disabled={etat === "charge"} onClick={() => void aller(i)} className={`min-h-11 rounded-champ border px-4 font-medium ${i === scene ? "border-nuit bg-nuit text-white" : "border-ardoise bg-white hover:bg-ivoire/50"}`}>{s.titre}</button></li>)}</ul>}
+      {v.scenes.length > 1 && (etat === "pret" || etat === "charge") && <ul className="mt-2 flex flex-wrap gap-2">{v.scenes.map((s, i) => <li key={s.chemin}><button type="button" aria-pressed={i === scene} disabled={etat === "charge"} onClick={() => void aller(i)} className={`min-h-11 rounded-champ border px-4 font-medium ${i === scene ? "border-nuit bg-nuit text-white" : "border-ardoise bg-white hover:bg-ivoire/50"}`}>{s.titre}</button></li>)}</ul>}
     </figure>
   );
 }

@@ -46,6 +46,9 @@ const PAGES: Record<string, { titre: string; sections: (p: Partial<Parametres>) 
   ] },
 };
 type P = { params: Promise<{ page: string }> };
+/** Cinq pages légales, préparées d'avance. Toute autre adresse est introuvable. */
+export const generateStaticParams = () => Object.keys(PAGES).map((page) => ({ page }));
+export const dynamicParams = false;
 const trouver = (page: string) => (Object.hasOwn(PAGES, page) ? PAGES[page] : null);
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { page } = await params;

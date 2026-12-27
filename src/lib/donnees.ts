@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import type { Option } from "@/components/ui/types";
+import { AUCUN, type Compteurs } from "@/lib/compteurs";
 import { aujourdhui } from "@/lib/format";
 import { adresseVisible } from "@/lib/identifiants";
 import type { RUBRIQUES } from "@/lib/libelles";
@@ -43,10 +44,12 @@ export const choix = <T extends string>(v: unknown, liste: readonly T[]): T => (
 export type Recherche = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export type Fil = { id: string; genre: "EQUIPE" | "SUIVI" | "PRIVEE"; projet: string | null; titre: string; detail: string; categorie: keyof typeof RUBRIQUES; dernier?: string; le?: string; nonLus: number };
-/** Conversations de la personne connectée, avec le nombre de messages non lus. */
-export const lireFils = cache(async (): Promise<Fil[]> => {
+/** Nombres du menu et du tableau de bord, en une seule demande. En cas de panne, la page s'affiche sans eux. */
+export const lireCompteurs = cache(async () => ({ ...AUCUN, ...((await (await supabaseServeur()).rpc("compteurs")).data as Partial<Compteurs> | null) }) as Compteurs & { redige?: number; types?: string[] | null });
+/** Conversations de la personne connectée, les plus récentes d'abord, avec le nombre de messages non lus. `seule` : une conversation précise. */
+export const lireFils = cache(async (limite = 60, cherche = "", seule = ""): Promise<Fil[]> => {
   const s = await supabaseServeur();
-  return lignes(await s.rpc("mes_conversations")).map((c) => ({ id: c.id, genre: c.genre, projet: c.projet_id, titre: c.titre, detail: c.detail, categorie: c.categorie as Fil["categorie"], dernier: c.dernier ?? undefined, le: c.le ?? undefined, nonLus: c.non_lus }));
+  return lignes(await s.rpc("mes_conversations", { limite, cherche: cherche || undefined, seule: seule || undefined })).map((c) => ({ id: c.id, genre: c.genre, projet: c.projet_id, titre: c.titre, detail: c.detail, categorie: c.categorie as Fil["categorie"], dernier: c.dernier ?? undefined, le: c.le ?? undefined, nonLus: c.non_lus }));
 });
 /** Chantiers visibles dans les documents, y compris pour la secrétaire et l'équipe : nom et référence seulement. */
 export async function optionsDossiers() {
@@ -59,6 +62,7 @@ export function lignes<T>(r: { data: T[] | null; error: { message: string } | nu
   if (r.error) throw new Error(r.error.message);
   return r.data ?? [];
 }
+export const moisSuivant = (mois: string) => new Date(Date.UTC(Number(mois.slice(0, 4)), Number(mois.slice(5, 7)), 1)).toISOString().slice(0, 10);
 export const moisCourant = () => `${aujourdhui().slice(0, 7)}-01`;
 /** Loyers attendus pour un mois : un bail actif par ligne, avec ce qui a été payé. */
 export async function loyersDuMois(mois: string) {

@@ -9,11 +9,13 @@ import { CarteLieux } from "@/components/ui/carte-lieux";
 import { lireVisites, Visites } from "@/components/visite/visites-de";
 import { formaterNombre } from "@/lib/format";
 import { MODES, STATUTS_BIEN, TYPES_BIEN } from "@/lib/libelles";
-import { profilActuel } from "@/lib/session";
-import { COLONNES_BIEN, photoPublique, supabasePublic } from "@/lib/supabase/public";
+import { COLONNES_BIEN, photoPublique, publique, supabasePublic } from "@/lib/supabase/public";
 
 const UUID = /^[0-9a-f-]{36}$/i;
-const lire = cache(async (id: string) => (UUID.test(id) ? (await supabasePublic().from("biens").select(COLONNES_BIEN).eq("id", id).eq("publie", true).maybeSingle()).data : null));
+const lire = cache(async (id: string) => (UUID.test(id) ? publique(await supabasePublic().from("biens").select(COLONNES_BIEN).eq("id", id).eq("publie", true).maybeSingle()) : null));
+/** Chaque fiche est préparée à sa première visite, puis gardée. */
+export const generateStaticParams = () => [];
+export const revalidate = 60;
 type P = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { id } = await params; const b = await lire(id);
@@ -21,7 +23,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 }
 export default async function Bien({ params }: P) {
   const { id } = await params;
-  const [b, profil] = await Promise.all([lire(id), profilActuel()]);
+  const b = await lire(id);
   if (!b) notFound();
   const visites = await lireVisites(supabasePublic(), "bien_id", b.id);
   return (
@@ -38,7 +40,7 @@ export default async function Bien({ params }: P) {
         <aside className="self-start border-t-4 border-or bg-white p-5 lg:sticky lg:top-24">
           <p className="text-3xl font-semibold tabular-nums">{prixBien(b)}</p>
           <Fiche className="mt-5 sm:grid-cols-2!" lignes={[["Superficie", b.superficie ? `${formaterNombre(b.superficie)} m²` : null], ["Chambres", b.chambres ? String(b.chambres) : null], ["Adresse", b.adresse], ["Quartier", b.zone]]} />
-          <div id="demande" className="mt-6 scroll-mt-24 border-t border-trait pt-5">{["LOUE", "VENDU"].includes(b.statut) ? <p>Ce bien n&apos;est plus disponible.</p> : <DemandeBien id={b.id} titre={b.titre} connecte={!!profil} />}</div>
+          <div id="demande" className="mt-6 scroll-mt-24 border-t border-trait pt-5">{["LOUE", "VENDU"].includes(b.statut) ? <p>Ce bien n&apos;est plus disponible.</p> : <DemandeBien id={b.id} titre={b.titre} />}</div>
         </aside>
       </div>
     </article>

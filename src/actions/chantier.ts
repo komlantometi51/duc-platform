@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { rafraichir } from "@/lib/rafraichir";
 import { z } from "zod";
 import { traduire } from "@/lib/erreurs";
 import { cheminPhoto } from "@/lib/ressources";
@@ -8,7 +8,7 @@ import { supabaseServeur } from "@/lib/supabase/serveur";
 import type { Resultat } from "@/app/espace/actions";
 
 const uuid = z.uuid(), inconnu: Resultat = { ok: false, message: "Élément inconnu." };
-const fini = (error: Parameters<typeof traduire>[0] | null, message: string): Resultat => { if (error) return { ok: false, message: traduire(error) }; revalidatePath("/", "layout"); return { ok: true, message }; };
+const fini = (error: Parameters<typeof traduire>[0] | null, message: string): Resultat => { if (error) return { ok: false, message: traduire(error) }; rafraichir(); return { ok: true, message }; };
 
 export async function validerRapport(id: string): Promise<Resultat> {
   await exiger("ADMIN"); if (!uuid.safeParse(id).success) return inconnu;

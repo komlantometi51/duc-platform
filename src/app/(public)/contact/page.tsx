@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
-import { FormulaireContact } from "@/components/public/formulaire-contact";
+import { Suspense } from "react";
+import { ContactAvecSujet, FormulaireContact } from "@/components/public/formulaire-contact";
 import { CarteLieux } from "@/components/ui/carte-lieux";
 import { Fiche } from "@/components/ui/base";
 import { A_COMPLETER } from "@/lib/format";
 import { lireParametres } from "@/lib/supabase/public";
 
 export const metadata: Metadata = { title: "Contact", description: "Écrivez à DUC Ingénierie pour un projet de construction, une étude ou un bien immobilier à Lomé.", alternates: { canonical: "/contact" } };
-export default async function Contact({ searchParams }: { searchParams: Promise<{ sujet?: string }> }) {
-  const [p, { sujet }] = await Promise.all([lireParametres(), searchParams]);
+export default async function Contact() {
+  const p = await lireParametres();
   const whatsapp = p.whatsapp?.replace(/\D/g, "");
   return (
     <div className="cadre grid gap-10 py-12 lg:grid-cols-[1.3fr_1fr] lg:gap-16 lg:py-16">
-      <div><h1 className="text-4xl sm:text-5xl">Contact</h1><p className="mt-4 mb-8 max-w-prose text-lg text-ardoise-fonce">Décrivez votre projet ou posez votre question.</p><FormulaireContact sujet={typeof sujet === "string" ? sujet.slice(0, 150) : undefined} /></div>
+      <div><h1 className="text-4xl sm:text-5xl">Contact</h1><p className="mt-4 mb-8 max-w-prose text-lg text-ardoise-fonce">Décrivez votre projet ou posez votre question.</p><Suspense fallback={<FormulaireContact />}><ContactAvecSujet /></Suspense></div>
       <aside className="space-y-6 self-start border-t-4 border-or bg-white p-6">
         <Fiche className="sm:grid-cols-1!" lignes={[
           ["Adresse", p.adresse || A_COMPLETER],

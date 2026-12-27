@@ -1,10 +1,13 @@
 "use client";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Formulaire } from "@/components/ui/formulaire";
 import { traduire } from "@/lib/erreurs";
 import { RESSOURCES, erreursParChamp } from "@/lib/ressources";
 import { supabaseNavigateur } from "@/lib/supabase/navigateur";
 
+/** Le sujet vient de l'adresse. Il est lu dans le navigateur : la page reste la même pour tout le monde. */
+export const ContactAvecSujet = () => <FormulaireContact sujet={useSearchParams().get("sujet")?.slice(0, 150)} />;
 export function FormulaireContact({ sujet }: { sujet?: string }) {
   const [envoye, setEnvoye] = useState(false);
   if (envoye) return <p role="status" className="border-l-4 border-succes bg-white p-5 text-lg">Votre message est arrivé. Nous vous répondrons à l&apos;adresse indiquée.</p>;

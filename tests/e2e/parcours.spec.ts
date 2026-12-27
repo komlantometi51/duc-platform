@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
+import { MOT_DE_PASSE } from "../aide";
 import { connecter, donnees, unique } from "./outils";
 
 const boite = (page: Page) => page.getByRole("dialog");
@@ -115,6 +116,27 @@ test("messagerie : message privé reçu en direct par le client", async ({ page,
   await page.getByRole("link", { name: /Claire Test/ }).first().click();
   await page.getByLabel("Votre message").fill(texte); await page.getByRole("button", { name: "Envoyer" }).click();
   await expect(client.getByRole("log").getByText(texte)).toBeVisible(); await c.close();
+});
+test("temps réel : ouvert seulement dans une conversation, repris après une coupure", async ({ page, browser, context }) => {
+  const ouvertes = new Set<unknown>(); page.on("websocket", (w) => { if (w.url().includes("/realtime/")) { ouvertes.add(w); w.on("close", () => ouvertes.delete(w)); } });
+  await connecter(page, "client"); await page.waitForTimeout(1500); expect(ouvertes.size).toBe(0);
+  await page.goto("/espace/messages"); await page.getByRole("link", { name: /Afi Test/ }).click();
+  await expect.poll(() => ouvertes.size, { timeout: 15000 }).toBe(1); await page.waitForTimeout(1500);
+  await context.setOffline(true); await expect(page.getByText(/hors connexion/).first()).toBeVisible();
+  const c = await browser.newContext(), a = await c.newPage(), texte = unique("Pendant la coupure");
+  await connecter(a, "admin", "/espace/messages"); await a.getByRole("link", { name: /Claire Test/ }).first().click();
+  await a.getByLabel("Votre message").fill(texte); await a.getByRole("button", { name: "Envoyer" }).click(); await expect(a.getByRole("log").getByText(texte)).toBeVisible(); await c.close();
+  await expect(page.getByRole("log").getByText(texte)).toHaveCount(0);
+  await context.setOffline(false); await expect(page.getByRole("log").getByText(texte)).toBeVisible({ timeout: 20000 });
+  await page.getByRole("navigation").getByRole("link", { name: /Documents/ }).first().click(); await expect(page).toHaveURL(/documents/);
+  await expect.poll(() => ouvertes.size, { timeout: 15000 }).toBe(0);
+});
+test("connexion : une saturation passagère est réessayée toute seule", async ({ page }) => {
+  let n = 0;
+  await page.route("**/auth/v1/token?grant_type=password", (r) => n++ ? r.continue() : r.fulfill({ status: 429, contentType: "application/json", body: JSON.stringify({ code: "over_request_rate_limit", message: "x" }) }));
+  await page.goto("/connexion?profil=client");
+  await page.getByLabel("E-mail", { exact: true }).fill(donnees().client); await page.getByLabel("Mot de passe", { exact: true }).fill(MOT_DE_PASSE); await page.getByRole("button", { name: "Se connecter" }).click();
+  await expect(page.getByText(/Nouvel essai dans/)).toBeVisible(); await expect(page).toHaveURL(/\/client/, { timeout: 25000 }); expect(n).toBe(2);
 });
 test("documents : dépôt, faux PDF refusé, téléchargement", async ({ page }) => {
   await connecter(page, "client", "/espace/documents");

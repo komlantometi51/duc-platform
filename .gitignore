@@ -18,3 +18,5 @@ supabase/.branches/
 tests/e2e/.donnees.json
 tests/.admin.json
 tests/e2e/.entree-admin
+tests/charge/.acces.json
+tests/charge/resultats/

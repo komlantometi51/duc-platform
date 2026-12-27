@@ -36,7 +36,7 @@ function Galerie({ vues, moment, nuit }: { vues: readonly { cle: string; titre: 
       {vues.map((v) => (
         <figure key={v.cle} className="m-0">
           <div className="relative aspect-[8/5] w-full overflow-hidden bg-[#dfe5e9]">
-            <Image src={`/tour/commun/${v.cle}-${moment}.jpg`} alt={`${v.titre} de la tour, ${nuit ? "de nuit" : "de jour"}.`} fill
+            <Image src={`/tour/commun/${v.cle}-${moment}.webp`} alt={`${v.titre} de la tour, ${nuit ? "de nuit" : "de jour"}.`} fill
               sizes="(min-width: 640px) 40vw, 90vw" className="object-cover" loading="lazy" />
           </div>
           <figcaption className="mt-2"><span className="block text-lg font-semibold">{v.titre}</span><span className="text-ardoise-fonce">{v.texte}</span></figcaption>
@@ -91,7 +91,7 @@ export function Tour({ etages, hauteur, nom, intro, reelle, tranches }: Props) {
     <>
       {/* 1. La façade ------------------------------------------------------------------ */}
       <section aria-labelledby="t-titre" className="relative min-h-[min(100svh,54rem)] overflow-hidden bg-nuit text-white">
-        <Image src={`/tour/facade-${nuit ? "nuit" : "soir"}.jpg`} alt="" fill priority sizes="100vw" className="object-cover object-center opacity-80" />
+        <Image src={`/tour/facade-${nuit ? "nuit" : "soir"}.webp`} alt="" fill priority sizes="100vw" className="object-cover object-center opacity-80" />
         <div className="relative mx-auto flex min-h-[min(100svh,54rem)] max-w-[80rem] flex-col justify-end gap-5 px-[clamp(1rem,4vw,3rem)] py-12">
           {!reelle && <p className="w-fit bg-or px-3 py-1 font-semibold text-nuit">Projet conceptuel</p>}
           <h1 id="t-titre" className="max-w-3xl text-4xl sm:text-6xl">{titre}</h1>
@@ -122,7 +122,7 @@ export function Tour({ etages, hauteur, nom, intro, reelle, tranches }: Props) {
       <section id="t-montee" aria-labelledby="t-montee-titre" className="scroll-mt-32 bg-nuit text-white">
         <div ref={colonne} className={legere ? "" : "relative h-[260svh]"}>
           <div className={legere ? "relative aspect-[3/2] w-full overflow-hidden" : "sticky top-0 h-svh overflow-hidden"}>
-            <Image src={`/tour/facade-${nuit ? "nuit" : "soir"}.jpg`} alt="La façade vitrée de la tour, vue depuis le ciel." fill sizes="100vw"
+            <Image src={`/tour/facade-${nuit ? "nuit" : "soir"}.webp`} alt="La façade vitrée de la tour, vue depuis le ciel." fill sizes="100vw"
               className="object-cover" style={legere ? undefined : { objectPosition: `50% ${12 + montee * 76}%`, transform: `scale(${1.08 + montee * 0.22})` }} />
           </div>
           {!legere && (
@@ -165,7 +165,7 @@ export function Tour({ etages, hauteur, nom, intro, reelle, tranches }: Props) {
           </div>
           <figure className="m-0">
             <div className="relative aspect-[8/5] w-full overflow-hidden bg-[#dfe5e9]">
-              <Image src={`/tour/salon-${moment}.jpg`} alt={`Aperçu de l'appartement de l'étage ${etage}, ${nuit ? "de nuit" : "de jour"}.`} fill sizes="(min-width: 1024px) 40rem, 90vw" className="object-cover" />
+              <Image src={`/tour/salon-${moment}.webp`} alt={`Aperçu de l'appartement de l'étage ${etage}, ${nuit ? "de nuit" : "de jour"}.`} fill sizes="(min-width: 1024px) 40rem, 90vw" className="object-cover" />
             </div>
             <figcaption className="mt-3 text-ardoise-fonce">L&apos;appartement montré est le même pour toute la tranche d&apos;étages : la tour reste légère à charger.</figcaption>
           </figure>
@@ -180,7 +180,7 @@ export function Tour({ etages, hauteur, nom, intro, reelle, tranches }: Props) {
             {PIECES.map((p) => (
               <figure key={p.cle} className="m-0">
                 <div className="relative aspect-[8/5] w-full overflow-hidden bg-[#dfe5e9]">
-                  <Image src={`/tour/${p.cle}-${moment}.jpg`} alt={`${p.titre} de l'appartement, ${nuit ? "de nuit" : "de jour"}.`} fill sizes="(min-width: 640px) 40vw, 90vw" className="object-cover" loading="lazy" />
+                  <Image src={`/tour/${p.cle}-${moment}.webp`} alt={`${p.titre} de l'appartement, ${nuit ? "de nuit" : "de jour"}.`} fill sizes="(min-width: 640px) 40vw, 90vw" className="object-cover" loading="lazy" />
                 </div>
                 <figcaption className="mt-2"><span className="block text-lg font-semibold">{p.titre}</span><span className="text-ardoise-fonce">{p.texte}</span></figcaption>
               </figure>
@@ -193,7 +193,7 @@ export function Tour({ etages, hauteur, nom, intro, reelle, tranches }: Props) {
       <section aria-labelledby="t-vue" className="cadre py-12 lg:py-16">
         <h2 id="t-vue" className="text-3xl sm:text-4xl">La vue depuis l&apos;appartement</h2>
         <div className="mt-6">
-          <Vue360 url={`/tour/vue-${moment}${legere ? "-legere" : ""}.jpg`} affiche={nuit ? "nuit" : "jour"}
+          <Vue360 url={`/tour/vue-${moment}${legere ? "-legere" : ""}.webp`} affiche={nuit ? "nuit" : "jour"}
             legende={`La vue à 360° prise depuis le balcon, ${nuit ? "de nuit" : "de jour"}.`} />
         </div>
       </section>

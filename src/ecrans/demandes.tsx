@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { Bloc, EnTetePage, LienBouton, Onglets, Statut, Vide } from "@/components/ui/base";
+import { Bloc, EnTetePage, LienBouton, Onglets, Pages, Statut, Vide } from "@/components/ui/base";
 import { BoutonStatut, BoutonSupprimer } from "@/components/ui/formulaire";
 import { choix, lignes, nomDe, type Recherche } from "@/lib/donnees";
 import { formaterHeure } from "@/lib/format";
 import { STATUTS_DEMANDE } from "@/lib/libelles";
+import { bornes, decouper, numero } from "@/lib/pages";
 import { avoir } from "@/lib/session";
 import { supabaseServeur } from "@/lib/supabase/serveur";
 import { decoder, resumer } from "@/lib/visite/plan";
@@ -15,10 +16,10 @@ function ChoixMaison({ code }: { code: string }) {
 }
 export const metadata: Metadata = { title: "Demandes reçues" };
 export default async function Demandes({ searchParams }: Recherche) {
-  const { d } = await avoir("immo"), vue = d.admin ? choix((await searchParams).onglet, ["biens", "contact"] as const) : "biens", s = await supabaseServeur();
-  const l = vue === "biens"
-    ? lignes(await s.from("demandes_immo").select("*, biens(id, titre), profils(id, prenom, nom, email, telephone)").order("statut").order("created_at", { ascending: false }).limit(300)).map((x) => ({ id: x.id, statut: x.statut, message: x.message, created_at: x.created_at, titre: x.biens?.titre ?? "Bien supprimé", qui: nomDe(x.profils), email: x.profils?.email, telephone: x.profils?.telephone, compte: x.profils?.id, choix: null as string | null }))
-    : lignes(await s.from("contacts").select("*").order("statut").order("created_at", { ascending: false }).limit(300)).map((x) => ({ id: x.id, statut: x.statut, message: x.message, created_at: x.created_at, titre: x.sujet, qui: x.nom, email: x.email as string | undefined, telephone: x.telephone as string | null | undefined, compte: undefined as string | undefined, choix: x.choix_maison }));
+  const { d } = await avoir("immo"), r = await searchParams, page = numero(r.page), vue = d.admin ? choix(r.onglet, ["biens", "contact"] as const) : "biens", s = await supabaseServeur();
+  const { l, suite } = decouper(vue === "biens"
+    ? lignes(await s.from("demandes_immo").select("*, biens(id, titre), profils(id, prenom, nom, email, telephone)").order("statut").order("created_at", { ascending: false }).order("id").range(...bornes(page))).map((x) => ({ id: x.id, statut: x.statut, message: x.message, created_at: x.created_at, titre: x.biens?.titre ?? "Bien supprimé", qui: nomDe(x.profils), email: x.profils?.email, telephone: x.profils?.telephone, compte: x.profils?.id, choix: null as string | null }))
+    : lignes(await s.from("contacts").select("*").order("statut").order("created_at", { ascending: false }).order("id").range(...bornes(page))).map((x) => ({ id: x.id, statut: x.statut, message: x.message, created_at: x.created_at, titre: x.sujet, qui: x.nom, email: x.email as string | undefined, telephone: x.telephone as string | null | undefined, compte: undefined as string | undefined, choix: x.choix_maison })));
   const table = vue === "biens" ? "demandes_immo" : "contacts";
   return (
     <>
@@ -29,6 +30,7 @@ export default async function Demandes({ searchParams }: Recherche) {
           <p className="text-ardoise-fonce">{x.qui}, {formaterHeure(x.created_at)}</p><p className="mt-2 max-w-prose whitespace-pre-line">{x.message}</p>{x.choix && <ChoixMaison code={x.choix} />}
           <p className="mt-3 flex flex-wrap gap-x-5">{x.email && <a className="underline underline-offset-4" href={`mailto:${x.email}`}>{x.email}</a>}{x.telephone && <a className="underline underline-offset-4" href={`tel:${x.telephone.replace(/\s/g, "")}`}>{x.telephone}</a>}</p>
           <div className="mt-3 flex flex-wrap gap-2">{x.statut === "NOUVELLE" ? <BoutonStatut table={table} id={x.id} statut="TRAITEE">Marquer comme traitée</BoutonStatut> : <BoutonStatut table={table} id={x.id} statut="NOUVELLE">Rouvrir</BoutonStatut>}{x.compte && <LienBouton petit variante="secondaire" prefetch={false} href={`/espace/messages?avec=${x.compte}`}>Répondre</LienBouton>}<BoutonSupprimer table={table} id={x.id} nom={x.titre} /></div></li>))}</ul> : <Vide>Aucune demande pour le moment.</Vide>}</Bloc>
+      <Pages base="/espace/demandes" page={page} suite={suite} garder={{ onglet: vue }} />
     </>
   );
 }

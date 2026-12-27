@@ -1,10 +1,14 @@
 "use client";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { enregistrer } from "@/app/espace/actions";
 import { LienBouton } from "@/components/ui/base";
 import { Formulaire } from "@/components/ui/formulaire";
 
-export function DemandeBien({ id, titre, connecte }: { id: string; titre: string; connecte: boolean }) {
+const jamais = () => () => {};
+/** La page est la même pour tout le monde : c'est le navigateur qui sait si une session est ouverte. Le serveur la vérifie à l'envoi. */
+const sessionOuverte = () => /(?:^|; )sb-[^=]*-auth-token/.test(document.cookie);
+export function DemandeBien({ id, titre }: { id: string; titre: string }) {
+  const connecte = useSyncExternalStore(jamais, sessionOuverte, () => false);
   const [envoye, setEnvoye] = useState(false), [visite, setVisite] = useState(true);
   if (!connecte) return <><h2 className="text-xl">Ce bien vous intéresse ?</h2><p className="mt-2 mb-4 text-ardoise-fonce">Connectez-vous pour envoyer une demande à l&apos;agence et suivre la réponse.</p><div className="flex flex-wrap gap-2"><LienBouton href={`/connexion?suite=/immobilier/${id}`}>Se connecter</LienBouton><LienBouton variante="secondaire" href={`/contact?sujet=${encodeURIComponent(titre)}`}>Envoyer un message</LienBouton></div></>;
   if (envoye) return <p role="status" className="border-l-4 border-succes pl-4">Votre demande est envoyée. L&apos;agence vous répondra dans votre espace ou par téléphone.</p>;

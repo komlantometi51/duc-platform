@@ -40,11 +40,26 @@ export function useEnvoi(action: (d: Record<string, string>) => Promise<string |
   return { erreurs, alerte, enCours, soumettre };
 }
 
+const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+/**
+ * Beaucoup de personnes peuvent se connecter à la même minute (début de journée, même connexion internet au bureau).
+ * Quand le service est débordé ou demande d'attendre, on réessaie tout seul, à des moments différents pour chacun.
+ * Un mot de passe refusé n'est jamais réessayé.
+ */
+async function seConnecter(email: string, password: string, prevenir: (texte: string | null) => void) {
+  for (let essai = 0; ; essai++) {
+    const { error } = await supabaseNavigateur().auth.signInWithPassword({ email, password }), statut = error?.status ?? 0;
+    if (!error || essai === 4 || !(statut === 429 || statut >= 500 || (statut === 0 && navigator.onLine))) { prevenir(null); return error; }
+    const secondes = Math.round((statut === 429 ? 4 : 2) * 1.8 ** essai * (0.6 + Math.random() * 0.8)) + 1;
+    prevenir(`Beaucoup de personnes se connectent en ce moment. Nouvel essai dans ${secondes} secondes, restez sur cette page.`);
+    await pause(secondes * 1000);
+  }
+}
 export function Connexion({ suite, message, profil }: { suite: string; message?: string; profil: NomProfil }) {
-  const routeur = useRouter();
+  const routeur = useRouter(), [patience, setPatience] = useState<string | null>(null);
   const personnel = profil === "employe";
   const { alerte, enCours, soumettre } = useEnvoi(async (d) => {
-    const { error } = await supabaseNavigateur().auth.signInWithPassword({ email: versAdresse(d.email), password: d.mot_de_passe });
+    const error = await seConnecter(versAdresse(d.email), d.mot_de_passe, setPatience);
     if (error) return traduireAuth(error);
     const { data: niveau } = await supabaseNavigateur().auth.mfa.getAuthenticatorAssuranceLevel(), vers = cheminInterne(suite);
     routeur.replace(niveau?.nextLevel === "aal2" && niveau.currentLevel !== "aal2" ? `/double-authentification?suite=${encodeURIComponent(vers)}` : vers); routeur.refresh();
@@ -59,6 +74,7 @@ export function Connexion({ suite, message, profil }: { suite: string; message?:
         <Saisie label={personnel ? "E-mail ou identifiant" : "E-mail"} name="email" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required aide={personnel ? "Sans e-mail : l'identifiant remis par l'administrateur." : undefined} />
         <Saisie label="Mot de passe" name="mot_de_passe" secret autoComplete="current-password" required />
         {alerte && <Alerte>{alerte}</Alerte>}
+        <p role="status" className={patience ? "border-l-4 border-or bg-white px-4 py-3" : "sr-only"}>{patience}</p>
         <Bouton type="submit" disabled={enCours} className="w-full">{enCours ? "Connexion en cours" : "Se connecter"}</Bouton>
       </form>
       <p className="mt-6"><Link href="/mot-de-passe-oublie" className="underline underline-offset-4">Mot de passe oublié</Link></p>

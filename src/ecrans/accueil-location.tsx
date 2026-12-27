@@ -14,7 +14,7 @@ export default async function AccueilLocation() {
     s.from("baux").select("*, biens(titre, adresse, zone, ville)").eq("locataire_id", id).order("date_debut", { ascending: false }).limit(5),
     s.from("paiements").select("*, baux(biens(titre))").eq("client_id", id).order("date_paiement", { ascending: false }).limit(5),
     s.from("demandes_immo").select("id, statut").eq("utilisateur_id", profil.id).eq("statut", "NOUVELLE"),
-    lireFils(),
+    lireFils(4),
     s.from("annonces").select("*").order("created_at", { ascending: false }).limit(5),
   ]);
   const b = lignes(baux), p = lignes(paiements), enAttente = lignes(demandes).length;

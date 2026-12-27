@@ -1,21 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { OPTIONS_COOKIE, SUPABASE_CLE, SUPABASE_URL } from "@/lib/config";
-
-function politique(nonce: string) {
-  const dev = process.env.NODE_ENV === "development";
-  const temps = SUPABASE_URL.replace(/^http/, "ws");
-  return [
-    "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
-    "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' blob: data: ${SUPABASE_URL} https://tile.openstreetmap.org`,
-    "font-src 'self'",
-    `connect-src 'self' blob: ${SUPABASE_URL} ${temps}`,
-    "worker-src 'self'", "manifest-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
-    ...(SUPABASE_URL.startsWith("https") ? ["upgrade-insecure-requests"] : []),
-  ].join("; ");
-}
+import { politique } from "@/lib/securite";
 
 /** Les espaces et les pages qui demandent d'être connecté. */
 const PRIVE = /^\/(espace|admin|equipe|client|location|transfert|double-authentification)(\/|$)/;
@@ -57,9 +43,10 @@ export async function proxy(requete: NextRequest) {
   return reponse;
 }
 
+// Les pages publiques n'y passent pas : elles sont servies telles quelles par le réseau. Liste identique à `src/lib/protection.ts`.
 export const config = {
   matcher: [{
-    source: "/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|opengraph-image|sw.js|hors-ligne.html|manifest.webmanifest|robots.txt|sitemap.xml|logo/|images/|3d/|icone-).*)",
+    source: "/(admin|equipe|client|location|espace|transfert|double-authentification|connexion|inscription|activer|mot-de-passe-oublie|nouveau-mot-de-passe|compte-desactive|auth|api)/:suite*",
     missing: [{ type: "header", key: "next-router-prefetch" }, { type: "header", key: "purpose", value: "prefetch" }],
   }],
 };

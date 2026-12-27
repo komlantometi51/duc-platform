@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { rafraichir } from "@/lib/rafraichir";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { z } from "zod";
 import { traduire } from "@/lib/erreurs";
@@ -11,7 +11,7 @@ import type { Resultat } from "@/app/espace/actions";
 export type Acces = { identifiant: string; motDePasse: string };
 async function appeler<T>(corps: object): Promise<{ data: T } | { ok: false; message: string }> {
   const { data, error } = await (await supabaseServeur()).functions.invoke("creer-compte", { body: corps });
-  if (!error) { revalidatePath("/", "layout"); return { data: data as T }; }
+  if (!error) { rafraichir((corps as { action?: string }).action === "effacer" ? "biens" : undefined); return { data: data as T }; }
   const e = error instanceof FunctionsHttpError ? ((await error.context.json().catch(() => null)) as { erreur?: string } | null) : null;
   return { ok: false, message: e?.erreur ?? "Opération impossible pour le moment. Réessayez." };
 }
@@ -41,14 +41,14 @@ export async function annulerTransfert(): Promise<Resultat> {
   await exiger("ADMIN");
   const { error } = await (await supabaseServeur()).rpc("annuler_transfert");
   if (error) return { ok: false, message: traduire(error) };
-  revalidatePath("/", "layout");
+  rafraichir();
   return { ok: true, message: "Transfert annulé. Le lien ne sert plus à rien." };
 }
 export async function accepterTransfert(): Promise<Resultat> {
   await exiger();
   const { error } = await (await supabaseServeur()).rpc("accepter_transfert");
   if (error) return { ok: false, message: traduire(error) };
-  revalidatePath("/", "layout");
+  rafraichir();
   return { ok: true, message: "Vous êtes administrateur." };
 }
 export async function effacerDonneesTest(donnees: FormData): Promise<Resultat> {

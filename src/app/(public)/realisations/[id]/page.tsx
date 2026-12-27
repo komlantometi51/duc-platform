@@ -4,10 +4,13 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { EnTetePage } from "@/components/ui/base";
 import { lireVisites, Visites } from "@/components/visite/visites-de";
-import { photoPublique, supabasePublic } from "@/lib/supabase/public";
+import { photoPublique, publique, supabasePublic } from "@/lib/supabase/public";
 
 const UUID = /^[0-9a-f-]{36}$/i;
-const lire = cache(async (id: string) => (UUID.test(id) ? (await supabasePublic().from("realisations").select("*").eq("id", id).eq("publie", true).maybeSingle()).data : null));
+const lire = cache(async (id: string) => (UUID.test(id) ? publique(await supabasePublic().from("realisations").select("*").eq("id", id).eq("publie", true).maybeSingle()) : null));
+/** Chaque fiche est préparée à sa première visite, puis gardée. */
+export const generateStaticParams = () => [];
+export const revalidate = 60;
 type P = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { id } = await params; const r = await lire(id);

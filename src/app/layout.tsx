@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { connection } from "next/server";
 import { FournisseurAvis } from "@/components/ui/avis";
 import { ServiceHorsLigne } from "@/components/service-hors-ligne";
 import { SITE_URL } from "@/lib/config";
@@ -20,9 +19,7 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#0F172A", width: "device-width", initialScale: 1 };
 
-export default async function Racine({ children }: { children: React.ReactNode }) {
-  // Rendu à chaque visite : la clé de sécurité des scripts (nonce) change à chaque page.
-  await connection();
+export default function Racine({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" data-scroll-behavior="smooth" className={archivo.variable}>
       <body>

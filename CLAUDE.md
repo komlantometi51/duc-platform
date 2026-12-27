@@ -35,6 +35,10 @@
 - La fonction Edge `creer-compte` donne un lien d'activation, ou un identifiant avec un mot de passe temporaire pour le personnel sans e-mail. Elle exige l'administrateur avec son code.
 - Le stock change seulement par `mouvements_stock`, l'état d'une machine par `interventions_machine`.
 - Les informations de l'entreprise sont dans la table `parametres`, modifiable dans Espace > Paramètres.
+- Pages publiques : identiques pour tous, gardées 60 s en mémoire, sans cookie ni nonce ; après un enregistrement, `rafraichir(table)` (`src/lib/rafraichir.ts`) les renouvelle. Les pages avec session passent par `src/proxy.ts` ; sa liste est celle de `src/lib/protection.ts`.
+- Temps réel : seulement `useDirect` (`src/lib/direct.ts`), sur une conversation ouverte ou les notifications. Les nombres du menu viennent de la fonction `compteurs`, jamais du temps réel.
+- Toute liste qui grandit est affichée page par page (`src/lib/pages.ts`, composant `Pages`), et ses totaux sont calculés par la base (`totaux_mois`), jamais en additionnant les lignes reçues.
+- Dans un espace privé, un lien passe par `components/ui/lien.tsx` : la page n'est préparée que lorsqu'on vise le lien.
 - Next.js 16 : le fichier d'interception s'appelle `src/proxy.ts`.
 
 ## Commandes
@@ -42,3 +46,4 @@
 - `npm test` : tests unitaires
 - `npx supabase start` puis `npm run test:droits` : droits de chaque rôle sur une base locale
 - `npm run test:e2e` : parcours Playwright (base locale démarrée). Le projet `remise` efface et transfère la base locale : il passe en dernier.
+- Essais de charge : `docs/RAPPORT-CHARGE.md`, dossier `tests/charge`. Base locale et comptes fictifs seulement ; jamais vers Vercel ni la base en ligne.
