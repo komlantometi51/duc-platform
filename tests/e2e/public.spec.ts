@@ -137,5 +137,13 @@ test("la tour : étage, jour et nuit, version légère", async ({ page }) => {
   await expect(page.getByAltText(/salon de l'appartement, de nuit/)).toBeVisible();
   await page.getByRole("button", { name: "Version légère" }).click();
   await expect(page.getByRole("button", { name: "Version complète" })).toBeVisible();
+  // Les parties communes suivent le même bouton jour / nuit.
+  await expect(page.getByAltText(/L'ascenseur panoramique de la tour, de nuit/)).toBeVisible();
+  await page.getByRole("heading", { name: "Les parties communes" }).scrollIntoViewIfNeeded();
+  for (const quoi of ["La piscine sur le toit", "La salle de sport", "Le salon des résidents", "Le parking"]) {
+    await expect(page.getByAltText(`${quoi} de la tour, de nuit.`)).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Jour" }).click();
+  await expect(page.getByAltText("La piscine sur le toit de la tour, de jour.")).toBeVisible();
   expect(erreurs).toEqual([]);
 });

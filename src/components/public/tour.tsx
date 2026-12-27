@@ -10,6 +10,18 @@ import { formaterNombre } from "@/lib/format";
 export type Tranche = { id: string; du_etage: number; au_etage: number; titre: string; texte: string | null; modele: string };
 type Props = { etages: number; hauteur: number; nom: string | null; intro: string | null; reelle: boolean; tranches: Tranche[] };
 
+const ARRIVEE = [
+  { cle: "hall", titre: "Le hall", texte: "Double hauteur, sol et banque d'accueil en marbre, claustra en bronze devant les ascenseurs." },
+  { cle: "ascenseur", titre: "L'ascenseur panoramique", texte: "Une cabine vitrée le long de la façade : la ville descend pendant que vous montez." },
+] as const;
+
+const COMMUNES = [
+  { cle: "piscine", titre: "La piscine sur le toit", texte: "Bassin à débordement tourné vers la ville, plage en pierre et bains de soleil." },
+  { cle: "sport", titre: "La salle de sport", texte: "Plateau entièrement vitré, appareils face à la vue, mur de miroirs et coin tapis." },
+  { cle: "salon", titre: "Le salon des résidents", texte: "Bar, cheminée linéaire et fauteuils, ouverts sur la façade vitrée." },
+  { cle: "parking", titre: "Le parking", texte: "Niveau de stationnement éclairé, places tracées et sas d'ascenseur vitré." },
+] as const;
+
 const PIECES = [
   { cle: "salon", titre: "Le salon", texte: "Baies vitrées du sol au plafond, marbre au sol, ouverture sur le balcon." },
   { cle: "cuisine", titre: "La cuisine", texte: "Cuisine ouverte sur le salon, plan de travail en marbre." },
@@ -17,7 +29,24 @@ const PIECES = [
   { cle: "bain", titre: "La salle de bain", texte: "Douche à l'italienne et double vasque, murs en marbre." },
 ] as const;
 
-/** Parcours de la tour : façade, montée, choix de l'étage, appartement et vue à 360°. */
+/** Grille d'images d'une partie de la tour, de jour ou de nuit. */
+function Galerie({ vues, moment, nuit }: { vues: readonly { cle: string; titre: string; texte: string }[]; moment: string; nuit: boolean }) {
+  return (
+    <div className="mt-8 grid gap-6 sm:grid-cols-2">
+      {vues.map((v) => (
+        <figure key={v.cle} className="m-0">
+          <div className="relative aspect-[8/5] w-full overflow-hidden bg-[#dfe5e9]">
+            <Image src={`/tour/commun/${v.cle}-${moment}.jpg`} alt={`${v.titre} de la tour, ${nuit ? "de nuit" : "de jour"}.`} fill
+              sizes="(min-width: 640px) 40vw, 90vw" className="object-cover" loading="lazy" />
+          </div>
+          <figcaption className="mt-2"><span className="block text-lg font-semibold">{v.titre}</span><span className="text-ardoise-fonce">{v.texte}</span></figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
+/** Parcours de la tour : façade, montée, arrivée, choix de l'étage, appartement, vue à 360° et parties communes. */
 export function Tour({ etages, hauteur, nom, intro, reelle, tranches }: Props) {
   const [nuit, setNuit] = useState(false), [etage, setEtage] = useState(etages), [choix, setChoix] = useState<boolean | null>(null);
   const [montee, setMontee] = useState(0);
@@ -69,7 +98,7 @@ export function Tour({ etages, hauteur, nom, intro, reelle, tranches }: Props) {
           <p className="max-w-prose text-lg">{intro?.trim() || `Une tour de ${etages} étages entièrement vitrée, ${formaterNombre(Math.round(etages * hauteur))} mètres au-dessus de la ville. Montez, choisissez un étage, entrez dans l'appartement et regardez autour de vous.`}</p>
           <div className="flex flex-wrap gap-3">
             <Bouton onClick={() => document.getElementById("t-montee")?.scrollIntoView({ behavior: legere ? "auto" : "smooth" })}>Monter dans la tour</Bouton>
-            <Bouton variante="secondaire" onClick={() => document.getElementById("t-etage")?.scrollIntoView({ behavior: "auto" })}>Passer au choix de l&apos;étage</Bouton>
+            <Bouton variante="secondaire" onClick={() => document.getElementById("t-etage")?.scrollIntoView({ behavior: "instant" })}>Passer au choix de l&apos;étage</Bouton>
           </div>
         </div>
       </section>
@@ -110,7 +139,15 @@ export function Tour({ etages, hauteur, nom, intro, reelle, tranches }: Props) {
         <h2 id="t-montee-titre" className="sr-only">La montée le long de la façade</h2>
       </section>
 
-      {/* 3. Choisir un étage -------------------------------------------------------------- */}
+      {/* 3. L'arrivée : hall et ascenseur -------------------------------------------------- */}
+      <section aria-labelledby="t-arrivee" className="bg-white py-12 lg:py-16">
+        <div className="cadre">
+          <h2 id="t-arrivee" className="text-3xl sm:text-4xl">L&apos;arrivée dans la tour</h2>
+          <Galerie vues={ARRIVEE} moment={moment} nuit={nuit} />
+        </div>
+      </section>
+
+      {/* 4. Choisir un étage -------------------------------------------------------------- */}
       <section id="t-etage" aria-labelledby="t-etage-titre" className="cadre scroll-mt-32 py-12 lg:py-16">
         <h2 id="t-etage-titre" className="text-3xl sm:text-4xl">Choisissez un étage</h2>
         <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-start">
@@ -135,7 +172,7 @@ export function Tour({ etages, hauteur, nom, intro, reelle, tranches }: Props) {
         </div>
       </section>
 
-      {/* 4. L'appartement ------------------------------------------------------------------ */}
+      {/* 5. L'appartement ------------------------------------------------------------------ */}
       <section aria-labelledby="t-appart" className="bg-white py-12 lg:py-16">
         <div className="cadre">
           <h2 id="t-appart" className="text-3xl sm:text-4xl">L&apos;appartement de l&apos;étage {etage}</h2>
@@ -152,12 +189,21 @@ export function Tour({ etages, hauteur, nom, intro, reelle, tranches }: Props) {
         </div>
       </section>
 
-      {/* 5. La vue -------------------------------------------------------------------------- */}
+      {/* 6. La vue -------------------------------------------------------------------------- */}
       <section aria-labelledby="t-vue" className="cadre py-12 lg:py-16">
         <h2 id="t-vue" className="text-3xl sm:text-4xl">La vue depuis l&apos;appartement</h2>
         <div className="mt-6">
           <Vue360 url={`/tour/vue-${moment}${legere ? "-legere" : ""}.jpg`} affiche={nuit ? "nuit" : "jour"}
             legende={`La vue à 360° prise depuis le balcon, ${nuit ? "de nuit" : "de jour"}.`} />
+        </div>
+      </section>
+
+      {/* 7. Les parties communes ------------------------------------------------------------ */}
+      <section aria-labelledby="t-communes" className="bg-white py-12 lg:py-16">
+        <div className="cadre">
+          <h2 id="t-communes" className="text-3xl sm:text-4xl">Les parties communes</h2>
+          <p className="mt-2 max-w-prose text-ardoise-fonce">Les espaces partagés par tous les habitants de la tour, du toit au sous-sol.</p>
+          <Galerie vues={COMMUNES} moment={moment} nuit={nuit} />
         </div>
       </section>
 

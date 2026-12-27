@@ -99,13 +99,14 @@ La secrétaire gère les documents, les messages, les annonces et saisit les pai
 - **Publier** la montre, **Retirer** la cache.
 
 ## 15. La tour
-- La tour est à l'adresse `/tour` : la façade au couchant et de nuit, la montée le long du vitrage, le choix d'un étage, l'appartement et la vue à 360°.
+- La tour est à l'adresse `/tour` : la façade au couchant et de nuit, la montée le long du vitrage, l'arrivée (hall et ascenseur panoramique), le choix d'un étage, l'appartement, la vue à 360° et les parties communes (piscine sur le toit, salle de sport, salon des résidents, parking).
 - Tous ses réglages sont dans **Espace > Paramètres**, bloc **La tour** :
   - **Montrer la tour sur le site public** : décochez pour la retirer du site et du menu.
   - **La tour est construite** : laissez décoché tant qu'elle n'existe pas. La mention « Projet conceptuel » reste affichée.
   - **Nombre d'étages** et **hauteur d'un étage** : la page s'y adapte toute seule. Le visiteur choisit un étage de 1 au nombre indiqué, et la page affiche la hauteur calculée (étage × hauteur).
   - **Nom du projet** et **texte d'accueil** : vides, la page écrit un texte simple à partir du nombre d'étages.
 - Bloc **Tranches d'étages de la tour** : donnez un titre et un texte à un groupe d'étages (par exemple 1 à 15). Le visiteur les voit quand il choisit un étage de cette tranche. Sans tranche, il voit seulement la hauteur.
+- Le bouton **Jour / Nuit** change toutes les images de la page d'un coup, y compris celles des parties communes.
 - Les images sont les mêmes pour toute une tranche : le site reste léger. Le visiteur peut passer en **version légère** (images plus petites, sans animation), choisie d'office sur un appareil économe.
 - Aucun prix, aucune surface et aucune disponibilité ne sont annoncés sur cette page.
 
