@@ -1,5 +1,5 @@
 "use client";
-import { useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { annulerTransaction, changerStatut, enregistrer, supprimer, type Resultat } from "@/app/espace/actions";
 import { useAvis } from "@/components/ui/avis";
 import { Bouton } from "@/components/ui/base";
@@ -16,19 +16,20 @@ export function Formulaire({ champs, valeurs, envoyer, bouton = "Enregistrer", a
 }) {
   const [resultat, setResultat] = useState<Resultat | null>(null);
   const [enCours, demarrer] = useTransition();
-  const avis = useAvis();
+  const avis = useAvis(), cadre = useRef<HTMLFormElement>(null);
+  // Dès que les erreurs s'affichent, et pas après : sinon le curseur quittait le champ que la personne commençait à remplir.
+  useEffect(() => { if (resultat && !resultat.ok) cadre.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus(); }, [resultat]);
   const soumettre = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const form = e.currentTarget, donnees = new FormData(form);
+    const donnees = new FormData(e.currentTarget);
     demarrer(async () => {
       const r = await envoyer(donnees).catch((): Resultat => ({ ok: false, message: "La connexion a été coupée. Réessayez." }));
       setResultat(r);
       if (r.ok) { avis(r.message); apres?.(r); }
-      else setTimeout(() => form.querySelector<HTMLElement>("[aria-invalid=true]")?.focus(), 50);
     });
   };
   return (
-    <form onSubmit={soumettre} noValidate className="space-y-5">
+    <form ref={cadre} onSubmit={soumettre} noValidate className="space-y-5">
       <Champs champs={champs} valeurs={valeurs} erreurs={resultat && !resultat.ok ? resultat.erreurs : undefined} />
       {resultat && !resultat.ok && <p role="alert" className="border-l-4 border-danger bg-[#f7dfdb] px-4 py-3">{resultat.message}</p>}
       <Bouton type="submit" variante={danger ? "danger" : "principal"} disabled={enCours}>{enCours ? "Envoi en cours" : bouton}</Bouton>
