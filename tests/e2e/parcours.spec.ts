@@ -128,6 +128,7 @@ test("temps réel : ouvert seulement dans une conversation, repris après une co
   await a.getByLabel("Votre message").fill(texte); await a.getByRole("button", { name: "Envoyer" }).click(); await expect(a.getByRole("log").getByText(texte)).toBeVisible(); await c.close();
   await expect(page.getByRole("log").getByText(texte)).toHaveCount(0);
   await context.setOffline(false); await expect(page.getByRole("log").getByText(texte)).toBeVisible({ timeout: 20000 });
+  const menu = page.getByRole("button", { name: "Ouvrir le menu" }); if (await menu.isVisible()) await menu.click();
   await page.getByRole("navigation").getByRole("link", { name: /Documents/ }).first().click(); await expect(page).toHaveURL(/documents/);
   await expect.poll(() => ouvertes.size, { timeout: 15000 }).toBe(0);
 });

@@ -70,6 +70,8 @@ Pendant ces essais, la base locale avait la limite de la formule gratuite de Sup
 | 16 index manquants pour les listes triées | Ajoutés | |
 | Totaux du mois additionnés sur 1 000 lignes au plus : faux au-delà | Calculés par la base sur tout le mois | |
 
+**Réseau mondial de Vercel.** Vérifié sur l'aperçu privé avec quelques visites, sans essai de charge : la page Contact est servie déjà prête, et la page Immobilier est servie depuis la mémoire du réseau dès la deuxième visite.
+
 Il n'y a aucune vidéo sur le site. Les documents et photos privés étaient déjà servis depuis le stockage de Supabase. Les photos lourdes envoyées par message sont maintenant réduites avant l'envoi.
 
 **Droits.** Les accès de 12 comptes, de tous les rôles sauf administrateur, ont été comparés avant et après : 648 contrôles, aucune différence. Les 197 tests de droits réussissent aussi.
@@ -83,7 +85,7 @@ Il n'y a aucune vidéo sur le site. Les documents et photos privés étaient dé
 - **Le site hébergé chez Vercel.** Un essai de charge sans leur accord peut faire bloquer l'adresse ou le compte ([règle de Vercel](https://vercel.com/kb/guide/what-s-vercel-s-policy-regarding-load-testing-deployments)). Il faut leur écrire avant.
 - **La vraie base Supabase.** Supabase recommande ces essais, de préférence sur un projet séparé ([guide](https://supabase.com/docs/guides/deployment/going-into-prod)). Un projet gratuit ne donnerait pas une réponse utile : ses limites sont trop basses.
 - **1 000 connexions venant de 1 000 adresses.** Mes essais partent d'une seule adresse. J'ai donc levé, sur la copie locale seulement, la limite de connexions par adresse.
-- **Le réseau mobile au Togo**, la distance jusqu'aux serveurs et le réseau mondial de Vercel.
+- **Le réseau mobile au Togo**, et la distance jusqu'aux serveurs.
 - **L'administrateur sous charge**, car son code à 6 chiffres empêche de le simuler. Ses pages sont testées, mais pas dans la foule.
 
 ## Limites en ligne à connaître
