@@ -305,8 +305,8 @@ def sol(objs, Z):
                 q = [a[:2] + (b[:2] - a[:2]) * (z - a[2]) / (b[2] - a[2]) for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])) if (a[2] - z) * (b[2] - z) < 0]
                 if len(q) == 2: cv2.line(G, *map(tuple, en(np.array(q)).tolist()), 1)
         if verre(me) or voile(me): continue
-        for t in T[(haut > 1.95) & (bas < 1.95)]:
-            q = [a[:2] + (b[:2] - a[:2]) * (1.95 - a[2]) / (b[2] - a[2]) for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])) if (a[2] - 1.95) * (b[2] - 1.95) < 0]
+        for t in T[(haut > 1.90) & (bas < 1.90)]:
+            q = [a[:2] + (b[:2] - a[:2]) * (1.90 - a[2]) / (b[2] - a[2]) for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])) if (a[2] - 1.90) * (b[2] - 1.90) < 0]
             if len(q) == 2: cv2.line(M, *map(tuple, en(np.array(q)).tolist()), 1)
     for a, b, c, d in Z.get("vides", ()): G[max(0, round((b - y0) / p)):round((d - y0) / p), max(0, round((a - x0) / p)):round((c - x0) / p)] = 1
     G = cv2.dilate(G, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))); return dict(x=x0, y=y0, pas=p, nx=nx, ny=ny, lignes=["".join("1" if v else "0" for v in l) for l in G], murs=["".join("1" if v else "0" for v in l) for l in cv2.dilate(M, np.ones((3, 3), "u1"))])
