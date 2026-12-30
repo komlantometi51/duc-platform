@@ -8,10 +8,10 @@ import { GAINE, altitude, construireTour } from "./tour3d";
 const dehors: Eclairage = { jour: ["#cfdff2", "#a59a88", 1.5, "#ffe9c8", 2.6], nuit: ["#27304a", "#5a4326", 1.1, "#ffb870", 0.7], vers: [0.55, 0.6, 0.7] }, dedans: Eclairage = { jour: ["#f3ece0", "#b7a58c", 1.7, "#fff0d8", 1.5], nuit: ["#c89d6c", "#6e5036", 1.15, "#ffcf98", 0.9], vers: [0.2, 0.7, 0.8] };
 const LIEUX: Record<string, DefLieu> = {
   parvis: { cle: "parvis", atlas: ["A", "B"], origine: [0, 0, 0], lumiere: dehors, sondes: [{ centre: [8.9, 2.2, 26], min: [-400, 0, -400], max: [400, 300, 400] }] },
-  hall: { cle: "hall", atlas: ["A", "B"], origine: [7.5, 0, 9.5], lumiere: dedans, sondes: [{ centre: [1.4, 1.7, -7], min: [-6.4, 0, -14], max: [9.2, 7, 0] }] },
+  hall: { cle: "hall", lampes: 2.6, atlas: ["A", "B"], origine: [7.5, 0, 9.5], lumiere: dedans, sondes: [{ centre: [1.4, 1.7, -7], min: [-6.4, 0, -14], max: [9.2, 7, 0] }] },
   cabine: { cle: "cabine", atlas: ["A"], origine: [GAINE.x, 0, GAINE.z], tourne: Math.PI / 2, sol: false, lumiere: dedans, sondes: [{ centre: [0, 1.4, 0], min: [-1.05, 0, -1.15], max: [1.05, 2.55, 1.15] }] },
   penthouse: { cle: "penthouse", atlas: ["A", "B", "C"], origine: [-1.6, 0, 12.2], lumiere: dedans, sondes: [{ centre: [5.6, 1.5, -3.6], min: [0, 0, -7.4], max: [12.4, 3.2, 0] }, { centre: [-2.9, 1.5, -3], min: [-5.4, 0, -7.4], max: [-0.2, 3.2, 0] }, { centre: [-7.4, 1.5, -3.4], min: [-9.2, 0, -7.4], max: [-5.6, 3.2, 0] }] },
-  toit: { cle: "toit", atlas: ["A", "B"], origine: [5, 0, 12], lumiere: dehors, sondes: [{ centre: [1.7, 1.6, -7], min: [-400, -0.1, -400], max: [400, 300, 400] }] },
+  toit: { cle: "toit", lampes: 2.2, atlas: ["A", "B"], origine: [5, 0, 12], lumiere: dehors, sondes: [{ centre: [1.7, 1.6, -7], min: [-400, -0.1, -400], max: [400, 300, 400] }] },
 };
 export type CleEtape = "parvis" | "hall" | "salon" | "cuisine" | "chambre" | "bain" | "balcon" | "piscine" | "bord";
 /** Où aller, et vers où regarder en arrivant (degrés : 0 = vers la façade, 90 = vers la droite du plan). */

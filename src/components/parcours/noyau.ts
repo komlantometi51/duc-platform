@@ -6,7 +6,7 @@ import { Homme } from "./homme";
 import { COMMUN, ciel, matiere, type Sonde } from "./matieres";
 
 export type Eclairage = { jour: [string, string, number, string, number]; nuit: [string, string, number, string, number]; vers: [number, number, number] }; // ciel, sol, force, soleil, force
-export type DefLieu = { cle: string; atlas: string[]; origine: [number, number, number]; tourne?: number; sol?: boolean; sondes: { centre: [number, number, number]; min: [number, number, number]; max: [number, number, number] }[]; lumiere: Eclairage };
+export type DefLieu = { lampes?: number; cle: string; atlas: string[]; origine: [number, number, number]; tourne?: number; sol?: boolean; sondes: { centre: [number, number, number]; min: [number, number, number]; max: [number, number, number] }[]; lumiere: Eclairage };
 export type Lieu = DefLieu & { groupe: THREE.Group; grille: Sol | null; sondes3: Sonde[]; murs: THREE.ShaderMaterial[][]; nuitPrete: boolean };
 export type Etat = { lieu: string; action: "attente" | "marche" | "montee" | "arret"; etage: number; guidee: boolean; charge: boolean };
 export type Options = { base: string; force: boolean; petit: boolean; dire: (e: Partial<Etat>) => void; panne: () => void };
@@ -51,7 +51,7 @@ export class Noyau {
     const g = new THREE.Group(); g.position.set(...d.origine); g.rotation.y = d.tourne ?? 0; g.visible = false; g.updateMatrixWorld(true); this.scene.add(g);
     const sondes3 = d.sondes.map((q) => ({ centre: V(q.centre), min: V(q.min), max: V(q.max), cible: new THREE.WebGLCubeRenderTarget(this.o.petit ? 128 : 256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }) })), murs: THREE.ShaderMaterial[][] = d.atlas.map(() => []);
     for (const f of formes) {
-      const genre = f.nom === "verre" ? "verre" : f.nom === "feuille" ? "feuille" : f.nom.startsWith("voile") ? "voile" : "mur", k = d.atlas.indexOf(f.nom.slice(-1)), t = genre === "verre" || genre === "feuille" ? undefined : im[k], m = matiere(genre, { min: f.min, ech: f.ech, jour: t, nuit: t, sondes: sondes3 }), o = new THREE.Mesh(f.geo, m);
+      const genre = f.nom === "verre" ? "verre" : f.nom === "feuille" ? "feuille" : f.nom.startsWith("voile") ? "voile" : "mur", k = d.atlas.indexOf(f.nom.slice(-1)), t = genre === "verre" || genre === "feuille" ? undefined : im[k], m = matiere(genre, { min: f.min, ech: f.ech, jour: t, nuit: t, sondes: sondes3, lampes: d.lampes }), o = new THREE.Mesh(f.geo, m);
       o.frustumCulled = false; o.renderOrder = genre === "mur" || genre === "feuille" ? 0 : genre === "voile" ? 3 : 4; g.add(o); if (t) murs[k].push(m);
     }
     const l: Lieu = { ...d, groupe: g, grille: brut ? new Sol(brut) : null, sondes3, murs, nuitPrete: false }; this.lieux.set(d.cle, l); await this.rendu.compileAsync(g, this.camera, this.scene).catch(() => undefined); this.sonder(l); if (this.nuit !== nuit) await this.eclairer(l); return l;
