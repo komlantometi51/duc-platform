@@ -54,7 +54,7 @@ export default async function Immobilier({ searchParams }: { searchParams: Promi
           {page < pages && <LienBouton variante="secondaire" href={adresse({ page: String(page + 1) })}>Page suivante</LienBouton>}
         </nav>
       )}
-      {temoin && <p className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t-4 border-or bg-white p-5 text-lg"><span className="max-w-prose">Vous voulez vous faire une idée avant de vous déplacer ? Promenez-vous dans notre maison témoin en 3D.</span><LienBouton href="/visite-virtuelle?pour=location">Visiter un logement en 3D</LienBouton></p>}
+      {temoin && <p className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t-4 border-or bg-white p-5 text-lg"><span className="max-w-prose">Vous voulez vous faire une idée avant de vous déplacer ? Promenez-vous dans un immeuble en 3D, du jardin à l&apos;appartement.</span><LienBouton href="/visite-virtuelle?pour=location">Visiter un logement en 3D</LienBouton></p>}
     </div>
   );
 }

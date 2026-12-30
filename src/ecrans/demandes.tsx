@@ -12,7 +12,7 @@ import { decoder, resumer } from "@/lib/visite/plan";
 /** Finitions choisies pendant la visite de la maison témoin. */
 function ChoixMaison({ code }: { code: string }) {
   const c = decoder(code); if (!c) return null;
-  return <details className="mt-3 max-w-prose border border-trait bg-fond"><summary className="min-h-11 cursor-pointer px-4 py-2.5 font-semibold">Choix faits dans la maison témoin</summary><div className="px-4 pb-4"><dl className="space-y-1">{resumer(c).map((l) => <div key={l.titre}><dt className="inline font-medium">{l.titre} : </dt><dd className="inline">{l.valeur}</dd></div>)}</dl><LienBouton petit variante="secondaire" className="mt-3" href={`/visite-virtuelle?choix=${code}`}>Revoir cette maison en 3D</LienBouton></div></details>;
+  return <details className="mt-3 max-w-prose border border-trait bg-fond"><summary className="min-h-11 cursor-pointer px-4 py-2.5 font-semibold">Choix faits dans la maison témoin</summary><div className="px-4 pb-4"><dl className="space-y-1">{resumer(c).map((l) => <div key={l.titre}><dt className="inline font-medium">{l.titre} : </dt><dd className="inline">{l.valeur}</dd></div>)}</dl><LienBouton petit variante="secondaire" className="mt-3" href={`/visite-virtuelle/maison?choix=${code}`}>Revoir cette maison en 3D</LienBouton></div></details>;
 }
 export const metadata: Metadata = { title: "Demandes reçues" };
 export default async function Demandes({ searchParams }: Recherche) {

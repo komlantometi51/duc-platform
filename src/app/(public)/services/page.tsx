@@ -5,7 +5,7 @@ import { lireParametres, temoinVisible } from "@/lib/supabase/public";
 export const metadata: Metadata = { title: "Services", description: "Génie civil, bureau d'études, vente, location et gestion immobilière à Lomé.", alternates: { canonical: "/services" } };
 const SERVICES = [
   { id: "genie-civil", titre: "Génie civil", texte: "Nous construisons et nous rénovons. Un chef de chantier est votre interlocuteur du début à la fin.",
-    points: ["Fondations, gros œuvre et second œuvre", "Rénovation et extension", "Suivi des matériaux, des ouvriers et des machines", "Rapports de visite avec photos"], lien: ["/contact", "Demander un devis"], visite: ["/visite-virtuelle?pour=construction", "Parcourir un modèle de maison en 3D"] },
+    points: ["Fondations, gros œuvre et second œuvre", "Rénovation et extension", "Suivi des matériaux, des ouvriers et des machines", "Rapports de visite avec photos"], lien: ["/contact", "Demander un devis"], visite: ["/visite-virtuelle?pour=construction", "Entrer dans un immeuble en 3D"] },
   { id: "bureau-etudes", titre: "Bureau d'études", texte: "Une étude sérieuse évite les mauvaises surprises. Nous préparons votre projet avant l'ouverture du chantier.",
     points: ["Plans de construction", "Calculs de structure en béton armé", "Estimation des quantités et des coûts", "Conseil avant l'achat d'un terrain"], lien: ["/contact", "Présenter mon projet"], visite: null },
   { id: "immobilier", titre: "Immobilier", texte: "Nous vendons, louons et gérons des biens. Propriétaires et locataires ont chacun leur espace.",

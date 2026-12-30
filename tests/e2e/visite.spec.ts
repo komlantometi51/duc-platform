@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { service } from "../aide";
 import { connecter, donnees, sansDebordement, surveiller, unique } from "./outils";
 import { glb, photo } from "./fichiers";
-const maison = "/visite-virtuelle";
+const maison = "/visite-virtuelle/maison";
 // Sans carte graphique, la machine de test dessine lentement : on demande des trajets sans animation, comme une personne qui les refuse.
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 test.describe.configure({ mode: "parallel" });

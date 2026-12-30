@@ -84,10 +84,13 @@ test("accueil : le fond défile, s'arrête et change à la demande", async ({ pa
   await page.goto("/realisations");
   await expect(page.getByRole("heading", { name: "Maquettes et chantiers virtuels" })).toBeVisible();
 });
-test("la tour : étage, jour et nuit, version légère", async ({ page }) => {
+test("la tour en images : étage, jour et nuit, version légère", async ({ page }) => {
   const erreurs: string[] = [];
   page.on("pageerror", (e) => erreurs.push(e.message));
+  // La version en images : pour les téléphones modestes et les personnes qui refusent les animations.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/tour");
+  await expect(page.getByRole("button", { name: "Voir en 3D" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: /Tour de \d+ étages/ })).toBeVisible();
   await expect(page.getByText("Projet conceptuel", { exact: true })).toBeVisible();
   // Le bouton « Passer » mène droit au choix de l'étage.

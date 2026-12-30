@@ -132,3 +132,12 @@ article[data-incliner][data-suivi] { box-shadow: 0 1.4rem 2.6rem -1.6rem rgb(15 
 }
 @media (prefers-reduced-motion: reduce) { html:has([data-public]) { scroll-behavior: auto; } *, ::before, ::after { transition-duration: 0.01ms !important; transition-delay: 0s !important; animation-duration: 0.01ms !important; } }
 @media print { header, nav, footer, button, .curseur { display: none !important; } }
+
+/* Visites en 3D : la tour et l'immeuble. */
+.parcours { height: calc(100svh - 3.25rem); min-height: 30rem; }
+.parcours-ouverture { background: linear-gradient(to top, rgb(15 23 42 / 0.92) 18%, rgb(15 23 42 / 0.55) 48%, transparent 70%); }
+.parcours-lieux { scrollbar-width: none; }
+.parcours-altimetre { top: 5rem; bottom: 9rem; width: 1px; background: rgb(255 255 255 / 0.6); }
+@media (min-width: 64rem) and (min-aspect-ratio: 21/20) {
+  .parcours-ouverture { background: linear-gradient(to right, rgb(15 23 42 / 0.80), rgb(15 23 42 / 0.45) 36%, transparent 60%); }
+}

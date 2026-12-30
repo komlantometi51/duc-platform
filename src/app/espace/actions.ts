@@ -216,5 +216,5 @@ export async function basculerMaisonTemoin(visible: boolean): Promise<Resultat> 
   const { data, error } = await (await supabaseServeur()).from("parametres").update({ maison_temoin: visible === true }).eq("id", true).select("id");
   if (error || !data.length) return { ok: false, message: error ? traduire(error) : "Vous n'avez pas le droit de faire cette action." };
   rafraichir("parametres");
-  return { ok: true, message: visible ? "Maison témoin publiée." : "Maison témoin retirée du site." };
+  return { ok: true, message: visible ? "Visite 3D publiée." : "Visite 3D retirée du site." };
 }

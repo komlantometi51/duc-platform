@@ -342,6 +342,8 @@ def _charger(nom):
 
 def actif(nom, x, y, z=0.0, tour_=0.0, ech=1.0, garde=None, recentre=False, sauf=None, mats=None, incl=(0, 0)):
     """Place un modèle ; `garde` choisit des éléments par leur nom, `recentre` les ramène à l'origine."""
+    arbre, touffe = nom.startswith("island_tree"), nom.startswith("shrub")
+    if arbre: garde = [f"{nom}_LOD0"]  # le fichier contient aussi des rameaux et une ébauche : on ne garde que l'arbre, pied au centre
     cle = f"{nom}|{garde}|{sauf}|{recentre}|{mats and sorted((k, m.name) for k, m in mats.items())}"
     c = bpy.data.collections.get(cle[:60]) if len(cle) < 60 else _modeles.get(cle)
     if not c:
@@ -360,7 +362,9 @@ def actif(nom, x, y, z=0.0, tour_=0.0, ech=1.0, garde=None, recentre=False, sauf
                 for i, m in enumerate(q.data.materials):
                     for k, neuf in mats.items():
                         if m and (k == "*" or k in m.name): q.data.materials[i] = neuf
-            if recentre: q.location = q.location - dec
+            if arbre: q.location = (0, 0, 0)
+            elif touffe: i = len(c.objects); t = max(o.dimensions); q.location = (math.cos(i * 2.4) * i ** .5 * t * .2, math.sin(i * 2.4) * i ** .5 * t * .2, 0); q.rotation_euler = (0, 0, i * 1.7)
+            elif recentre: q.location = q.location - dec
             c.objects.link(q)
         _modeles[cle] = c
     e = bpy.data.objects.new(nom, None); e.instance_type = "COLLECTION"; e.instance_collection = c

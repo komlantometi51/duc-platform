@@ -95,8 +95,8 @@ export async function Accueil({ essai = false }: { essai?: boolean }) {
 
       {temoinVisible(p) && (
         <section className="cadre grid items-center gap-8 py-16 lg:grid-cols-[1.35fr_1fr] lg:gap-14 lg:py-24">
-          <Link href="/visite-virtuelle" className="reveler survol-image relative block aspect-[8/5] overflow-hidden"><Image src="/images/visite/salon-jour.webp" alt="Salon de la maison témoin en 3D" fill sizes="(min-width: 1024px) 44rem, 100vw" className="object-cover" /><span className="absolute top-3 left-3 rounded-champ bg-or px-3 py-1.5 text-sm font-semibold text-nuit">Modèle de démonstration</span></Link>
-          <div><h2 className="text-3xl sm:text-4xl">Entrez dans une maison avant qu&apos;elle existe</h2><p className="mt-4 max-w-prose text-lg text-ardoise-fonce">Marchez de pièce en pièce, allumez les lampes, changez les murs, les sols et la place des meubles. Vos choix partent avec votre demande de devis.</p><LienBouton href="/visite-virtuelle" className="mt-7">Visiter la maison témoin</LienBouton></div>
+          <Link href="/visite-virtuelle" className="reveler survol-image relative block aspect-[8/5] overflow-hidden"><Image src="/images/immeuble/facade-jour.webp" alt="Immeuble de quatre étages en 3D, avec balcons et jardin" fill sizes="(min-width: 1024px) 44rem, 100vw" className="object-cover" /><span className="absolute top-3 left-3 rounded-champ bg-or px-3 py-1.5 text-sm font-semibold text-nuit">Modèle de démonstration</span></Link>
+          <div><h2 className="text-3xl sm:text-4xl">Entrez dans l&apos;immeuble avant qu&apos;il existe</h2><p className="mt-4 max-w-prose text-lg text-ardoise-fonce">Suivez le visiteur dans le jardin, le hall et l&apos;escalier, jusqu&apos;au balcon de l&apos;appartement. Ensuite, choisissez vous-même les finitions d&apos;une maison et envoyez-les avec votre demande de devis.</p><LienBouton href="/visite-virtuelle" className="mt-7">Visiter l&apos;immeuble</LienBouton></div>
         </section>
       )}
 

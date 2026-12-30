@@ -102,7 +102,8 @@ def plante(x, y, m, nom="pachira_aquatica_01", ech=1.0, rpot=.22, hpot=.45, tour
     """Plante en pot : cache-pot cylindrique et terre sombre."""
     tour([(rpot * .82, 0), (rpot, .04), (rpot, hpot), (rpot - .03, hpot), (rpot - .035, .05), (rpot * .78, .03)], pot or m["ceramique"], (x, y, 0), 48)
     tour([(.001, hpot - .03), (rpot - .04, hpot - .03)], m["noir"], (x, y, 0), 24)
-    actif(nom, x, y, hpot - .05, tour_, ech, recentre=True)
+    # ce modèle contient quatre plantes : on n'en garde qu'une, au milieu du pot
+    actif(nom, x, y, hpot - .05, tour_, ech, garde=["leaves_a", "bark_a"] if nom.startswith("pachira") else None, recentre=True)
 
 
 # Hall ---------------------------------------------------------------------------------------------------------

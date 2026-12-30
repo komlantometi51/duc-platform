@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { MaisonDepuisAdresse, MaisonTemoin } from "@/components/visite/maison-temoin";
+import { ImmeubleDepuisAdresse, VisiteImmeuble } from "@/components/visite/immeuble";
 import { lireParametres, temoinVisible } from "@/lib/supabase/public";
 
-export const metadata: Metadata = { title: "Visite virtuelle d'une maison témoin", description: "Promenez-vous dans une maison témoin en 3D : salon, chambre, cuisine et douche. Changez les murs, les sols et les meubles, puis demandez un devis ou une visite.", alternates: { canonical: "/visite-virtuelle" } };
+export const metadata: Metadata = { title: "Visite 3D d'un immeuble", description: "Entrez dans un immeuble en 3D : traversez le jardin et le hall, montez l'escalier et parcourez un appartement meublé, de jour comme de nuit.", alternates: { canonical: "/visite-virtuelle" } };
 export default async function Page() {
   if (!temoinVisible(await lireParametres())) notFound();
   return (
     <>
-      <Suspense fallback={<MaisonTemoin but="construction" choix={null} />}><MaisonDepuisAdresse /></Suspense>
-      <p className="cadre pb-10 text-sm text-ardoise-fonce">Meubles 3D : Furniture Kit de Kenney (kenney.nl), domaine public CC0. Murs, sols et plan : DUC Ingénierie. Le parcours s&apos;inspire de « bakery-tour » de MotionSites (licence MIT).</p>
+      <Suspense fallback={<VisiteImmeuble but="construction" />}><ImmeubleDepuisAdresse /></Suspense>
+      <p className="cadre pb-10 text-sm text-ardoise-fonce">Immeuble, plan et lumière : DUC Ingénierie. Meubles, plantes, matières et paysage : Poly Haven (polyhaven.com), domaine public CC0. Personnage : MakeHuman, CC0.</p>
     </>
   );
 }
