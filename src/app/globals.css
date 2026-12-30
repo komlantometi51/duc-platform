@@ -88,6 +88,33 @@ article[data-incliner][data-suivi] { box-shadow: 0 1.4rem 2.6rem -1.6rem rgb(15 
 .deroulant-mobile { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.22s ease, visibility 0s 0.22s; }
 .deroulant-mobile[data-ouvert="true"] { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
 
+/* Accueil 3D : la scène reste en place sous l'en-tête resserré, les textes passent devant. */
+.chantier-scene { top: 3.25rem; height: calc(100svh - 3.25rem); }
+.chantier-textes { position: relative; margin-top: calc(3.25rem - 100svh); pointer-events: none; }
+.chantier-textes a { pointer-events: auto; }
+[data-loin] a { pointer-events: none; }
+.chantier-place { top: 3.25rem; height: calc(100svh - 3.25rem); align-items: flex-end; padding-bottom: 2.75rem; }
+[data-etape] { height: 135svh; }
+[data-etape]:first-child { height: 115svh; }
+[data-etape]:first-child .chantier-place { height: calc(100svh - 4.5rem); }
+[data-etape]:last-child { height: calc(125svh + 6vw); }
+.chantier-mention { top: 0.75rem; }
+.chantier-voile { background: linear-gradient(to top, rgb(15 23 42 / 0.92) 22%, rgb(15 23 42 / 0.62) 46%, transparent 66%); }
+/* Écran plus large que haut : texte à gauche. Même limite que `large` dans moteur.ts. */
+@media (min-aspect-ratio: 21/20) {
+  .chantier-place { align-items: center; padding-bottom: 3rem; }
+  .chantier [data-texte] { max-width: min(37vw, 28rem); }
+  .chantier-mention { top: auto; bottom: 1.75rem; justify-content: flex-start; }
+  .chantier-voile { background: linear-gradient(to right, rgb(15 23 42 / 0.72), rgb(15 23 42 / 0.4) 34%, transparent 56%); }
+}
+/* Téléphone couché : peu de hauteur. */
+@media (min-aspect-ratio: 21/20) and (max-height: 30rem) {
+  .chantier-place { padding-bottom: 0; }
+  .chantier [data-texte] :is(h1, h2) { font-size: 1.5rem; }
+  .chantier [data-texte] :is(p, div) { margin-top: 0.75rem; font-size: 1rem; }
+  .chantier-mention { top: 0.5rem; bottom: auto; justify-content: flex-end; }
+}
+
 .retour-haut { visibility: hidden; opacity: 0; transition: opacity 0.2s, visibility 0s 0.2s, scale 0.12s, background-color 0.15s; }
 .retour-haut[data-visible="true"] { visibility: visible; opacity: 1; transition-delay: 0s; }
 
