@@ -105,6 +105,8 @@ test("la tour en images : étage, jour et nuit, version légère", async ({ page
   await expect(page.getByText("Étage 21", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Nuit" }).click();
   await expect(page.getByAltText(/salon de l'appartement, de nuit/)).toBeVisible();
+  // Légère au départ ; la personne peut demander la complète, puis revenir.
+  await page.getByRole("button", { name: "Version complète" }).click();
   await page.getByRole("button", { name: "Version légère" }).click();
   await expect(page.getByRole("button", { name: "Version complète" })).toBeVisible();
   // Les parties communes suivent le même bouton jour / nuit.
