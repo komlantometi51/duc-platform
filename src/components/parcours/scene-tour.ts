@@ -7,7 +7,8 @@ import { GAINE, altitude, construireTour } from "./tour3d";
 
 const dehors: Eclairage = { jour: ["#cfdff2", "#a59a88", 1.5, "#ffe9c8", 2.6], nuit: ["#27304a", "#5a4326", 1.1, "#ffb870", 0.7], vers: [0.55, 0.6, 0.7] }, dedans: Eclairage = { jour: ["#f3ece0", "#b7a58c", 1.7, "#fff0d8", 1.5], nuit: ["#c89d6c", "#6e5036", 1.15, "#ffcf98", 0.9], vers: [0.2, 0.7, 0.8] };
 const LIEUX: Record<string, DefLieu> = {
-  parvis: { cle: "parvis", atlas: ["A", "B"], origine: [0, 0, 0], lumiere: dehors, sondes: [{ centre: [8.9, 2.2, 26], min: [-400, 0, -400], max: [400, 300, 400] }] },
+  // un centimètre plus bas que le hall : deux sols à la même hauteur se mélangeraient à l'écran
+  parvis: { cle: "parvis", atlas: ["A", "B"], origine: [0, -0.012, 0], lumiere: dehors, sondes: [{ centre: [8.9, 2.2, 26], min: [-400, 0, -400], max: [400, 300, 400] }] },
   hall: { cle: "hall", lampes: 2.6, atlas: ["A", "B"], origine: [7.5, 0, 9.5], lumiere: dedans, sondes: [{ centre: [1.4, 1.7, -7], min: [-6.4, 0, -14], max: [9.2, 7, 0] }] },
   cabine: { cle: "cabine", atlas: ["A"], origine: [GAINE.x, 0, GAINE.z], tourne: Math.PI / 2, sol: false, lumiere: dedans, sondes: [{ centre: [0, 1.4, 0], min: [-1.05, 0, -1.15], max: [1.05, 2.55, 1.15] }] },
   penthouse: { cle: "penthouse", atlas: ["A", "B", "C"], origine: [-1.6, 0, 12.2], lumiere: dedans, sondes: [{ centre: [5.6, 1.5, -3.6], min: [0, 0, -7.4], max: [12.4, 3.2, 0] }, { centre: [-2.9, 1.5, -3], min: [-5.4, 0, -7.4], max: [-0.2, 3.2, 0] }, { centre: [-7.4, 1.5, -3.4], min: [-9.2, 0, -7.4], max: [-5.6, 3.2, 0] }] },
@@ -90,7 +91,8 @@ export class VisiteTour {
       await this.n.animer(dur, (x) => { const y = y0 + (haut - y0) * doux(x); c.groupe.position.y = y; c.groupe.updateMatrixWorld(true); this.n.pos.y = y; const e = Math.max(0, Math.min(this.etages, Math.floor((y - 10) / 3.6) + 1)); if (e !== dernier) { dernier = e; this.o.dire({ etage: e }); } }); const l2 = await pret;
       this.n.placer(l2, haut); this.niveau = but; await this.montrer(but); if (but === "sol" && h) h.groupe.visible = true; if (but === "appart" && !this.paliers.has("penthouse")) this.paliers.set("penthouse", this.porte(l2.groupe, new THREE.Vector3(18.7, 0, -10.45), Math.PI / 2)); this.n.sonder(c);
       const arr = this.paliers.get(l2.cle); await Promise.all([this.battants(arr, true), this.battants(this.porteCabine, true)]); this.n.lieu = l2.cle; this.n.recul = l2.cle === "toit" ? 4 : l2.cle === "hall" ? 3.2 : 2.7; this.n.champ = l2.cle === "penthouse" ? 60 : 56;
-      const s = seuil[l2.cle], q0 = 1; let q = q0; this.n.lacet = -Math.PI / 2; const dehors2 = this.n.suivre([w(0, -0.6), this.n.monde(l2, { x: s.x - 1.6, y: s.y })]); this.n.recaler(); this.n.cinema = (_t, _d, p, r) => { p.copy(oeil()); r.copy(cible().lerp(this.n.pos.clone().add(new THREE.Vector3(0, 1.4, 0)), 1 - q)); return q <= 0 ? 0 : doux(q); }; await Promise.all([dehors2, this.n.animer(3.4, (x) => { q = 1 - x; })]); this.n.cinema = null;
+      const s = seuil[l2.cle], q0 = 1; let q = q0; this.n.lacet = -Math.PI / 2; const dehors2 = this.n.suivre([w(0, -0.6), this.n.monde(l2, { x: s.x - (l2.cle === "toit" ? 2.6 : 1.6), y: s.y })]); this.n.recaler(); this.n.cinema = (_t, _d, p, r) => { p.copy(oeil()); r.copy(cible().lerp(this.n.pos.clone().add(new THREE.Vector3(0, 1.4, 0)), 1 - q)); return q <= 0 ? 0 : 1; }; // on le regarde sortir, puis la vue passe derrière lui d'un coup : un fondu traverserait le mur
+      await Promise.all([dehors2, this.n.animer(3.4, (x) => { q = 1 - x; })]); this.n.cinema = null;
       void Promise.all([this.battants(arr, false), this.battants(this.porteCabine, false)]); this.o.dire({ lieu: l2.cle, action: "arret", etage: but === "toit" ? this.etages : but === "appart" ? this.etage : 0 });
     } finally { this.enMontee = false; this.n.libre = true; }
     v();
