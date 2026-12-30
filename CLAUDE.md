@@ -26,7 +26,7 @@
 - `private.mon_role()` renvoie `null` pour un compte inactif, un mot de passe temporaire ou un administrateur sans code (aal2) : tous les droits en dépendent.
 - Le reste d'un matériau n'est jamais écrit à la main : `releves_stock` recalcule toute la suite. Un client lit `rapports_client`, jamais `rapports_soir` ni `main_oeuvre`.
 - Animations : `src/components/effets`. Halo (`data-halo`), inclinaison (`data-incliner`), apparition (`.reveler`) et curseur : pages publiques seulement. Les espaces privés n'ont que le court enfoncement des boutons et « Retour en haut ».
-- Accueil : `src/components/public/accueil.tsx`. Essai en 3D sur `/essai-accueil` (caché, `src/components/chantier3d`), pas encore approuvé par le propriétaire. Images de remplacement dans `public/images/chantier`, à refaire si la scène change ; « Modèle de démonstration » reste affiché.
+- Accueil : `src/components/public/accueil.tsx`. Essai en 3D sur `/essai-accueil` (caché, `src/components/chantier3d`), non retenu : le propriétaire garde l'accueil actuel (décision du 30 décembre 2026). Images de remplacement dans `public/images/chantier`, à refaire si la scène change ; « Modèle de démonstration » reste affiché.
 - Visites 3D (`/tour` et `/visite-virtuelle`) : `src/components/parcours`, un visiteur marche dans des volumes 3D de `public/3d/v1`, faits par `rendus/cuire.py` (`rendus/SOURCES.md`). Un fichier changé après une mise en ligne va dans un nouveau dossier `v2`. Version en images pour les appareils modestes. Ancienne maison témoin : `/visite-virtuelle/maison`.
 - Rapport hors réseau : `src/lib/hors-ligne.ts` et `public/sw.js`.
 - `supabase/migrations` : seule source de vérité de la base. Toute table a la RLS activée.
