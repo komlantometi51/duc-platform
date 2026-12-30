@@ -148,7 +148,7 @@ def nettoyer(objs, yeux):
         if verre(me) or leurre(me): continue
         n = len(V); V += [v.co.copy() for v in me.vertices]
         for p in me.polygons: F.append(tuple(n + i for i in p.vertices)); qui.append((k, p.index))
-    arbre = BVHTree.FromPolygons(V, F); garder = {}; global i_modele; vrai = i_modele; memo = {}; i_modele = lambda n: memo[n] if n in memo else memo.setdefault(n, vrai(n))
+    arbre = BVHTree.FromPolygons(V, F); garder = {}; dos = {}; global i_modele; vrai = i_modele; memo = {}; i_modele = lambda n: memo[n] if n in memo else memo.setdefault(n, vrai(n))
     yeux = [Vector(y) for y in yeux]
     for f, (k, i) in zip(F, qui):
         P = [V[a] for a in f]; c = sum(P, Vector()) / len(P); n = (P[1] - P[0]).cross(P[2] - P[0])
@@ -160,14 +160,17 @@ def nettoyer(objs, yeux):
                 d = y - q; l = d.length
                 if d.dot(n) < 0 and not (nom_double(objs[k][1]) or i_modele(objs[k][0])): continue
                 h = arbre.ray_cast(q + d / l * .004 + (n if d.dot(n) > 0 else -n) * .0008, d / l, l - .01)
-                if h[0] is None: vu = True; break
+                if h[0] is None:
+                    vu = True
+                    if d.dot(n) < 0 and plat_mural(objs[k][1]): dos.setdefault(k, set()).add(i)  # tableau tourné vers le mur
+                    break
         if vu: garder.setdefault(k, set()).add(i)
     r = []
     for k, (nom, me) in enumerate(objs):
         if verre(me) or leurre(me): r.append((nom, me)); continue
         g = garder.get(k)
         if not g: continue
-        bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.index not in g], context="FACES"); bm.to_mesh(me); bm.free(); r.append((nom, me))
+        bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.reverse_faces(bm, faces=[f for f in bm.faces if f.index in dos.get(k, ())]); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.index not in g], context="FACES"); bm.to_mesh(me); bm.free(); r.append((nom, me))
     return r
 
 
@@ -176,6 +179,7 @@ def leurre(me): return mat0(me).startswith("leurre")            # éclaire ou fa
 def verre(me): return any(mat0(me).startswith(v) for v in VERRES)
 def voile(me): return any(mat0(me).startswith(v) for v in VOILES)
 def nom_double(me): return voile(me) or any(m and m.name.startswith(("feuille_", "art", "ecran")) for m in me.materials)
+def plat_mural(me): return mat0(me).startswith(("art", "ecran"))
 def feuille(me): return any(m and m.name.startswith("feuille_") for m in me.materials)
 
 

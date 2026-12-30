@@ -9,7 +9,7 @@ const dehors: Eclairage = { jour: ["#cfe2f7", "#8fa06a", 1.6, "#fff0d6", 2.6], n
 const LIEUX: Record<string, DefLieu> = {
   facade: { cle: "facade", atlas: ["A", "B", "C"], origine: [0, 0, 0], lumiere: dehors, sondes: [{ centre: [13.4, 1.9, 9], min: [-300, 0, -300], max: [300, 300, 300] }] },
   entree: { cle: "entree", atlas: ["A", "B"], origine: [0, 0, 0], lumiere: dedans, sondes: [{ centre: [12.7, 1.6, -4.5], min: [11.3, 0, -10.4], max: [15.9, 3.34, 0] }, { centre: [13.0, 5.2, -5], min: [11.3, 3.35, -10.4], max: [15.9, 6.55, 0] }] },
-  logement: { cle: "logement", atlas: ["A", "B", "C"], origine: [0, Y1, 0], lumiere: dedans, sondes: [{ centre: [3.4, 1.5, -2.7], min: [0.2, 0, -5.45], max: [7.05, 2.72, -0.2] }, { centre: [9, 1.5, -2.6], min: [7.15, 0, -5.45], max: [11.2, 2.72, -0.2] }, { centre: [7, 1.5, -7], min: [0.2, 0, -10.25], max: [11.2, 2.72, -5.55] }] },
+  logement: { cle: "logement", lampes: 2, atlas: ["A", "B", "C"], origine: [0, Y1, 0], lumiere: dedans, sondes: [{ centre: [3.4, 1.5, -2.7], min: [0.2, 0, -5.45], max: [7.05, 2.72, -0.2] }, { centre: [9, 1.5, -2.6], min: [7.15, 0, -5.45], max: [11.2, 2.72, -0.2] }, { centre: [7, 1.5, -7], min: [0.2, 0, -10.25], max: [11.2, 2.72, -5.55] }] },
 };
 export type CleEtape = "jardin" | "hall" | "salon" | "balcon" | "cuisine" | "chambre" | "chambre2";
 type Partie = "dehors" | "hall" | "haut";
